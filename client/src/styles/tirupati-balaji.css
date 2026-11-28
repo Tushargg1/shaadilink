@@ -1,0 +1,843 @@
+/* Tirupati Balaji Wedding Theme Extracted Stylesheet */
+
+/* ===== css/base.css ===== */
+/* ===== BASE (shared by every section) ===== */
+:root{
+  /* Stage width: full width on phones, a 9:16 phone-sized column on desktop */
+  --W: min(100vw, 56.25vh);
+  --W: min(100vw, 56.25svh);
+  --H: 100vh;
+  --H: 100svh;
+
+  --font-display: "Optima", "Optima nova", "URW Classico", "Marcellus", Candara, "Segoe UI", "Gill Sans", "Trebuchet MS", sans-serif;
+  --sky: #0a6fe0;
+  --font-serif: "Lora", "Cambria", Georgia, serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#071a30}
+body{margin:0;min-height:100vh;background:#071a30;color:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+.site{width:var(--W);margin:0 auto;position:relative;background:var(--sky);overflow-x:clip}
+
+@font-face{font-family:"Lora";src:local("Georgia"), local("Times New Roman") format("woff");font-weight:400 700;font-style:normal;font-display:swap}
+
+/* Optional: drop your exact font file into assets/fonts/ and uncomment
+@font-face{font-family:"WeddingDisplay";src:local("Georgia"), local("Times New Roman") format("woff2");font-display:swap}
+then put "WeddingDisplay" first in --font-display above. */
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important}
+}
+
+/* ===== css/gate.css ===== */
+/* ===== GATE (opening screen) =====
+   Client-built gate: a fixed overlay with two doors + a wax seal. Tap ANYWHERE on the gate -> doors swing open -> overlay fades -> the website starts.
+   Sizes/positions are calculated by js/sections/gate.js from js/gate.config.js (that is the file to edit; add ?debug to the URL to see outlines).
+   The gate is see-through: while the doors swing open you see the (completely still) hero behind them.
+   Until the gate has fully opened AND vanished the page cannot scroll (html.gate-lock) and the hero intro has not started. */
+html.gate-lock, html.gate-lock body { overflow: hidden; height: 100%; }
+
+.gate, .gate * { box-sizing: border-box; }
+.gate {
+  --persp: 1100px; --persp-y: 50%;
+  --sh-op: .3; --sh-blur: 7px; --sh-x: 5px; --sh-y: 9px;
+  --seal-b: 1;
+
+  position: fixed; top: 0; bottom: 0; left: 50%;
+  width: var(--W);                              /* same phone-width column as the website */
+  transform: translateX(-50%);
+  container-type: size;
+  z-index: 100;
+  overflow: hidden;
+  touch-action: none;
+  cursor: pointer;                              /* the whole gate is the tap target */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+  transition: opacity var(--fade, .5s) ease;
+}
+.gate:not(.is-ready) { background: #f4ead5; }                  /* soft ivory while the door art loads (no flash) */
+.gate:not(.is-ready) .gate__stage { visibility: hidden; }
+.gate.is-open { cursor: default; }
+.gate.is-gone { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity var(--fade, .5s) ease, visibility 0s linear var(--fade, .5s); }
+
+.gate__stage {
+  position: absolute; inset: 0;
+  perspective: var(--persp);
+  perspective-origin: 50% var(--persp-y);
+}
+
+/* ---------- panels (size/position set inline by script.js) ---------- */
+.panel { position: absolute; will-change: transform; }
+.panel img {
+  position: absolute; display: block; max-width: none;
+  pointer-events: none; -webkit-user-drag: none;
+}
+.panel--left  { z-index: 1; }
+.panel--right { z-index: 2; }
+
+.panel__shadow {
+  filter: brightness(0) blur(var(--sh-blur));
+  opacity: var(--sh-op);
+}
+.panel__shade { opacity: 0; }
+.panel__shade--dark  { filter: brightness(0); }
+.panel__shade--light { filter: brightness(0) invert(1); }
+
+/* ---------- seal ---------- */
+.seal {
+  position: absolute; z-index: 6;
+  padding: 0; margin: 0; border: 0; background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale .2s ease;
+}
+.seal:active { scale: .95; }
+.seal:focus-visible { outline: 2px dashed rgba(212, 160, 40, .9); outline-offset: 4px; border-radius: 50%; }
+.seal__img {
+  position: absolute; display: block; max-width: none; pointer-events: none;
+  filter: brightness(var(--seal-b)) drop-shadow(0 .9cqw 1.1cqw rgba(90, 30, 30, .45));
+}
+.seal__hint {
+  position: absolute; inset: 9%; border-radius: 50%; pointer-events: none;
+  border: 1.5px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 0 0 1px rgba(110, 18, 48, .25);
+  animation: ping 2.6s cubic-bezier(.2, .6, .3, 1) infinite;
+}
+.gate.no-hint .seal__hint, .gate.is-open .seal__hint { display: none; }
+@keyframes ping {
+  0%   { transform: scale(.9);  opacity: 0; }
+  20%  { opacity: .95; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .seal__hint { animation: none; opacity: .6; } }
+
+/* ---------- ?debug outlines ---------- */
+.gate.debug .panel { outline: 1px dashed #f0f; }
+.gate.debug .panel--right { outline-color: #0aa; }
+.gate.debug .seal  { outline: 1px dashed #f80; }
+
+/* ---------- "Tap to open" label under the seal (dark pill so it reads on the busy gold ornament) ---------- */
+.seal__tap {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+  margin-top: 3cqw; white-space: nowrap; pointer-events: none;
+  font-family: var(--font-serif, Georgia, serif); font-weight: 600;
+  font-size: 3.3cqw; letter-spacing: .26em; text-transform: uppercase; line-height: 1;
+  padding: 1.7cqw 3.6cqw 1.7cqw calc(3.6cqw + .26em);
+  color: #ffe9a8;
+  background: rgba(110, 18, 48, .88);
+  border: 1px solid rgba(255, 224, 140, .75);
+  border-radius: 999px;
+  box-shadow: 0 .8cqw 2cqw rgba(70, 10, 25, .45), 0 0 0 .5cqw rgba(110, 18, 48, .25);
+  animation: tap-pulse 2.2s ease-in-out infinite;
+  transition: opacity .25s ease;
+}
+.gate.is-open .seal__tap { opacity: 0; animation: none; }
+@keyframes tap-pulse { 0%, 100% { opacity: .82; box-shadow: 0 .8cqw 2cqw rgba(70,10,25,.45), 0 0 0 0 rgba(255,224,140,0); } 50% { opacity: 1; box-shadow: 0 .8cqw 2cqw rgba(70,10,25,.45), 0 0 2.4cqw .4cqw rgba(255,224,140,.55); } }
+@media (prefers-reduced-motion: reduce) { .seal__tap { animation: none; opacity: .95; } }
+
+/* ===== css/couple.css ===== */
+@font-face{font-family:"Lora";src:local("Georgia"), local("Times New Roman") format("truetype");font-weight:400 700;font-style:italic;font-display:swap}
+/* ===== SECTION 5 : COUPLE HIGHLIGHTS (polaroid slider) =====
+   Client-built "Template 2", dropped in between Date and Events. Swipe / arrows move the polaroids.
+   - Background -> --ch-bg      - Photo width -> --slide-w      - Photos + captions -> PHOTOS in js/sections/couple.js */
+.ch{
+  --ch-bg:#f7d8c8; --card:#fffdf8; --tape:rgba(214,196,160,.8); --gold:#c99a52; --ink:#3d3a36;
+  --slide-w:min(calc(var(--W)*.66),300px);
+  position:relative;padding:44px 0 56px;overflow:hidden;font-family:var(--font-serif);
+  background:
+    radial-gradient(70% 38% at 50% 58%,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 100%),   /* soft light behind the photo */
+    linear-gradient(180deg,rgba(251,236,205,0) 82%,#fbeccd 100%),                              /* melts into the Events cream at the bottom */
+    url("/themes/balaji/couple/sky.webp") center/cover no-repeat #f7d8c8}                           /* same peach cloud sky as the invite section */
+.ch *{box-sizing:border-box}
+
+/* ---------- soft backdrop: faint petals ---------- */
+.ch__bg{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ch__petal{position:absolute;height:auto;opacity:.38;filter:blur(1.2px);animation:ch-drift 16s ease-in-out infinite alternate}
+.ch__petal--1{left:-3%;top:14%;width:20%;--r:-25deg}
+.ch__petal--2{right:-4%;top:30%;width:24%;--r:35deg;animation-duration:19s;animation-delay:-4s}
+.ch__petal--3{left:6%;bottom:9%;width:17%;--r:15deg;animation-duration:21s;animation-delay:-9s}
+.ch__petal--4{right:8%;bottom:6%;width:19%;--r:-40deg;animation-duration:17s;animation-delay:-2s}
+.ch__petal--5{left:62%;top:5%;width:13%;--r:50deg;opacity:.3;animation-duration:23s;animation-delay:-12s}
+@keyframes ch-drift{0%{transform:translate(0,0) rotate(var(--r))}100%{transform:translate(14px,22px) rotate(calc(var(--r) + 18deg))}}
+
+/* ---------- title ---------- */
+.ch__head{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px}
+.ch__kicker{font-weight:600;font-size:calc(var(--W)*.026);letter-spacing:.34em;text-transform:uppercase;color:#8a6a3a;padding-left:.34em}
+.ch__heading{margin:calc(var(--W)*.018) 0 0;font-style:italic;font-weight:500;font-size:calc(var(--W)*.082);line-height:1.1;letter-spacing:.005em;color:#5e1015;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.ch__orn{display:block;width:calc(var(--W)*.5);height:auto;margin-top:calc(var(--W)*.03)}
+
+/* ---------- slider track ---------- */
+.ch__track{position:relative;z-index:1;list-style:none;margin:0;display:flex;gap:12px;overflow-x:auto;
+  padding:34px calc((100% - var(--slide-w)) / 2) 36px;
+  scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ch__track::-webkit-scrollbar{display:none}
+.ch__slide{flex:0 0 var(--slide-w);scroll-snap-align:center;scroll-snap-stop:always}
+
+/* ---------- polaroid frame ---------- */
+.ch__polaroid{position:relative;margin:0;background:var(--card);padding:12px 12px 0;border-radius:4px;
+  box-shadow:0 14px 34px rgba(120,90,60,.2),0 2px 6px rgba(120,90,60,.12);
+  transform:scale(.95) rotate(var(--tilt,0deg));opacity:.95;transition:transform .45s ease,opacity .45s ease}
+.ch__slide:nth-child(odd){--tilt:-1.6deg}
+.ch__slide:nth-child(even){--tilt:1.6deg}
+.ch__slide.active .ch__polaroid{transform:scale(1) rotate(0deg);opacity:1}
+.ch__polaroid::before{content:"";position:absolute;top:-15px;left:50%;width:96px;height:30px;transform:translateX(-50%) rotate(-2deg);
+  background:var(--tape);box-shadow:0 1px 3px rgba(0,0,0,.08)}      /* washi tape */
+.ch__polaroid img{display:block;width:100%;max-width:100%;aspect-ratio:4/5;object-fit:cover;background:#eadfd4}
+.ch__polaroid figcaption{height:64px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink)}
+.ch__num{font-size:12px;font-weight:500;letter-spacing:.08em;color:var(--gold)}
+.ch__title{font-family:var(--font-serif);font-size:20px;font-weight:600}
+
+/* ---------- arrows (desktop only) ---------- */
+.ch__nav{display:none}
+@media (min-width:768px){
+  .ch__nav{display:grid;place-items:center;position:absolute;top:50%;z-index:2;width:46px;height:46px;margin:0;padding:0;
+    transform:translateY(-50%);border:1px solid var(--gold);border-radius:50%;background:var(--card);color:var(--gold);
+    font-size:28px;line-height:1;cursor:pointer;font-family:inherit}
+  .ch__nav--prev{left:max(8px,calc(50% - 250px))}
+  .ch__nav--next{right:max(8px,calc(50% - 250px))}
+  .ch__nav:hover{background:var(--gold);color:#fff}
+}
+.ch__nav:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.ch__empty{margin:auto;padding:40px 20px;text-align:center;color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){.ch__petal{animation:none}.ch__track{scroll-behavior:auto}.ch__polaroid{transition:none}}
+
+/* ===== css/date.css ===== */
+/* ===== SECTION 3 : DATE REVEAL + LIVE COUNTDOWN =====
+   Fixed canvas = the client's main scene artwork (948:1659). Every item is placed in % of that canvas,
+   so it is identical on every phone. --u = 1 artwork pixel of the scene (948 px wide).
+   Artwork files (assets/date/):  scene.webp (main scene)  ·  scratch-card.webp (gold foil)  ·  card-frame.webp (card behind the foil)
+   To re-position the card: change .date__well (left / top / width). Everything inside the card is in % of the card. */
+.date{
+  --u:calc(var(--W)/948);
+  --gold:#a87818; --gold-hi:#f0cd72; --gold-lo:#9a6a14; --maroon:#8a1a20; --maroon-lo:#5e1015; --cream:#f6e7c8;
+  position:relative;z-index:1;width:100%;height:calc(var(--W)*1.75);overflow:hidden;
+  background:#f7d3bd;font-family:var(--font-serif);color:var(--gold);text-align:center}
+.date *{box-sizing:border-box}
+
+/* --- main scene (background + arch + lamps in one artwork) --- */
+.date__scene{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;display:block}
+
+/* lamp flames: soft flickering glow on top of the two brass lamps in the scene */
+.date__glow{position:absolute;top:81.9%;width:calc(var(--u)*150);height:calc(var(--u)*150);margin:calc(var(--u)*-75) 0 0 calc(var(--u)*-75);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,206,110,.75),rgba(255,170,60,.25) 55%,rgba(255,170,60,0));mix-blend-mode:screen;pointer-events:none;animation:date-flame 2.6s ease-in-out infinite alternate}
+.date__glow--l{left:10.7%}.date__glow--r{left:89.1%;animation-duration:3.1s;animation-delay:-1s}
+@keyframes date-flame{0%{opacity:.55;transform:scale(.92)}35%{opacity:.95;transform:scale(1.05)}70%{opacity:.7;transform:scale(.97)}100%{opacity:1;transform:scale(1.08)}}
+
+/* --- "SAVE THE DATE" kicker (sits in the arch, above the artwork's gold divider line) --- */
+.date__kicker{position:absolute;left:10%;width:80%;top:37.4%;transform:translateY(-50%);margin:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*12);
+  font-size:calc(var(--u)*38);font-weight:600;letter-spacing:.16em;text-transform:uppercase;line-height:1;color:var(--gold);white-space:nowrap;
+  text-shadow:0 calc(var(--u)*1.5) 0 rgba(255,244,214,.9)}
+.date__kicker i,.date__kicker b{display:none}        /* the artwork already has its own divider line */
+.date__kicker span{margin-right:-.16em}
+
+/* --- the well: the square card (foil + card behind it) --- */
+.date__well{--u:calc(var(--W)/948*.923);position:absolute;left:18.35%;width:63.29%;top:42.2%;height:36.17%}   /* --u re-based here so everything inside the card scales with it */
+.date__under{position:absolute;inset:0;transform-origin:50% 50%}
+.date__halo{position:absolute;inset:-14%;border-radius:50%;pointer-events:none;opacity:calc(var(--p,0)*1.3);
+  background:radial-gradient(closest-side,rgba(255,215,120,.55),rgba(255,215,120,0) 70%);transition:opacity .2s linear}
+.date__card{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block}
+
+/* date panel: weekday, big date, ornament (all live text). Card paper starts ~9% in from each side; Ganesha emblem fills the top ~22%. */
+.date__panel{position:absolute;left:12%;width:76%;top:25%;height:33%}
+.date__orn{position:absolute;left:50%;top:90%;width:calc(var(--u)*300);height:calc(var(--u)*26);transform:translate(-50%,-50%)}
+.date__day{position:absolute;left:6%;width:88%;top:15%;transform:translateY(-50%);display:flex;align-items:center;gap:calc(var(--u)*14);
+  font-size:calc(var(--u)*30);letter-spacing:.3em;font-weight:600;text-transform:uppercase;color:var(--gold);line-height:1}
+.date__day i{flex:1;height:calc(var(--u)*2);background:#c9a04a}
+.date__day span{margin-right:-.3em}
+.date__date{position:absolute;left:0;right:0;top:51%;transform:translateY(-50%);display:flex;justify-content:center;line-height:1;white-space:nowrap}
+.date__dateText{display:inline-flex;align-items:center;transform-origin:50% 50%;font-size:calc(var(--u)*76);font-weight:700;letter-spacing:.005em;
+  background:linear-gradient(180deg,#e7b84a 0%,#c58f1c 45%,#8a5a08 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 calc(var(--u)*1.5) 0 rgba(255,244,214,.8))}
+.date__dateText em{font-style:normal;margin:0 .22em;font-size:.55em}
+.date__star{position:absolute;width:calc(var(--u)*14);height:calc(var(--u)*14);margin:calc(var(--u)*-7) 0 0 calc(var(--u)*-7);color:#d6a63e;animation:date-twinkle 2.8s ease-in-out infinite}
+.date__star svg{width:100%;height:100%;display:block}
+@keyframes date-twinkle{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+
+/* countdown tiles (inside the card, under the date) */
+.date__tiles{position:absolute;left:12.5%;width:75%;top:60.5%;height:18%;display:flex;justify-content:space-between}
+.date__tile{position:relative;width:21.7%;height:100%;border-radius:calc(var(--u)*9);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#a02228,#6a1217);
+  box-shadow:inset 0 0 0 calc(var(--u)*3.5) #d6a63e,inset 0 0 0 calc(var(--u)*5.5) #6a1217,inset 0 0 0 calc(var(--u)*6.5) #b8882c,0 calc(var(--u)*4) calc(var(--u)*8) rgba(90,20,10,.3)}
+.date__tile b{display:block;font-size:calc(var(--u)*50);line-height:1;font-weight:700;color:#fff6dc;font-variant-numeric:tabular-nums;letter-spacing:-.01em;text-shadow:0 calc(var(--u)*2) calc(var(--u)*4) rgba(0,0,0,.35)}
+.date__tile span{display:block;margin-top:calc(var(--u)*7);font-size:calc(var(--u)*19);line-height:1;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#f3dca0}
+.date__tile b.tick{animation:date-tick .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes date-tick{0%{opacity:0;transform:translateY(-32%) scale(.9)}100%{opacity:1;transform:none}}
+.date__tiles > i{display:none}
+
+/* the foil (the artwork is drawn on the canvas by js/sections/date.js) */
+.date__scratch{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  filter:drop-shadow(0 calc(var(--u)*8) calc(var(--u)*14) rgba(90,40,10,.4))}
+.date__scratch:focus-visible{outline:calc(var(--u)*3) solid #fff3c4;outline-offset:calc(var(--u)*4);border-radius:8%}
+.date__scratch:active{cursor:grabbing}
+.date__shine{position:absolute;inset:3.4%;border-radius:6%;overflow:hidden;pointer-events:none}
+.date__shine::before{content:"";position:absolute;top:-20%;bottom:-20%;width:34%;left:-50%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,250,220,.55),rgba(255,255,255,0));animation:date-shine 4.2s 1.2s ease-in-out infinite}
+@keyframes date-shine{0%{left:-50%}45%,100%{left:130%}}
+
+/* "Scratch to reveal" label: engraved into the blank gold band of the foil (band = 41.9% - 58.7% of the card) */
+.date__ribbon{position:absolute;left:15%;width:70%;top:41.9%;height:16.8%;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*16);
+  color:#8a5a08;font-size:calc(var(--u)*42);font-weight:600;letter-spacing:.02em;white-space:nowrap;
+  text-shadow:0 calc(var(--u)*1.6) 0 rgba(255,240,170,.85),0 calc(var(--u)*-1.2) 0 rgba(110,65,0,.35);
+  animation:date-breathe 2.4s ease-in-out infinite;transition:opacity .45s ease,transform .45s ease}
+.date__hand{width:calc(var(--u)*50);height:calc(var(--u)*58);flex:none;transform-origin:50% 100%;animation:date-tap 1.6s ease-in-out infinite;filter:drop-shadow(0 calc(var(--u)*1.5) 0 rgba(255,240,170,.6))}
+@keyframes date-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@keyframes date-tap{0%,100%{transform:translate(0,0) rotate(-6deg)}40%{transform:translate(calc(var(--u)*-5),calc(var(--u)*7)) rotate(0)}55%{transform:translate(calc(var(--u)*-5),calc(var(--u)*7)) rotate(0)}}
+/* the label stays while scratching: js/sections/date.js erases it together with the foil (mask) and it only fades when the card opens */
+.date__ribbon{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.date.is-scratching .date__shine,.date.is-open .date__shine{display:none}
+
+/* lotus divider under the card: appears with the reveal (sits in the cream gap between the two lamps) */
+.date__lotus{position:absolute;left:30%;width:40%;top:79%;height:calc(var(--u)*38);transform:translateY(-50%)}
+.date__lotus svg{width:100%;height:100%;display:block}
+
+/* effects canvas: petals + gold dust (fixed to the visible stage) */
+.date__fx{position:fixed;top:0;left:50%;width:var(--W);height:100vh;height:100svh;transform:translateX(-50%);pointer-events:none;z-index:60}
+
+/* ---------- states ---------- */
+.js .date:not(.is-in) .date__kicker{opacity:0}
+.js .date:not(.is-in) .date__well{opacity:0;transform:translateY(calc(var(--u)*30)) scale(.96)}
+.date.is-in .date__kicker{transition:opacity 1.1s ease}
+.date.is-in .date__well{transition:opacity 1s .25s ease,transform 1.1s .25s cubic-bezier(.2,.7,.2,1)}
+
+.date__scratch{transition:opacity 1s ease,transform 1.1s cubic-bezier(.3,.7,.2,1),filter 1s ease}
+.date.is-open .date__scratch{opacity:0;transform:scale(1.06);pointer-events:none;filter:blur(calc(var(--u)*6)) drop-shadow(0 0 0 rgba(0,0,0,0))}
+.date.is-open .date__ribbon{opacity:0}
+.date.is-open .date__halo{opacity:0;transition:opacity 1.4s ease}
+.date__lotus{opacity:0;transform:translateY(-50%) scale(.7)}
+.date.is-open .date__lotus{opacity:1;transform:translateY(-50%) scale(1);transition:opacity 1s .7s ease,transform 1.2s .7s cubic-bezier(.2,.8,.2,1)}
+.date__under{transform:scale(.985);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.date.is-open .date__under{transform:scale(1)}
+.date.is-open .date__dateText{animation:date-gleam 3.6s 1s ease-in-out infinite}
+@keyframes date-gleam{0%,100%{filter:drop-shadow(0 calc(var(--u)*1.5) 0 rgba(255,244,214,.8)) brightness(1)}50%{filter:drop-shadow(0 calc(var(--u)*1.5) 0 rgba(255,244,214,.8)) brightness(1.2)}}
+.date.is-open .date__panel{cursor:pointer}
+
+@media (prefers-reduced-motion:reduce){
+  .js .date:not(.is-in) .date__kicker,.js .date:not(.is-in) .date__well{opacity:1;transform:none}
+  .date__glow,.date__ribbon,.date__hand,.date__star,.date__shine::before{animation:none}
+}
+
+
+/* =====================================================================================
+   SCRATCH HINT  ·  low-opacity hand that demonstrates the scratching gesture over the foil
+   Overlay only (pointer-events none, it never scratches). Shows when the card is in view and untouched,
+   fades out when the guest touches the card, comes back after they have been idle for a few seconds (js/sections/date.js).
+   ===================================================================================== */
+.date__well{
+  --hint-opacity: .6;            /* overall strength of the hand (0 = hidden ... 1 = solid) */
+  --hint-speed: 4.8s;            /* one full demo loop */
+  --hint-delay: 0s;              /* wait after the card appears before the demo starts (0 = starts immediately) */
+  --hint-size: 1.5;              /* hand size multiplier */
+  --hint-fill: rgba(255,255,255,.9);
+  --hint-stroke: rgba(120,78,8,.55);
+  --hint-glow: rgba(255,246,200,.95);
+}
+.date__hint{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .2s ease}
+.date.is-in:not(.is-open):not(.is-touched) .date__hint{opacity:var(--hint-opacity)}
+.hint__mover{position:absolute;left:0;top:0;width:0;height:0;transform:translate(calc(var(--u)*-205),calc(var(--u)*-240));opacity:0}
+.date.is-in:not(.is-open):not(.is-touched) .hint__mover{animation:date-hint var(--hint-speed) var(--hint-delay) ease-in-out infinite}
+.hint__glow{position:absolute;left:calc(var(--u)*-34);top:calc(var(--u)*-34);width:calc(var(--u)*68);height:calc(var(--u)*68);border-radius:50%;
+  background:radial-gradient(circle,var(--hint-glow) 0,rgba(255,246,200,.55) 30%,rgba(255,246,200,0) 70%);animation:date-hint-pulse 1.2s ease-in-out infinite}
+.hint__hand{position:absolute;display:block;width:calc(var(--u)*66*var(--hint-size));height:calc(var(--u)*78*var(--hint-size));
+  left:calc(var(--u)*-31.5*var(--hint-size));top:calc(var(--u)*-16.5*var(--hint-size));transform-origin:calc(var(--u)*31.5*var(--hint-size)) calc(var(--u)*16.5*var(--hint-size));
+  fill:var(--hint-fill);stroke:var(--hint-stroke);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;
+  filter:drop-shadow(0 calc(var(--u)*6) calc(var(--u)*8) rgba(90,50,0,.35));animation:date-hint-tilt var(--hint-speed) var(--hint-delay) ease-in-out infinite}
+.hint__lines{fill:none;stroke-width:1.2;opacity:.45}
+@keyframes date-hint{
+  0%{transform:translate(calc(var(--u)*-205),calc(var(--u)*-240));opacity:0}
+  3%{transform:translate(calc(var(--u)*-205),calc(var(--u)*-240));opacity:1}
+  19%{transform:translate(calc(var(--u)*205),calc(var(--u)*-230))}
+  31%{transform:translate(calc(var(--u)*-205),calc(var(--u)*-160))}
+  43%{transform:translate(calc(var(--u)*205),calc(var(--u)*-150))}
+  55%{transform:translate(calc(var(--u)*-205),calc(var(--u)*-80))}
+  67%{transform:translate(calc(var(--u)*205),calc(var(--u)*-70))}
+  79%{transform:translate(calc(var(--u)*-205),calc(var(--u)*0))}
+  89%{transform:translate(calc(var(--u)*205),calc(var(--u)*10));opacity:1}
+  96%,100%{transform:translate(calc(var(--u)*205),calc(var(--u)*10));opacity:0}
+}
+@keyframes date-hint-tilt{0%,7%{transform:rotate(-4deg)}19%{transform:rotate(-14deg)}31%{transform:rotate(-2deg)}43%{transform:rotate(-14deg)}55%{transform:rotate(-2deg)}67%{transform:rotate(-14deg)}79%{transform:rotate(-2deg)}89%,100%{transform:rotate(-14deg)}}
+@keyframes date-hint-pulse{0%,100%{transform:scale(.8);opacity:.7}50%{transform:scale(1.1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.date.is-in:not(.is-open):not(.is-touched) .hint__mover{animation:none;opacity:1;transform:translate(0,calc(var(--u)*-60))}.hint__hand,.hint__glow{animation:none}}
+
+/* ===== css/hero-cue.css ===== */
+/* =====================================================================================
+   HERO  ·  "SCROLL TO EXPLORE" CUE  ·  CONTROL PANEL
+   Everything about the cue is controlled from the block below. Change a value, save, refresh.
+   Sizes marked [u] are in "units": 1 unit = 1% of the page width (about 4 px on a phone).
+   Behaviour (delay, when it hides, label text, on/off) is in js/config.js -> heroCue.
+   ===================================================================================== */
+.hero{
+  /* ---- POSITION & GAPS ---- */
+  --cue-bottom: 5;                 /* [u] distance of the whole cue from the bottom edge of the screen */
+  --cue-gap: 2;                    /* [u] gap between the text and the arrow */
+
+  /* ---- TEXT ---- */
+  --cue-label-color: #ffffff;
+  --cue-label-size: 2.7;           /* [u] font size */
+  --cue-label-weight: 600;         /* 400 light ... 700 bold */
+  --cue-label-tracking: .42em;     /* space between letters */
+  --cue-label-transform: uppercase;/* uppercase | none | capitalize */
+  --cue-label-opacity-min: .8;     /* the text gently "breathes" between this and 1 (set 1 for no breathing) */
+  --cue-text-shadow-color: rgba(0,0,0,.55);
+  --cue-font: var(--font-display);
+
+  /* ---- ARROW (line + head share the same stroke) ---- */
+  --cue-stroke: 2px;               /* thickness of the line AND the arrow head (px) */
+  --cue-line-length: 11;           /* [u] total height of the arrow, tip included */
+  --cue-arrow-size: 2.4;           /* [u] size of the arrow head (bigger = broader head) */
+  --cue-line-color: #ffffff;
+  --cue-arrow-color: #ffffff;
+  --cue-line-fade: 40%;            /* the top of the line fades in; 0% = solid from the top, 100% = long fade */
+  --cue-line-shadow-color: rgba(0,0,0,.35);
+
+  /* ---- TRAVELLING LIGHT DROP ---- */
+  --cue-drop-color: #ffffff;
+  --cue-drop-length: 5.5;          /* [u] length of the light streak */
+  --cue-drop-glow: 1.4;            /* [u] glow around it (0 = none) */
+  --cue-speed: 2.2s;               /* one full loop (arrow head glows when the drop arrives) */
+  --cue-speed-fast: 1.4s;          /* loop speed after the "nudge" (guest has not scrolled for a few seconds) */
+
+  /* ---- OPTIONAL BOX BEHIND THE CUE (off by default = fully transparent) ---- */
+  --cue-box-bg: rgba(8,28,56,0);   /* e.g. rgba(8,28,56,.4) to switch a dark glass box on */
+  --cue-box-border-color: rgba(255,255,255,0);   /* e.g. rgba(255,255,255,.35) */
+  --cue-box-border-width: 1px;
+  --cue-box-radius: 8;             /* [u] corner roundness */
+  --cue-box-blur: 0px;             /* e.g. 6px for frosted glass */
+  --cue-box-pad-x: 6;              /* [u] */
+  --cue-box-pad-y: 2;              /* [u] */
+
+  /* ---- DARK FADE AT THE BOTTOM OF THE SCREEN (helps white text stay readable) ---- */
+  --cue-scrim-opacity: .62;        /* DARKNESS of the bottom shade, exact to 2 decimals: 0 = none, .30 = light, .62 = current, .80 = strong, 1 = solid at the very bottom */
+  --cue-scrim-color: 14,8,3;       /* R,G,B of the fade (14,8,3 = warm dark brown, 0,0,0 = black) */
+  --cue-scrim-mid: .48;            /* how dark the shade still is halfway up, as a share of the above (0 = fades out fast, 1 = stays dark longer) */
+  --cue-scrim-height: 40;          /* [u] how far up the fade reaches */
+
+  /* ---- APPEAR / DISAPPEAR ---- */
+  --cue-fade: .9s;                 /* fade in/out time */
+  --cue-enter-shift: 3;            /* [u] how far it floats up while appearing */
+}
+
+/* =========================== styles (you normally do not need to touch below) =========================== */
+.hero{--cue-u:calc(var(--W)*.01)}
+
+.hero__cue{position:absolute;z-index:6;left:50%;bottom:calc(var(--cue-u)*var(--cue-bottom) + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,calc(var(--cue-u)*var(--cue-enter-shift)));display:flex;flex-direction:column;align-items:center;
+  padding:calc(var(--cue-u)*var(--cue-box-pad-y)) calc(var(--cue-u)*var(--cue-box-pad-x));
+  background:var(--cue-box-bg);border:var(--cue-box-border-width) solid var(--cue-box-border-color);border-radius:calc(var(--cue-u)*var(--cue-box-radius));
+  -webkit-backdrop-filter:blur(var(--cue-box-blur));backdrop-filter:blur(var(--cue-box-blur));
+  color:var(--cue-label-color);font-family:var(--cue-font);cursor:pointer;
+  opacity:0;visibility:hidden;pointer-events:none;-webkit-tap-highlight-color:transparent;
+  transition:opacity calc(var(--cue-fade)*.8) ease,transform calc(var(--cue-fade)*.8) cubic-bezier(.2,.7,.2,1),visibility 0s calc(var(--cue-fade)*.8)}
+.hero__cue.is-on{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);
+  transition:opacity var(--cue-fade) ease,transform var(--cue-fade) cubic-bezier(.2,.7,.2,1),visibility 0s}
+
+.cue__label{font-size:calc(var(--cue-u)*var(--cue-label-size));font-weight:var(--cue-label-weight);letter-spacing:var(--cue-label-tracking);
+  margin-right:calc(var(--cue-label-tracking)*-1);text-transform:var(--cue-label-transform);white-space:nowrap;
+  text-shadow:0 0 calc(var(--cue-u)*2) var(--cue-text-shadow-color),0 1px calc(var(--cue-u)*.8) var(--cue-text-shadow-color)}
+
+/* the arrow = one stem + one head, same stroke; the stem stops just short of the tip so nothing crosses the head */
+.cue__arrow{position:relative;display:block;width:var(--cue-stroke);height:calc(var(--cue-u)*var(--cue-line-length));margin-top:calc(var(--cue-u)*var(--cue-gap))}
+.cue__stem{position:absolute;left:0;right:0;top:0;bottom:calc(var(--cue-stroke)*.8);
+  background:linear-gradient(to bottom,transparent,var(--cue-line-color) var(--cue-line-fade));
+  clip-path:inset(0 -10px 0 -10px);filter:drop-shadow(0 0 calc(var(--cue-u)*.8) var(--cue-line-shadow-color))}
+.cue__stem::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--cue-u)*var(--cue-drop-length));border-radius:var(--cue-stroke);
+  background:linear-gradient(to bottom,transparent,var(--cue-drop-color));box-shadow:0 0 calc(var(--cue-u)*var(--cue-drop-glow)) var(--cue-drop-color);opacity:0}
+.cue__head{position:absolute;left:50%;top:100%;box-sizing:border-box;width:calc(var(--cue-u)*var(--cue-arrow-size));height:calc(var(--cue-u)*var(--cue-arrow-size));
+  border:solid var(--cue-arrow-color);border-width:0 var(--cue-stroke) var(--cue-stroke) 0;
+  transform:translate(-50%,-50%) translateY(calc(var(--cue-u)*var(--cue-arrow-size)*-.7071)) rotate(45deg);
+  filter:drop-shadow(0 0 calc(var(--cue-u)*.8) var(--cue-line-shadow-color))}
+
+/* animation */
+.hero__cue.is-on .cue__stem::after{animation:cue-drop var(--cue-speed) cubic-bezier(.55,0,.35,1) infinite}
+.hero__cue.is-on .cue__head{animation:cue-head var(--cue-speed) ease-in-out infinite}
+.hero__cue.is-on .cue__label{animation:cue-breathe calc(var(--cue-speed)*1.4) ease-in-out infinite}
+.hero__cue.is-nudge .cue__stem::after,.hero__cue.is-nudge .cue__head{animation-duration:var(--cue-speed-fast)}
+@keyframes cue-drop{0%{transform:translateY(calc(var(--cue-u)*var(--cue-drop-length)*-1));opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(calc(var(--cue-u)*var(--cue-line-length)));opacity:0}}
+@keyframes cue-head{0%,55%{opacity:.85}85%{opacity:1;filter:drop-shadow(0 0 calc(var(--cue-u)*1.4) var(--cue-drop-color))}100%{opacity:.85}}
+@keyframes cue-breathe{0%,100%{opacity:var(--cue-label-opacity-min)}50%{opacity:1}}
+
+/* dark fade at the bottom (follows the cue's visibility) */
+.hero__scrim{position:absolute;z-index:5;left:0;right:0;bottom:0;height:calc(var(--cue-u)*var(--cue-scrim-height));pointer-events:none;opacity:0;transition:opacity var(--cue-fade) ease;
+  background:linear-gradient(to top,rgba(var(--cue-scrim-color),var(--cue-scrim-opacity)),rgba(var(--cue-scrim-color),calc(var(--cue-scrim-opacity)*var(--cue-scrim-mid))) 50%,rgba(var(--cue-scrim-color),0))}
+.hero__cue.is-on + .hero__scrim{opacity:1}
+
+@media (prefers-reduced-motion:reduce){.hero__cue.is-on .cue__stem::after,.hero__cue.is-on .cue__head,.hero__cue.is-on .cue__label{animation:none}.hero__cue.is-on .cue__stem::after{opacity:0}}
+
+/* ===== css/hero.css ===== */
+/* ===== SECTION 1 : HERO ===== */
+.hero{position:relative;height:var(--H);overflow:hidden;background:#4b92d5;isolation:isolate}
+.hero__layer{position:absolute;left:0;width:100%;will-change:transform;pointer-events:none}
+
+/* sky: fills hero, art top-aligned */
+.hero__sky{top:0;height:100%}
+.hero__sky img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+
+/* floating light orbs */
+.hero__orbs{top:0;height:100%}
+.orb{position:absolute;width:calc(var(--W)*.068);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(190,235,255,.42),rgba(90,185,255,.32) 60%,rgba(60,160,255,.22));
+  box-shadow:0 0 calc(var(--W)*.02) rgba(150,215,255,.35);opacity:0}
+.orb--1{left:38%;top:1.2%}
+.orb--2{left:59%;top:15.5%;width:calc(var(--W)*.075)}
+.orb--3{left:80%;top:31%}
+
+/* names */
+.hero__names{top:0;height:auto}
+.names{margin:0;position:absolute;left:0;right:0;top:calc(var(--W)*.122);
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  font-family:var(--font-display);font-weight:500;color:#fff;text-transform:uppercase;
+  text-shadow:0 calc(var(--W)*.004) calc(var(--W)*.03) rgba(0,40,110,.38),0 0 calc(var(--W)*.012) rgba(0,40,110,.22)}
+.names__first,.names__second{font-size:calc(var(--W)*.121);line-height:.98;letter-spacing:.012em}
+.names__weds{font-size:calc(var(--W)*.03);letter-spacing:.14em;line-height:1;margin:calc(var(--W)*.004) 0 calc(var(--W)*.006) .14em}
+.names__tag{font-size:calc(var(--W)*.0165);letter-spacing:.2em;font-weight:600;margin-top:calc(var(--W)*.022);margin-left:.2em}
+
+/* temple scene (Dagdusheth): ONE full-width scene (temple + street), transparent above the haze so the sky shows; bottom anchored */
+.hero__temple{bottom:0;height:auto}
+.hero__temple img{width:100%;height:auto}
+
+/* ---------- Intro (plays once when images are decoded) ---------- */
+.hero:not(.is-ready) .hero__layer{opacity:0}
+.hero__layer{transition:opacity .9s ease}
+.hero.is-ready.intro .hero__sky img{animation:sky-in 1.6s cubic-bezier(.2,.7,.2,1) both}
+.hero.is-ready.intro .hero__temple img{animation:temple-in 1.5s .15s cubic-bezier(.2,.7,.2,1) both}
+.hero.is-ready.intro .names > *{animation:name-in 1.1s .55s cubic-bezier(.2,.7,.2,1) both}
+.hero.is-ready.intro .names__weds{animation-delay:.75s}
+.hero.is-ready.intro .names__second{animation-delay:.9s}
+.hero.is-ready.intro .names__tag{animation-delay:1.15s}
+@keyframes sky-in{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes temple-in{from{transform:translateY(5%);opacity:0}to{transform:none;opacity:1}}
+@keyframes name-in{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+
+/* ---------- Idle life (tree sway removed in this theme: the scene has no separate tree layer) ---------- */
+.hero.is-ready .orb{animation:orb-float 7s ease-in-out infinite alternate, orb-in 1.4s 1s ease both}
+.hero.is-ready .orb--2{animation-duration:8.5s,1.4s;animation-delay:-2s,1.3s}
+.hero.is-ready .orb--3{animation-duration:6.5s,1.4s;animation-delay:-4s,1.6s}
+@keyframes orb-float{from{transform:translate(0,0)}to{transform:translate(calc(var(--W)*.012),calc(var(--W)*-.02))}}
+@keyframes orb-in{from{opacity:0}to{opacity:1}}
+
+/* ---------- Gate on screen: the hero is held STILL in the START pose of its entrance (sky a touch zoomed, temple a touch low, names not yet shown).
+   When the gate has fully vanished, js/sections/hero.js swaps `hold` for `intro intro-g` and the entrance plays from exactly this pose, so nothing jumps. ---------- */
+.hero.hold .hero__sky img,.hero.hold .hero__temple img,.hero.hold .names > *,.hero.hold .orb{animation:none !important}
+.hero.hold .hero__sky img{transform:scale(1.08)}
+.hero.hold .hero__temple img{transform:translateY(5%)}
+.hero.hold .names > *{opacity:0;transform:translateY(.4em)}
+.hero.hold .orb{opacity:0}
+/* entrance after the gate: same as the normal intro, but the temple only rises (it was already visible behind the doors) */
+@keyframes temple-rise{from{transform:translateY(5%)}to{transform:none}}
+.hero.is-ready.intro.intro-g .hero__temple img{animation-name:temple-rise}
+
+/* Scroll cue ("Scroll to explore") styles + all its settings live in css/hero-cue.css */
+
+/* ===== css/invite.css ===== */
+/* ===== SECTION 3 (3 in the theme numbering) : DETAIL INVITE — Shrimant Dagdusheth theme =====
+   Canvas is a fixed box with the SAME ratio as the arch artwork (948:1659 = 1.75 x --W). The artwork covers it exactly.
+   All text lives in ONE column (.invite__body) placed over the cream opening of the arch (measured from the artwork:
+   cream spans x 18-82% and y 24-90% of the canvas, narrower at the top where the arch curves in). Items flow top -> bottom
+   and are spread evenly, so longer names/lines wrap instead of overlapping. */
+.invite{
+  --paper:#f9e8cc; --grey:#8a6f5c; --ink:#4a3328; --maroon:#8c1d40; --gold:#b07a1e;
+  position:relative;z-index:2;width:100%;height:calc(var(--W)*1.7769);
+  overflow:hidden;background:var(--paper);font-family:var(--font-serif);text-align:center}
+.invite__frame{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+
+/* the text column, inside the cream opening */
+.invite__body{position:absolute;left:21%;right:21%;top:26.6%;bottom:14.2%;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.invite__body > *{margin:0;font-weight:400;max-width:100%}
+.invite .firm,.invite .soft{display:block}
+
+/* Ganesha emblem + mantra */
+.invite .invite__ganesha{width:calc(var(--W)*.105);height:auto}
+.invite__mantra{--fs:calc(var(--W)*.0185);font-size:var(--fs);line-height:1.2;color:var(--maroon);letter-spacing:.04em;font-family:"Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari","Devanagari Sangam MN",var(--font-serif)}
+
+/* "With the blessings of God…" */
+.invite__blessing{font-size:calc(var(--W)*.0215);line-height:1.34;color:var(--grey);font-weight:550;letter-spacing:.015em}
+
+/* Invite (script image, tinted maroon) */
+.invite .invite__script{width:calc(var(--W)*.25);height:auto}
+
+/* groom's family lines */
+.invite__elders{font-size:calc(var(--W)*.0185);line-height:1.42;letter-spacing:.01em;padding:0 1%}
+.invite .soft{color:var(--grey)} .invite .firm{color:var(--ink);font-weight:600}
+
+/* Names */
+.invite__name,.invite__amp{font-family:var(--font-display)}
+.invite__name{display:flex;justify-content:center;font-size:calc(var(--W)*.112);line-height:1;color:var(--maroon);text-transform:uppercase;letter-spacing:.01em;font-weight:400}
+.invite__name > span{display:inline-block;transform-origin:50% 50%;white-space:nowrap}
+.invite__amp{font-size:calc(var(--W)*.04);line-height:1;color:var(--gold)}
+
+/* bride's family lines */
+.invite__bride{font-size:calc(var(--W)*.0195);line-height:1.4;padding:0 11%}   /* narrower: the lamp/leaf corners of the artwork reach into the cream down here */
+
+.invite__events{font-size:calc(var(--W)*.0225);line-height:1.2;color:var(--maroon);font-weight:700;letter-spacing:.02em}
+
+/* ---------- reveal (only when JS is on; content is visible without it) ---------- */
+.js .invite:not(.is-in) [data-reveal],.js .invite:not(.is-in) .invite__script{opacity:0}
+.js .invite:not(.is-in) [data-reveal]:not(.invite__ganesha){transform:translateY(.7em)}
+.js .invite:not(.is-in) .invite__ganesha{transform:scale(.85)}
+.js .invite:not(.is-in) .invite__script{clip-path:inset(0 100% 0 0)}
+.invite.is-in [data-reveal]{transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i)*.14s)}
+.invite.is-in .invite__script{transition:clip-path 1.5s .55s cubic-bezier(.4,.1,.2,1),opacity .3s .55s;clip-path:inset(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.js .invite:not(.is-in) [data-reveal],.js .invite:not(.is-in) .invite__script{opacity:1;transform:none;clip-path:none}}
+
+/* ===== css/end.css ===== */
+/* ===== SECTION 7 : END (short invite) =====
+   The client's flowers / palms / gopuram artwork as the page, with the short invite text centred on it.
+   Canvas = fixed box width:--W, height:1672u. --u = 1 reference pixel (941px wide). */
+.end{
+  --u:calc(var(--W)/941);
+  --gold:#8a5a0e; --maroon:#5b1a1f;
+  position:relative;z-index:1;width:100%;height:calc(var(--u)*1672);overflow:hidden;text-align:center;
+  font-family:var(--font-serif);color:var(--gold);background:#fcf2d4}
+.end *{box-sizing:border-box}
+.end > *{position:absolute}
+.end img{max-width:none;height:auto}
+
+.end__bg{left:0;top:0;width:100%;height:100%;overflow:hidden}
+.end__bg img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;will-change:transform}
+
+.end__row{margin:0;left:0;width:100%;top:calc(var(--u)*var(--cy));height:0;display:flex;align-items:center;justify-content:center}
+.end__row .fit{display:inline-block;white-space:nowrap;transform-origin:50% 50%;font-size:calc(var(--u)*var(--fs))}
+.end__kicker{font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.end__soft{font-style:italic;color:var(--maroon);font-weight:500}
+.end__date{font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--gold)}
+.end__tag{font-weight:600;letter-spacing:.03em;font-variant:small-caps;color:var(--gold)}
+
+.end__halo{left:calc(var(--u)*(471 - 200));top:calc(var(--u)*(298 - 200));width:calc(var(--u)*400);height:calc(var(--u)*400);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,214,110,.6),rgba(255,214,110,0));animation:end-halo 3.2s ease-in-out infinite;pointer-events:none}
+/* .end__ganesha = the Vaishnava medallion (class name kept from the old Ganesha emblem) */
+.end__ganesha{left:calc(var(--u)*(471 - 125));top:calc(var(--u)*170);width:calc(var(--u)*250);filter:drop-shadow(0 calc(var(--u)*6) calc(var(--u)*9) rgba(90,50,0,.3))}
+.end__names{left:calc(var(--u)*190);top:calc(var(--u)*432);width:calc(var(--u)*560)}
+.end__div{left:calc(var(--u)*170);top:calc(var(--u)*598);width:calc(var(--u)*600)}
+
+/* ---- motion ---- */
+.js .end [data-r]{opacity:0;transform:translateY(calc(var(--u)*24));transition:opacity .85s ease,transform .85s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*.16s)}
+.js .end.is-in [data-r]{opacity:1;transform:none}
+.js .end .end__ganesha[data-r]{transform:scale(.85)}
+.js .end.is-in .end__ganesha[data-r]{transform:none}
+.js .end .end__names[data-r]{transform:none;clip-path:inset(0 100% 0 0);transition:opacity .4s ease,clip-path 1.5s cubic-bezier(.4,.1,.2,1);transition-delay:calc(var(--i,0)*.16s)}
+.js .end.is-in .end__names[data-r]{clip-path:inset(0 0 0 0)}
+.js .end .end__div[data-r]{transform:none;clip-path:inset(0 50% 0 50%);opacity:1;transition:clip-path 1.2s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*.16s)}
+.js .end.is-in .end__div[data-r]{clip-path:inset(0 0 0 0)}
+@keyframes end-halo{0%,100%{opacity:.5;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.js .end [data-r]{opacity:1;transform:none;clip-path:none}}
+
+/* ===== css/events.css ===== */
+/* ===== SECTION 4 : EVENTS / FUNCTIONS =====
+   Cream paper "doorway": garland + temple pillars are pinned (sticky) while the schedule scrolls behind them.
+   A glowing lotus rides the centre line, synced to scroll. It tucks behind each event ring, and the ring glows.
+   --u = 1 reference pixel (the client's 941px-wide reference screenshots). Every size is in u, so it scales with the stage. */
+.events{
+  --u:calc(var(--W)/941);
+  --gold:#a97a1c; --gold-hi:#d0a13f; --gold-lo:#8c5c10; --line:#c19a3e; --ink:#2a1c10;
+  position:relative;z-index:1;width:100%;overflow-x:clip;text-align:center;color:var(--gold);
+  font-family:var(--font-serif);
+  background:
+    radial-gradient(90% 55% at 50% 30%,#fff7e3 0%,rgba(255,247,227,0) 70%),
+    radial-gradient(90% 55% at 50% 80%,#fff5de 0%,rgba(255,245,222,0) 70%),
+    #fbeccd}
+.events *{box-sizing:border-box}
+
+/* --- pinned frame --- */
+.events__frame{position:sticky;top:0;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;z-index:4;pointer-events:none;overflow:hidden}
+.events__pillar{position:absolute;top:0;height:100%;width:calc(var(--W)*.082);max-width:none;object-fit:cover;object-position:50% 0}   /* floral side border (assets/events/pillar-l/r.webp = one flower segment repeated down a long strip, so it is never stretched). BORDER WIDTH -> change .082 (bigger number = wider border) */
+.events__pillar--l{left:0}
+.events__pillar--r{right:0}
+.events__garland{position:absolute;left:calc(var(--u)*55);top:0;width:calc(var(--u)*831);height:auto;max-width:none;
+  filter:drop-shadow(0 calc(var(--u)*5) calc(var(--u)*6) rgba(120,80,10,.22))}
+
+/* --- body --- */
+.events__body{position:relative;z-index:1}
+.ev-head{position:relative;height:calc(var(--u)*545)}
+.ev-gap{position:relative;height:calc(var(--u)*275)}
+.ev-tail{height:calc(var(--u)*70)}   /* short: the Venue section follows straight away under the same pinned frame */
+.ev-head > *,.ev-gap > *{position:absolute}
+
+.ev-script{left:50%;height:auto;max-width:none;transform:translateX(-50%)}
+.ev-script--title{top:calc(var(--u)*197);width:calc(var(--u)*625)}
+.ev-script--day1{width:calc(var(--u)*216)}
+.ev-script--day2{width:calc(var(--u)*229)}
+.ev-scripttext{left:0;right:0;font-style:italic;font-size:calc(var(--u)*70);line-height:1;color:#8c1d40;font-weight:500}
+
+/* ornamental divider: ◆——lotus——◆ */
+.ev-div{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(var(--u)*10);height:calc(var(--u)*70)}
+.ev-div > i{flex:1;height:calc(var(--u)*2);background:linear-gradient(90deg,rgba(193,154,62,0),var(--line) 35%,var(--line))}
+.ev-div > i:last-of-type{transform:scaleX(-1)}
+.ev-div > b{flex:none;width:calc(var(--u)*10);height:calc(var(--u)*10);background:var(--line);transform:rotate(45deg)}
+.ev-div > img{flex:none;height:auto;max-width:none;filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*3) rgba(180,60,80,.28))}
+.ev-div--title{top:calc(var(--u)*345);width:calc(var(--u)*604)}
+.ev-div--title > img{width:calc(var(--u)*95)}
+.ev-div--mid{top:calc(var(--u)*85);width:calc(var(--u)*515)}
+.ev-div--mid > img,.ev-close > .ev-div > img{width:calc(var(--u)*66)}
+
+/* "Friday, 12th February 2027" with outline lotuses */
+.ev-date{left:0;right:0;height:calc(var(--u)*48);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*32)}
+.ev-date svg{flex:none;width:calc(var(--u)*56);height:calc(var(--u)*42);overflow:visible}
+.ev-date .fit{font-size:calc(var(--u)*34);font-weight:700;letter-spacing:.012em;color:var(--gold)}
+.ev-date--r svg{transform:scaleX(1)}
+
+/* fit-to-width text (js/sections/events.js scales it down only if it would overflow) */
+.fit{display:inline-block;white-space:nowrap;transform-origin:50% 50%}
+.ev__tag.fit,.ev__venue.fit,.ev__name.fit{transform-origin:0 50%}
+
+/* --- a day's timeline --- */
+.ev-track{position:relative;height:calc(var(--u)*var(--th))}
+.ev-line,.ev-line__lit{position:absolute;left:50%;top:0;pointer-events:none}
+.ev-line{bottom:0;width:calc(var(--u)*2.6);margin-left:calc(var(--u)*-1.3);background:linear-gradient(180deg,#d7b25a,var(--line) 12%,var(--line) 88%,#d7b25a);border-radius:2px}
+.ev-line__lit{height:0;width:calc(var(--u)*5);margin-left:calc(var(--u)*-2.5);border-radius:calc(var(--u)*3);
+  background:linear-gradient(180deg,rgba(255,110,40,.0) 0,#ff7a2a 7%,#ffa032 72%,#ff4a1c 100%);
+  box-shadow:0 0 calc(var(--u)*9) rgba(255,110,40,.55),0 0 calc(var(--u)*20) rgba(255,160,60,.35)}
+.ev-track--start .ev-line::before,.ev-track--day2 .ev-line::before,.ev-track--mid .ev-line::after{content:"";position:absolute;left:50%;width:calc(var(--u)*13);height:calc(var(--u)*13);margin-left:calc(var(--u)*-6.5);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#f6dc8a,#b8872a 70%)}
+.ev-track--start .ev-line::before,.ev-track--day2 .ev-line::before{top:calc(var(--u)*-6)}
+.ev-track--mid .ev-line::after{bottom:calc(var(--u)*-6)}
+.ev-close{position:absolute;left:0;right:0;top:100%;height:0}
+.ev-close > .ev-div{top:0;width:calc(var(--u)*515)}
+.ev-close > .ev-div > img{transition:filter .3s}
+.ev-close .ev-div{--cg:0}
+.ev-close .ev-div > img{filter:drop-shadow(0 0 calc(var(--u)*(4 + 20*var(--cg,0))) rgba(255,150,40,calc(.15 + .8*var(--cg,0))))}
+
+/* the travelling lotus (behind the rings) */
+.events__lotus{position:absolute;left:50%;top:0;z-index:2;width:calc(var(--u)*150);height:calc(var(--u)*112);margin:calc(var(--u)*-56) 0 0 calc(var(--u)*-75);
+  pointer-events:none;will-change:transform,opacity}
+.events__lotus img{position:relative;width:100%;height:100%;max-width:none;animation:ev-bob 3.2s ease-in-out infinite alternate}
+.events__aura{position:absolute;left:50%;top:50%;width:calc(var(--u)*330);height:calc(var(--u)*330);margin:calc(var(--u)*-165) 0 0 calc(var(--u)*-165);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,96,50,.62),rgba(255,150,50,.30) 50%,rgba(255,170,60,0));animation:ev-aura 2.4s ease-in-out infinite alternate}
+@keyframes ev-bob{from{transform:translateY(calc(var(--u)*-2)) scale(.985)}to{transform:translateY(calc(var(--u)*2)) scale(1.02)}}
+@keyframes ev-aura{from{opacity:.75;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+
+/* --- one event row (--cy = ring centre, --g = 0..1 glow, driven by js) --- */
+.ev{position:absolute;left:0;width:100%;height:0;top:calc(var(--u)*var(--cy));--g:0}
+.ev > *{position:absolute}
+.ev h3,.ev p{margin:0;font-weight:inherit}
+.ev__halo{z-index:1;left:50%;top:0;width:calc(var(--u)*360);height:calc(var(--u)*360);margin:calc(var(--u)*-180) 0 0 calc(var(--u)*-180);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,196,80,.78),rgba(255,176,60,.32) 55%,rgba(255,176,60,0));
+  opacity:var(--g);transform:scale(calc(.78 + .34*var(--g)))}
+.ev__icon{z-index:4;left:50%;top:0;width:calc(var(--u)*118);height:calc(var(--u)*118);margin:calc(var(--u)*-59) 0 0 calc(var(--u)*-59);border-radius:50%;max-width:none;
+  transform:scale(calc(1 + .06*var(--g)));filter:brightness(calc(1 + .10*var(--g))) saturate(calc(1 + .25*var(--g)))}
+.ev__ring{z-index:3;left:50%;top:0;width:calc(var(--u)*213);height:calc(var(--u)*213);margin:calc(var(--u)*-106.5) 0 0 calc(var(--u)*-106.5);max-width:none}
+.ev__ring--glow{opacity:var(--g)}
+
+.ev__time{left:calc(var(--u)*130);width:calc(var(--u)*230);top:calc(var(--u)*-48);line-height:calc(var(--u)*64);font-size:calc(var(--u)*56);font-weight:700}
+.ev__time .fit,.ev__name,.ev__label{background:linear-gradient(180deg,var(--gold-hi) 0%,#a8761a 55%,var(--gold-lo) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.ev__time .ap{font-size:.62em;margin-left:.2em;letter-spacing:.02em}
+.ev__rule{left:calc(var(--u)*147);width:calc(var(--u)*196);top:calc(var(--u)*22);height:calc(var(--u)*2);background:linear-gradient(90deg,rgba(193,154,62,0),var(--line) 22%,var(--line) 78%,rgba(193,154,62,0))}
+.ev__rule::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--u)*11);height:calc(var(--u)*11);margin:calc(var(--u)*-5.5) 0 0 calc(var(--u)*-5.5);transform:rotate(45deg);background:#fbeccd;border:calc(var(--u)*2) solid var(--line)}
+.ev__label{left:calc(var(--u)*130);width:calc(var(--u)*230);top:calc(var(--u)*39);line-height:calc(var(--u)*24);font-size:calc(var(--u)*22);font-weight:600;letter-spacing:.2em;text-transform:uppercase;text-indent:.2em}
+
+.ev__name{left:calc(var(--u)*586);top:calc(var(--u)*-58);line-height:calc(var(--u)*52);font-size:calc(var(--u)*46);font-weight:600 !important;text-align:left}
+.ev__tag{left:calc(var(--u)*588);top:calc(var(--u)*-1);line-height:calc(var(--u)*28);font-size:calc(var(--u)*21);font-style:italic;color:var(--ink);text-align:left}
+.ev__venue{left:calc(var(--u)*586);top:calc(var(--u)*40);line-height:calc(var(--u)*24);font-size:calc(var(--u)*17);font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);text-align:left}
+.ev__map{left:calc(var(--u)*628);top:calc(var(--u)*64);width:calc(var(--u)*132);height:calc(var(--u)*36);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*8);
+  border:calc(var(--u)*2) solid #b8872a;border-radius:calc(var(--u)*11);background:linear-gradient(180deg,#fff7e2,#f8e7c1);color:var(--gold);text-decoration:none;
+  font-size:calc(var(--u)*19);font-weight:600;letter-spacing:.13em;box-shadow:0 calc(var(--u)*2) calc(var(--u)*5) rgba(160,110,20,.22);
+  -webkit-tap-highlight-color:transparent;pointer-events:auto;transition:transform .15s,box-shadow .15s}
+.ev__map:active{transform:scale(.96)}
+.ev__map svg{width:calc(var(--u)*15);height:calc(var(--u)*19);flex:none}
+.ev__map span{margin-right:-.13em}
+.ev__sprig{top:calc(var(--u)*66);width:calc(var(--u)*30);height:calc(var(--u)*32);max-width:none}
+.ev__sprig--l{left:calc(var(--u)*591)}
+.ev__sprig--r{left:calc(var(--u)*767);transform:scaleX(-1)}
+
+/* --- reveal (only when js is running) --- */
+.js .ev__time,.js .ev__rule,.js .ev__label{transition:opacity .8s ease .15s,transform .8s cubic-bezier(.2,.7,.2,1) .15s}
+.js .ev__name,.js .ev__tag,.js .ev__venue,.js .ev__map,.js .ev__sprig{transition:opacity .8s ease .3s,transform .8s cubic-bezier(.2,.7,.2,1) .3s}
+.js .ev__ring,.js .ev__icon{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1.2)}
+.js .ev:not(.is-in) .ev__time,.js .ev:not(.is-in) .ev__rule,.js .ev:not(.is-in) .ev__label{opacity:0;transform:translateX(calc(var(--u)*-28))}
+.js .ev:not(.is-in) .ev__name,.js .ev:not(.is-in) .ev__tag,.js .ev:not(.is-in) .ev__venue,.js .ev:not(.is-in) .ev__map{opacity:0;transform:translateX(calc(var(--u)*28))}
+.js .ev:not(.is-in) .ev__sprig--l{opacity:0}.js .ev:not(.is-in) .ev__sprig--r{opacity:0}
+.js .ev:not(.is-in) .ev__ring{opacity:0;transform:scale(.7)}
+.js .ev:not(.is-in) .ev__icon{opacity:0;transform:scale(.7)}
+.js [data-rv]{transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.js [data-rv]:not(.is-in){opacity:0}
+.js .ev-script[data-rv]:not(.is-in){transform:translateX(-50%) translateY(calc(var(--u)*18))}
+.js .ev-date[data-rv]:not(.is-in){transform:translateY(calc(var(--u)*14))}
+.js .ev-div[data-rv]:not(.is-in){transform:translate(-50%,-50%) scaleX(.6)}
+
+@media (prefers-reduced-motion: reduce){
+  .events *{transition:none !important;animation:none !important}
+}
+
+/* paper texture behind the whole Events + Venue page (assets/events/paper.webp = client's paper, mirror-stacked so it repeats with no seam).
+   #doorway beats the plain .doorway colour rule in css/venue.css without editing that file. */
+#doorway{background:#fbeccd url("/themes/balaji/events/paper.webp") 0 0/100% auto repeat-y}
+
+/* ===== css/venue.css ===== */
+/* ===== SECTION 6 : VENUE =====
+   Cream paper with carved temple pillars either side, a marigold garland, and a map framed in a temple arch.
+   Canvas = fixed box width:--W, height:1672u. --u = 1 reference pixel (the client's 941px-wide screenshot). */
+.venue{
+  --u:calc(var(--W)/941);
+  --gold:#a97a1c; --maroon:#5b1a1f;
+  position:relative;z-index:1;width:100%;height:calc(var(--u)*1590);margin-top:calc(var(--u)*-190);overflow:hidden;text-align:center;
+  font-family:var(--font-serif);color:var(--gold);background:transparent}
+.venue *{box-sizing:border-box}
+/* Venue overlaps the end of Events (margin-top:-190u) and sits above it, so it must not catch clicks meant for the Reception MAP button underneath. Only its own button is clickable. */
+.venue{pointer-events:none}
+.venue__btn{pointer-events:auto}
+.venue > *{position:absolute}
+.venue img{max-width:none;height:auto}
+
+.venue__mark{left:calc(var(--u)*361);top:calc(var(--u)*125);width:calc(var(--u)*220);opacity:.1;filter:grayscale(.5) sepia(.6);pointer-events:none;will-change:transform}
+
+.venue__title{left:calc(var(--u)*215);top:calc(var(--u)*268);width:calc(var(--u)*520)}
+.venue__div{left:calc(var(--u)*170);top:calc(var(--u)*402);width:calc(var(--u)*602)}
+
+/* one text row: zero-height flex box centred on its reference y (--cy), so the text can grow either way */
+.venue__row{margin:0;left:0;width:100%;top:calc(var(--u)*var(--cy));height:0;display:flex;align-items:center;justify-content:center}
+.venue__row .fit{display:inline-block;white-space:nowrap;transform-origin:50% 50%;font-size:calc(var(--u)*var(--fs))}
+.venue__name{font-weight:700;letter-spacing:.045em;text-transform:uppercase;color:var(--gold)}
+.venue__addr{font-style:italic;color:var(--maroon);font-weight:500}
+
+.venue__arch{left:calc(var(--u)*100);top:calc(var(--u)*608);width:calc(var(--u)*748);height:calc(var(--u)*744)}
+.venue__map{position:absolute;left:0;top:0;width:100%;filter:drop-shadow(0 calc(var(--u)*7) calc(var(--u)*11) rgba(120,60,40,.28))}
+.venue__glow{position:absolute;left:calc(var(--u)*283);top:calc(var(--u)*345);width:calc(var(--u)*170);height:calc(var(--u)*170);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,226,120,.75),rgba(255,226,120,0));animation:ven-glow 2.8s ease-in-out infinite;pointer-events:none}
+/* ripples under the pin (pin tip = open centre of the new map, arch coords 368,474 → ripple centre 368,488) */
+.venue__ripple{position:absolute;left:calc(var(--u)*(368 - 55));top:calc(var(--u)*(488 - 17));width:calc(var(--u)*110);height:calc(var(--u)*34);border-radius:50%;
+  border:calc(var(--u)*2.5) solid rgba(214,163,40,.9);opacity:0;pointer-events:none}
+.venue__pin{position:absolute;left:calc(var(--u)*323);top:calc(var(--u)*341);width:calc(var(--u)*90);transform-origin:50% 100%;will-change:transform;
+  filter:drop-shadow(0 calc(var(--u)*4) calc(var(--u)*5) rgba(90,50,0,.35))}
+
+.venue__btn{left:calc(var(--u)*165);top:calc(var(--u)*1398);width:calc(var(--u)*612);display:block;-webkit-tap-highlight-color:transparent;
+  filter:drop-shadow(0 calc(var(--u)*5) calc(var(--u)*7) rgba(80,20,20,.3));animation:ven-btn 3s ease-in-out infinite;transition:transform .15s ease}
+.venue__btn img{width:100%}
+.venue__btn:active{transform:scale(.97)}
+
+/* ---- motion (only when JS is on; content is visible without it) ---- */
+.js .venue [data-r]{opacity:0;transform:translateY(calc(var(--u)*26));transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*.13s)}
+.js .venue.is-in [data-r]{opacity:1;transform:none}
+.js .venue .venue__div{clip-path:inset(0 50% 0 50%);opacity:1;transform:none;transition:clip-path 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*.13s)}
+.js .venue.is-in .venue__div{clip-path:inset(0 0 0 0)}
+.js .venue .venue__arch{opacity:0;transform:translateY(calc(var(--u)*60)) scale(.95);transition:opacity .9s ease .55s,transform 1.1s cubic-bezier(.2,.7,.2,1) .55s}
+.js .venue.is-in .venue__arch{opacity:1;transform:none}
+.js .venue .venue__pin{opacity:0}
+.js .venue.is-in .venue__pin{animation:ven-drop 1s cubic-bezier(.3,0,.4,1) 1.25s both,ven-bob 2.6s ease-in-out 2.4s infinite}
+.js .venue.is-in .venue__ripple{animation:ven-ripple 2.4s ease-out 2.1s infinite}
+.js .venue.is-in .venue__ripple--b{animation-delay:3.3s}
+
+@keyframes ven-glow{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes ven-ripple{0%{opacity:.95;transform:scale(.35)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes ven-drop{
+  0%{opacity:0;transform:translateY(calc(var(--u)*-230))}
+  15%{opacity:1}
+  55%{transform:translateY(0)}
+  72%{transform:translateY(calc(var(--u)*-26))}
+  88%{transform:translateY(0)}
+  95%{transform:translateY(calc(var(--u)*-7))}
+  100%{opacity:1;transform:translateY(0)}}
+@keyframes ven-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--u)*-9))}}
+@keyframes ven-btn{0%,100%{filter:drop-shadow(0 calc(var(--u)*5) calc(var(--u)*7) rgba(80,20,20,.3))}50%{filter:drop-shadow(0 0 calc(var(--u)*14) rgba(235,185,70,.85))}}
+@media (prefers-reduced-motion:reduce){
+  .js .venue [data-r],.js .venue .venue__arch,.js .venue .venue__pin{opacity:1;transform:none;clip-path:none;animation:none}
+  .venue__glow,.venue__btn{animation:none}
+}
+
+/* ===== DOORWAY: Events + Venue share one pinned pillar/garland frame (the frame itself lives in css/events.css) ===== */
+.doorway{--u:calc(var(--W)/941);position:relative;background:#fbeccd}
+.doorway .events{background:radial-gradient(90% 30% at 50% 22%,#fff7e3 0%,rgba(255,247,227,0) 70%)}
+/* the pinned frame keeps its real height here (instead of the zero-height trick), so it stops at the bottom of the doorway
+   and scrolls away together with the Venue - its pillar bases land exactly at the end of the section */
+.doorway > .events__frame{margin-bottom:0}
+.doorway > .events{margin-top:-100vh;margin-top:-100lvh}   /* = the frame's height (largest phone viewport, so no blank gap when the browser bar hides) */

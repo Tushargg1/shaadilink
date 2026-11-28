@@ -26,7 +26,8 @@ import { RoyalEnvelope } from '../components/RoyalEnvelope';
 import { WeddingAudioPlayer } from '../components/WeddingAudioPlayer';
 import { FallingPetals } from '../components/FallingPetals';
 import { MuhuratCountdown } from '../components/MuhuratCountdown';
-import { CinematicVideoBackground } from '../components/CinematicVideoBackground';
+import { CinematicVideoBackground, VIDEO_PRESETS } from '../components/CinematicVideoBackground';
+import { TirupatiBalajiThemeView } from '../components/TirupatiBalajiThemeView';
 
 interface CardData {
   tenant: {
@@ -73,6 +74,30 @@ export function WeddingSite({
 
   const [card, setCard] = useState<CardData | null>(null);
   const [cardLocked, setCardLocked] = useState(false);
+
+  // Active Wedding Template & Background Video Preset
+  const [activePresetId, setActivePresetId] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search).get('theme');
+      if (p) return p;
+    }
+    return tenant.slug === 'annu-aman' ? 'balaji-temple' : (tenant.themePreset || 'balaji-temple');
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search).get('theme');
+      if (p) {
+        setActivePresetId(p);
+        return;
+      }
+    }
+    if (tenant.slug === 'annu-aman' || tenant.themePreset === 'balaji-temple') {
+      setActivePresetId('balaji-temple');
+    } else if (tenant.themePreset) {
+      setActivePresetId(tenant.themePreset === 'royal-burgundy' ? 'diya-courtyard' : tenant.themePreset);
+    }
+  }, [tenant.slug, tenant.themePreset]);
 
   // Royal Animation State
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
@@ -338,14 +363,70 @@ export function WeddingSite({
 
   return (
     <div className="relative min-h-screen text-stone-100 selection:bg-amber-400 selection:text-black">
-      {/* 1. FIXED FULL-PAGE CINEMATIC VIDEO BACKGROUND (COVERS ENTIRE WEBSITE FROM TOP TO BOTTOM) */}
-      <CinematicVideoBackground />
+      {/* 0. PROMINENT TOP TEMPLATE & LIVE BACKGROUND SELECTOR (STICKY & UNMISSABLE) */}
+      <div
+        id="template-selector"
+        className="sticky top-0 z-50 border-b border-amber-400/80 bg-stone-950/95 px-4 py-2.5 shadow-2xl backdrop-blur-md"
+      >
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 whitespace-nowrap text-xs font-bold uppercase tracking-wider text-amber-300">
+            <Sparkles className="h-4 w-4 animate-spin text-amber-400" />
+            <span>Select Wedding Template:</span>
+          </div>
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 max-w-full">
+            {VIDEO_PRESETS.map((preset) => {
+              const isActive = activePresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setActivePresetId(preset.id)}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-all duration-300 ${
+                    isActive
+                      ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 font-bold shadow-[0_0_15px_rgba(245,158,11,0.9)] scale-105'
+                      : 'bg-black/60 text-amber-200 border border-amber-400/40 hover:bg-amber-400/20'
+                  }`}
+                >
+                  <span>{preset.icon}</span>
+                  <span>{preset.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
-      {/* Falling Rose & Marigold Petals */}
-      <FallingPetals active={envelopeOpened} count={24} />
+      {activePresetId === 'balaji-temple' ? (
+        <TirupatiBalajiThemeView
+          groomName={tenant.groomName}
+          brideName={tenant.brideName}
+          weddingDate={tenant.weddingDate}
+          city={tenant.city}
+          hashtag={card?.tenant.hashtag}
+          blessingText={card?.tenant.blessingText}
+          heroSubtitle={card?.tenant.heroSubtitle}
+          events={card?.events}
+          familyMembers={card?.familyMembers}
+          onOpenGate={() => {
+            setEnvelopeOpened(true);
+            setAudioTriggered(true);
+          }}
+        />
+      ) : (
+        <>
+          {/* 1. FIXED FULL-PAGE CINEMATIC VIDEO BACKGROUND */}
+          <CinematicVideoBackground
+            activePresetId={activePresetId}
+            onSelectPreset={(p) => setActivePresetId(p.id)}
+          />
 
-      {/* Floating Shehnai / Music Player */}
-      <WeddingAudioPlayer autoStartTrigger={audioTriggered} />
+          {/* Falling Rose & Marigold Petals */}
+          <FallingPetals active={envelopeOpened} count={24} />
+
+          {/* Floating Shehnai / Music Player */}
+          <WeddingAudioPlayer autoStartTrigger={audioTriggered} />
+        </>
+      )}
 
       {/* Fullscreen Image Lightbox Modal */}
       {lightboxImg && (
@@ -399,6 +480,12 @@ export function WeddingSite({
             <span className="font-bold text-white font-serif tracking-wide">{tenant.title}</span>
           </div>
           <nav className="flex flex-wrap items-center gap-3 text-xs font-medium">
+            <a
+              href="#template-selector"
+              className="rounded-full bg-amber-400/25 border border-amber-400/80 px-3 py-1 text-amber-300 hover:bg-amber-400/40 transition-colors font-bold flex items-center gap-1.5 shadow-sm"
+            >
+              <span>🎨</span> Templates
+            </a>
             <a href="#events" className="text-amber-100 hover:text-amber-300 transition-colors">
               Events
             </a>
@@ -463,180 +550,184 @@ export function WeddingSite({
           </section>
         ) : (
           <>
-            {/* 3D ROYAL INDIAN ENVELOPE & MONOGRAM WAX SEAL OVER FULL-PAGE VIDEO */}
-            <RoyalEnvelope
-              groomName={tenant.groomName}
-              brideName={tenant.brideName}
-              blessingText={card?.tenant.blessingText}
-              weddingDate={tenant.weddingDate}
-              city={tenant.city}
-              hashtag={card?.tenant.hashtag}
-              isOpen={envelopeOpened}
-              onOpen={handleOpenEnvelope}
-              onClose={handleCloseEnvelope}
-            />
+            {activePresetId !== 'balaji-temple' && (
+              <>
+                {/* 3D ROYAL INDIAN ENVELOPE & MONOGRAM WAX SEAL OVER FULL-PAGE VIDEO */}
+                <RoyalEnvelope
+                  groomName={tenant.groomName}
+                  brideName={tenant.brideName}
+                  blessingText={card?.tenant.blessingText}
+                  weddingDate={tenant.weddingDate}
+                  city={tenant.city}
+                  hashtag={card?.tenant.hashtag}
+                  isOpen={envelopeOpened}
+                  onOpen={handleOpenEnvelope}
+                  onClose={handleCloseEnvelope}
+                />
 
-            {/* QUICK ACTIONS: SHARE ON WHATSAPP & OPEN CARD */}
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
-                onClick={handleShareWhatsApp}
-                type="button"
-                className="inline-flex items-center gap-2 rounded-full border border-emerald-500 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-xl hover:bg-emerald-700 transition-all hover:scale-105"
-              >
-                <Share2 className="h-4 w-4" /> Share on WhatsApp
-              </button>
-              {!envelopeOpened && (
-                <button
-                  onClick={handleOpenEnvelope}
-                  type="button"
-                  className="inline-flex items-center gap-2 rounded-full border border-amber-400 bg-rose-900/90 px-5 py-2.5 text-xs font-bold text-amber-100 shadow-xl hover:bg-rose-800 transition-all hover:scale-105"
-                >
-                  <Sparkles className="h-4 w-4 text-amber-300" /> Tap to Unbox Invitation
-                </button>
-              )}
-            </div>
-
-            {/* SHUBH MUHURAT LIVE COUNTDOWN CLOCK */}
-            <MuhuratCountdown weddingDate={tenant.weddingDate} />
-
-            {/* STORY / SUBTITLE */}
-            {(card?.tenant.heroSubtitle || card?.tenant.storyText) && (
-              <section className="mx-auto max-w-2xl rounded-2xl border border-amber-400/40 bg-black/60 p-6 text-center shadow-xl backdrop-blur-md">
-                {card?.tenant.heroSubtitle && (
-                  <h3 className="text-base font-semibold text-amber-200 font-serif">
-                    {card.tenant.heroSubtitle}
-                  </h3>
-                )}
-                {card?.tenant.storyText && (
-                  <p className="mt-2 text-sm leading-relaxed text-stone-200">
-                    {card.tenant.storyText}
-                  </p>
-                )}
-              </section>
-            )}
-
-            {/* EVENTS & FESTIVALS WITH CATEGORY PALETTES & CALENDAR */}
-            {card && (
-              <section id="events" className="space-y-6">
-                <div className="text-center">
-                  <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
-                    ॥ शुभ विवाह कार्यक्रम ॥
-                  </div>
-                  <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-white font-serif">
-                    Wedding Ceremonies &amp; Schedule
-                  </h2>
-                  <p className="mt-1 text-sm text-stone-300">
-                    Timings, venues, dress codes &amp; directions
-                  </p>
+                {/* QUICK ACTIONS: SHARE ON WHATSAPP & OPEN CARD */}
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    onClick={handleShareWhatsApp}
+                    type="button"
+                    className="inline-flex items-center gap-2 rounded-full border border-emerald-500 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-xl hover:bg-emerald-700 transition-all hover:scale-105"
+                  >
+                    <Share2 className="h-4 w-4" /> Share on WhatsApp
+                  </button>
+                  {!envelopeOpened && (
+                    <button
+                      onClick={handleOpenEnvelope}
+                      type="button"
+                      className="inline-flex items-center gap-2 rounded-full border border-amber-400 bg-rose-900/90 px-5 py-2.5 text-xs font-bold text-amber-100 shadow-xl hover:bg-rose-800 transition-all hover:scale-105"
+                    >
+                      <Sparkles className="h-4 w-4 text-amber-300" /> Tap to Unbox Invitation
+                    </button>
+                  )}
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-2">
-                  {card.events.map((evt) => {
-                    const isHaldi = evt.category?.toUpperCase() === 'HALDI';
-                    const isMehendi = evt.category?.toUpperCase() === 'MEHENDI';
-                    const isSangeet =
-                      evt.category?.toUpperCase() === 'SANGEET' ||
-                      evt.category?.toUpperCase() === 'COCKTAIL';
-                    const isReception = evt.category?.toUpperCase() === 'RECEPTION';
+                {/* SHUBH MUHURAT LIVE COUNTDOWN CLOCK */}
+                <MuhuratCountdown weddingDate={tenant.weddingDate} />
 
-                    const cardStyle = isHaldi
-                      ? 'border-amber-400/60 bg-black/65 backdrop-blur-md'
-                      : isMehendi
-                      ? 'border-emerald-400/60 bg-black/65 backdrop-blur-md'
-                      : isSangeet
-                      ? 'border-purple-400/60 bg-black/65 backdrop-blur-md'
-                      : isReception
-                      ? 'border-amber-400/80 bg-black/75 backdrop-blur-md'
-                      : 'border-rose-400/60 bg-black/65 backdrop-blur-md';
+                {/* STORY / SUBTITLE */}
+                {(card?.tenant.heroSubtitle || card?.tenant.storyText) && (
+                  <section className="mx-auto max-w-2xl rounded-2xl border border-amber-400/40 bg-black/60 p-6 text-center shadow-xl backdrop-blur-md">
+                    {card?.tenant.heroSubtitle && (
+                      <h3 className="text-base font-semibold text-amber-200 font-serif">
+                        {card.tenant.heroSubtitle}
+                      </h3>
+                    )}
+                    {card?.tenant.storyText && (
+                      <p className="mt-2 text-sm leading-relaxed text-stone-200">
+                        {card.tenant.storyText}
+                      </p>
+                    )}
+                  </section>
+                )}
 
-                    const badgeStyle = isHaldi
-                      ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
-                      : isMehendi
-                      ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/40'
-                      : isSangeet
-                      ? 'bg-purple-400/20 text-purple-300 border border-purple-400/40'
-                      : isReception
-                      ? 'bg-amber-400/30 text-amber-200 border border-amber-400/60'
-                      : 'bg-rose-400/20 text-rose-300 border border-rose-400/40';
-
-                    return (
-                      <div
-                        key={evt.id}
-                        className={`rounded-2xl border p-6 shadow-2xl flex flex-col justify-between ${cardStyle}`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${badgeStyle}`}
-                            >
-                              {isHaldi && '🌼 '}
-                              {isMehendi && '🌿 '}
-                              {isSangeet && '🎵 '}
-                              {isReception && '✨ '}
-                              {!isHaldi && !isMehendi && !isSangeet && !isReception && '🔥 '}
-                              {evt.category}
-                            </span>
-                          </div>
-
-                          <h3 className="mt-2.5 text-lg font-bold font-serif text-white">
-                            {evt.title}
-                          </h3>
-
-                          <div className="mt-2 flex flex-wrap gap-3 text-xs text-stone-300">
-                            <span className="inline-flex items-center gap-1 font-medium text-amber-200">
-                              <Calendar className="h-3.5 w-3.5 text-amber-400" /> {evt.event_date}
-                            </span>
-                            <span className="inline-flex items-center gap-1 font-medium text-amber-200">
-                              <Clock className="h-3.5 w-3.5 text-amber-400" /> {evt.start_time} -{' '}
-                              {evt.end_time}
-                            </span>
-                          </div>
-
-                          {evt.venue_name && (
-                            <div className="mt-3 text-sm font-semibold text-amber-100">
-                              {evt.venue_name}
-                            </div>
-                          )}
-                          {evt.venue_address && (
-                            <div className="text-xs text-stone-300">{evt.venue_address}</div>
-                          )}
-                          {evt.dress_code && (
-                            <div className="mt-2 text-xs font-semibold text-amber-300">
-                              Dress Code: {evt.dress_code}
-                            </div>
-                          )}
-                          {evt.description && (
-                            <p className="mt-2 text-xs leading-relaxed text-stone-300">
-                              {evt.description}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="mt-5 pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
-                          {evt.map_url && (
-                            <a
-                              href={evt.map_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400/20 border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-400/30 transition-colors"
-                            >
-                              <MapPin className="h-3.5 w-3.5 text-amber-300" /> Open Map Location
-                            </a>
-                          )}
-                          <a
-                            href={makeGoogleCalendarUrl(evt)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
-                          >
-                            <Calendar className="h-3.5 w-3.5 text-amber-300" /> Add to Calendar
-                          </a>
-                        </div>
+                {/* EVENTS & FESTIVALS WITH CATEGORY PALETTES & CALENDAR */}
+                {card && (
+                  <section id="events" className="space-y-6">
+                    <div className="text-center">
+                      <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
+                        ॥ शुभ विवाह कार्यक्रम ॥
                       </div>
-                    );
-                  })}
-                </div>
-              </section>
+                      <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-white font-serif">
+                        Wedding Ceremonies &amp; Schedule
+                      </h2>
+                      <p className="mt-1 text-sm text-stone-300">
+                        Timings, venues, dress codes &amp; directions
+                      </p>
+                    </div>
+
+                    <div className="grid gap-6 md:grid-cols-2">
+                      {card.events.map((evt) => {
+                        const isHaldi = evt.category?.toUpperCase() === 'HALDI';
+                        const isMehendi = evt.category?.toUpperCase() === 'MEHENDI';
+                        const isSangeet =
+                          evt.category?.toUpperCase() === 'SANGEET' ||
+                          evt.category?.toUpperCase() === 'COCKTAIL';
+                        const isReception = evt.category?.toUpperCase() === 'RECEPTION';
+
+                        const cardStyle = isHaldi
+                          ? 'border-amber-400/60 bg-black/65 backdrop-blur-md'
+                          : isMehendi
+                          ? 'border-emerald-400/60 bg-black/65 backdrop-blur-md'
+                          : isSangeet
+                          ? 'border-purple-400/60 bg-black/65 backdrop-blur-md'
+                          : isReception
+                          ? 'border-amber-400/80 bg-black/75 backdrop-blur-md'
+                          : 'border-rose-400/60 bg-black/65 backdrop-blur-md';
+
+                        const badgeStyle = isHaldi
+                          ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
+                          : isMehendi
+                          ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/40'
+                          : isSangeet
+                          ? 'bg-purple-400/20 text-purple-300 border border-purple-400/40'
+                          : isReception
+                          ? 'bg-amber-400/30 text-amber-200 border border-amber-400/60'
+                          : 'bg-rose-400/20 text-rose-300 border border-rose-400/40';
+
+                        return (
+                          <div
+                            key={evt.id}
+                            className={`rounded-2xl border p-6 shadow-2xl flex flex-col justify-between ${cardStyle}`}
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${badgeStyle}`}
+                                >
+                                  {isHaldi && '🌼 '}
+                                  {isMehendi && '🌿 '}
+                                  {isSangeet && '🎵 '}
+                                  {isReception && '✨ '}
+                                  {!isHaldi && !isMehendi && !isSangeet && !isReception && '🔥 '}
+                                  {evt.category}
+                                </span>
+                              </div>
+
+                              <h3 className="mt-2.5 text-lg font-bold font-serif text-white">
+                                {evt.title}
+                              </h3>
+
+                              <div className="mt-2 flex flex-wrap gap-3 text-xs text-stone-300">
+                                <span className="inline-flex items-center gap-1 font-medium text-amber-200">
+                                  <Calendar className="h-3.5 w-3.5 text-amber-400" /> {evt.event_date}
+                                </span>
+                                <span className="inline-flex items-center gap-1 font-medium text-amber-200">
+                                  <Clock className="h-3.5 w-3.5 text-amber-400" /> {evt.start_time} -{' '}
+                                  {evt.end_time}
+                                </span>
+                              </div>
+
+                              {evt.venue_name && (
+                                <div className="mt-3 text-sm font-semibold text-amber-100">
+                                  {evt.venue_name}
+                                </div>
+                              )}
+                              {evt.venue_address && (
+                                <div className="text-xs text-stone-300">{evt.venue_address}</div>
+                              )}
+                              {evt.dress_code && (
+                                <div className="mt-2 text-xs font-semibold text-amber-300">
+                                  Dress Code: {evt.dress_code}
+                                </div>
+                              )}
+                              {evt.description && (
+                                <p className="mt-2 text-xs leading-relaxed text-stone-300">
+                                  {evt.description}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="mt-5 pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
+                              {evt.map_url && (
+                                <a
+                                  href={evt.map_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400/20 border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-400/30 transition-colors"
+                                >
+                                  <MapPin className="h-3.5 w-3.5 text-amber-300" /> Open Map Location
+                                </a>
+                              )}
+                              <a
+                                href={makeGoogleCalendarUrl(evt)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
+                              >
+                                <Calendar className="h-3.5 w-3.5 text-amber-300" /> Add to Calendar
+                              </a>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+              </>
             )}
 
             {/* BOTH FAMILIES */}

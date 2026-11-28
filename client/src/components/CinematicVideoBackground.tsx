@@ -63,33 +63,40 @@ export const VIDEO_PRESETS: VideoPreset[] = [
 
 interface CinematicVideoBackgroundProps {
   customVideoUrl?: string;
-  defaultPresetId?: string;
+  activePresetId?: string;
+  onSelectPreset?: (preset: VideoPreset) => void;
 }
 
 export function CinematicVideoBackground({
   customVideoUrl,
-  defaultPresetId = 'diya-courtyard',
+  activePresetId = 'diya-courtyard',
+  onSelectPreset,
 }: CinematicVideoBackgroundProps) {
-  const [selectedPreset, setSelectedPreset] = useState<VideoPreset>(() => {
-    return (
-      VIDEO_PRESETS.find((p) => p.id === defaultPresetId) ||
-      (customVideoUrl
-        ? {
-            id: 'custom',
-            name: 'Custom Video',
-            icon: '🎬',
-            url: customVideoUrl,
-            type: 'video',
-            description: 'Custom video background',
-          }
-        : VIDEO_PRESETS[0])
-    );
-  });
-
+  const [internalPresetId, setInternalPresetId] = useState<string>(activePresetId);
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
   const [showControls, setShowControls] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const currentPresetId = activePresetId || internalPresetId;
+  const selectedPreset: VideoPreset =
+    VIDEO_PRESETS.find((p) => p.id === currentPresetId) ||
+    (customVideoUrl
+      ? {
+          id: 'custom',
+          name: 'Custom Video',
+          icon: '🎬',
+          url: customVideoUrl,
+          type: 'video',
+          description: 'Custom video background',
+        }
+      : VIDEO_PRESETS[0]);
+
+  const handleSelect = (preset: VideoPreset) => {
+    setInternalPresetId(preset.id);
+    setIsVideoEnabled(true);
+    onSelectPreset?.(preset);
+  };
 
   // Procedural Golden Sparkles Canvas (Always adds warm bokeh particles)
   useEffect(() => {
@@ -185,7 +192,7 @@ export function CinematicVideoBackground({
           </video>
         ) : isVideoEnabled && selectedPreset.type === 'image' ? (
           <div
-            className="absolute inset-0 h-full w-full bg-cover bg-center opacity-80 transition-opacity duration-700"
+            className="absolute inset-0 h-full w-full bg-cover bg-center opacity-85 transition-opacity duration-700"
             style={{ backgroundImage: `url(${selectedPreset.url})` }}
           />
         ) : null}
@@ -200,13 +207,13 @@ export function CinematicVideoBackground({
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75" />
       </div>
 
-      {/* Floating Theme / Video Switcher Pill */}
+      {/* Floating Theme / Video Switcher Pill (Top-Right) */}
       <div className="fixed top-20 right-4 z-40">
         <button
           onClick={() => setShowControls((v) => !v)}
           type="button"
           title="Switch Template & Background Video"
-          className="flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-black/75 px-3 py-1.5 text-xs font-semibold text-amber-200 shadow-xl backdrop-blur-md hover:bg-black/90 transition-all hover:scale-105"
+          className="flex items-center gap-1.5 rounded-full border border-amber-400/80 bg-black/85 px-3.5 py-2 text-xs font-bold text-amber-300 shadow-2xl backdrop-blur-md hover:bg-black transition-all hover:scale-105"
         >
           <Film className="h-3.5 w-3.5 text-amber-300" />
           <span>{selectedPreset.name}</span>
@@ -214,7 +221,7 @@ export function CinematicVideoBackground({
         </button>
 
         {showControls && (
-          <div className="absolute top-10 right-0 z-50 w-64 rounded-2xl border border-amber-400/80 bg-stone-950/95 p-3.5 text-white shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95">
+          <div className="absolute top-11 right-0 z-50 w-64 rounded-2xl border-2 border-amber-400 bg-stone-950/95 p-3.5 text-white shadow-[0_10px_35px_rgba(0,0,0,0.8)] backdrop-blur-2xl animate-in fade-in zoom-in-95">
             <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
               Wedding Templates
             </div>
@@ -222,10 +229,7 @@ export function CinematicVideoBackground({
               {VIDEO_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
-                  onClick={() => {
-                    setSelectedPreset(preset);
-                    setIsVideoEnabled(true);
-                  }}
+                  onClick={() => handleSelect(preset)}
                   type="button"
                   className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition-colors ${
                     selectedPreset.id === preset.id && isVideoEnabled
