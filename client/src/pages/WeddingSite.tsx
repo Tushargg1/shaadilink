@@ -81,7 +81,9 @@ export function WeddingSite({
       const p = new URLSearchParams(window.location.search).get('theme');
       if (p) return p;
     }
-    return tenant.slug === 'annu-aman' ? 'balaji-temple' : (tenant.themePreset || 'balaji-temple');
+    const preset = tenant.themePreset || '';
+    if (preset === 'balaji-temple' || preset === 'EMERALD_DEVOTION') return 'balaji-temple';
+    return 'diya-courtyard';
   });
 
   useEffect(() => {
@@ -92,10 +94,11 @@ export function WeddingSite({
         return;
       }
     }
-    if (tenant.slug === 'annu-aman' || tenant.themePreset === 'balaji-temple') {
+    const preset = tenant.themePreset || '';
+    if (preset === 'balaji-temple' || preset === 'EMERALD_DEVOTION') {
       setActivePresetId('balaji-temple');
-    } else if (tenant.themePreset) {
-      setActivePresetId(tenant.themePreset === 'royal-burgundy' ? 'diya-courtyard' : tenant.themePreset);
+    } else {
+      setActivePresetId('diya-courtyard');
     }
   }, [tenant.slug, tenant.themePreset]);
 
@@ -603,8 +606,10 @@ export function WeddingSite({
                     )}
                   </section>
                 )}
+              </>
+            )}
 
-                {/* EVENTS & FESTIVALS WITH CATEGORY PALETTES & CALENDAR */}
+            {/* EVENTS & FESTIVALS WITH CATEGORY PALETTES & CALENDAR */}
                 {card && (
                   <section id="events" className="space-y-6">
                     <div className="text-center">
@@ -727,8 +732,6 @@ export function WeddingSite({
                     </div>
                   </section>
                 )}
-              </>
-            )}
 
             {/* BOTH FAMILIES */}
             {card?.features.familyDetails && card.familyMembers.length > 0 && (
