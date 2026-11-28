@@ -4,10 +4,8 @@ import {
   ExternalLink,
   Eye,
   CheckCircle2,
-  Smartphone,
-  X,
-  Play,
-  RotateCcw,
+  Copy,
+  Check,
 } from 'lucide-react';
 
 export interface TemplateItem {
@@ -120,7 +118,6 @@ export const TEMPLATES_DATA: TemplateItem[] = [
     icon: '🪔',
     screen1: '/theme-previews/tirupati-balaji-1.webp',
     screen2: '/theme-previews/beach-coastal-2.webp',
-    videoBg: '/videos/diya-courtyard.mp4',
     desc: 'Flickering royal brass diya lamps in a nighttime heritage palace courtyard spanning the entire website from top to bottom.',
     features: ['Full-Screen Diya Video', 'Warm Palace Lighting', 'Royal Glassmorphic Cards', 'Ambient Bokeh Sparkles'],
   },
@@ -139,12 +136,19 @@ export const TEMPLATES_DATA: TemplateItem[] = [
 
 export function TemplateShowcase() {
   const [filter, setFilter] = useState<'all' | 'traditional' | 'modern'>('all');
-  const [previewTemplate, setPreviewTemplate] = useState<TemplateItem | null>(null);
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   const filtered = TEMPLATES_DATA.filter((t) => {
     if (filter === 'all') return true;
     return t.category === filter;
   });
+
+  const handleCopyLink = (slug: string) => {
+    const url = `${window.location.origin}/t/annu-aman?theme=${slug}`;
+    navigator.clipboard.writeText(url);
+    setCopiedSlug(slug);
+    setTimeout(() => setCopiedSlug(null), 2000);
+  };
 
   return (
     <section id="templates" className="scroll-mt-24 space-y-8">
@@ -155,10 +159,10 @@ export function TemplateShowcase() {
           <span>10 Handcrafted Wedding Themes</span>
         </div>
         <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-stone-900 font-serif">
-          Preview Wedding Templates
+          Explore Wedding Templates
         </h2>
         <p className="mx-auto max-w-2xl text-stone-600 text-sm md:text-base leading-relaxed">
-          Explore all authentic templates inspired by Vivaah Invites: from sacred 3D temple doors with Vedic shlokas to modern cinematic drone videos and scratch-card reveals.
+          Tap any template to open its authentic, full-screen live invitation with sacred 3D opening doors, Vedic shlokas, and interactive unboxing.
         </p>
 
         {/* Filter Switcher Pills */}
@@ -209,8 +213,12 @@ export function TemplateShowcase() {
             className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-amber-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-xl hover:border-amber-400 hover:-translate-y-1"
           >
             <div>
-              {/* Dual Phone Showcase Artwork */}
-              <div className="relative mx-auto flex h-72 w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-stone-100 to-amber-50/40 p-4 border border-stone-200/70">
+              {/* Dual Phone Showcase Artwork (Clicking Opens Live Demo Directly) */}
+              <a
+                href={`/t/annu-aman?theme=${t.slug}`}
+                className="relative mx-auto flex h-72 w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-stone-100 to-amber-50/40 p-4 border border-stone-200/70 cursor-pointer block"
+                title={`Open ${t.name} Live Demo`}
+              >
                 {/* Left Screen Preview (Opening / Gate) */}
                 <div className="relative -mr-5 z-0 w-32 md:w-36 transition-transform duration-500 group-hover:-translate-x-2 group-hover:scale-105">
                   <div className="overflow-hidden rounded-xl border-2 border-stone-800 bg-black shadow-xl ring-2 ring-stone-900/10">
@@ -242,16 +250,14 @@ export function TemplateShowcase() {
                 </div>
 
                 {/* Live Preview Overlay Pill on Hover */}
-                <button
-                  type="button"
-                  onClick={() => setPreviewTemplate(t)}
-                  className="absolute inset-0 z-20 flex items-center justify-center bg-black/40 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100"
-                >
-                  <span className="flex items-center gap-2 rounded-full bg-rose-900 px-4 py-2 text-xs font-bold text-white shadow-xl hover:bg-rose-800 transition-transform hover:scale-110">
-                    <Eye className="h-4 w-4" /> Quick Mobile Preview
+                <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/40 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="flex items-center gap-2 rounded-full bg-rose-900 px-5 py-2.5 text-xs font-bold text-white shadow-xl hover:bg-rose-800 transition-transform hover:scale-105">
+                    <Eye className="h-4 w-4 text-amber-300" />
+                    <span>Open Live Demo</span>
+                    <ExternalLink className="h-3.5 w-3.5 text-amber-300" />
                   </span>
-                </button>
-              </div>
+                </div>
+              </a>
 
               {/* Template Info */}
               <div className="mt-5 space-y-2.5">
@@ -284,100 +290,37 @@ export function TemplateShowcase() {
 
             {/* Action Buttons */}
             <div className="mt-5 pt-3 border-t border-stone-100 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setPreviewTemplate(t)}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white py-2.5 text-xs font-bold text-stone-800 shadow-sm transition-all hover:bg-stone-50 hover:border-stone-400"
-              >
-                <Smartphone className="h-3.5 w-3.5 text-rose-800" />
-                <span>Quick Preview</span>
-              </button>
-
               <a
                 href={`/t/annu-aman?theme=${t.slug}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-rose-900 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-rose-800"
+                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-900 to-amber-900 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:opacity-95 hover:scale-[1.02]"
               >
-                <span>Live Demo</span>
-                <ExternalLink className="h-3.5 w-3.5" />
+                <Eye className="h-3.5 w-3.5 text-amber-300" />
+                <span>Live Preview</span>
+                <ExternalLink className="h-3 w-3" />
               </a>
+
+              <button
+                type="button"
+                onClick={() => handleCopyLink(t.slug)}
+                className="flex items-center justify-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-xs font-semibold text-stone-700 shadow-sm transition-all hover:bg-stone-50"
+                title="Copy direct link"
+              >
+                {copiedSlug === t.slug ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <span className="text-emerald-700 font-bold">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5 text-stone-500" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         ))}
       </div>
-
-      {/* Interactive Mobile Frame Preview Modal */}
-      {previewTemplate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
-          <div className="relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-2 border-amber-400 bg-stone-950 text-white shadow-2xl">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-black/60">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">{previewTemplate.icon}</span>
-                <div>
-                  <h4 className="text-sm font-bold text-white leading-none">
-                    {previewTemplate.name}
-                  </h4>
-                  <span className="text-[10px] text-amber-300 font-medium">
-                    {previewTemplate.categoryLabel}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <a
-                  href={`/t/annu-aman?theme=${previewTemplate.slug}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-stone-950 hover:bg-amber-300 transition-colors"
-                >
-                  <span>Fullscreen</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => setPreviewTemplate(null)}
-                  className="rounded-full bg-white/10 p-1.5 text-stone-300 hover:bg-white/20 hover:text-white transition-colors"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Embedded Live Phone Simulator */}
-            <div className="relative flex-1 overflow-hidden bg-black p-3 flex justify-center items-center">
-              <div className="relative h-[68vh] w-full max-w-[390px] overflow-hidden rounded-[36px] border-[8px] border-stone-800 shadow-2xl bg-black">
-                {/* Phone Speaker Notch */}
-                <div className="absolute top-2 left-1/2 z-30 h-4 w-28 -translate-x-1/2 rounded-full bg-stone-900 border border-stone-700/50" />
-                
-                {/* Live Responsive iframe */}
-                <iframe
-                  src={`/t/annu-aman?theme=${previewTemplate.slug}`}
-                  title={`${previewTemplate.name} Live Demo`}
-                  className="h-full w-full border-0 bg-stone-950"
-                />
-              </div>
-            </div>
-
-            {/* Modal Footer Note */}
-            <div className="border-t border-white/10 px-4 py-2.5 text-center text-xs text-stone-400 bg-black/60 flex items-center justify-between">
-              <span>💡 Tap anywhere on the gate or scroll to unbox.</span>
-              <button
-                type="button"
-                onClick={() => {
-                  const iframe = document.querySelector('iframe');
-                  if (iframe) iframe.src = iframe.src;
-                }}
-                className="flex items-center gap-1 text-[11px] text-amber-300 hover:underline"
-              >
-                <RotateCcw className="h-3 w-3" /> Replay Intro
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

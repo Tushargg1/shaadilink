@@ -155,7 +155,7 @@ export function TirupatiBalajiThemeView({
       {/* 2. THE 9:16 CENTRED STAGE SITE */}
       <div className="site">
         {/* SECTION 1: HERO WITH PARALLAX, FLOATING ORBS & SCROLL CUE */}
-        <section className="hero hold" id="hero">
+        <section className="hero is-ready" id="hero">
           <div className="hero__layer hero__sky" data-rate="0.7">
             <img src={cfg.skySrc} alt="" decoding="async" />
           </div>
@@ -177,7 +177,7 @@ export function TirupatiBalajiThemeView({
               <img src={cfg.treesSrc} alt="" decoding="async" />
             </div>
           )}
-          <div className="hero__layer hero__scene" data-rate="0.6">
+          <div className="hero__layer hero__temple" data-rate="0.6">
             <img src={cfg.templeSrc} alt={cfg.name} decoding="async" />
           </div>
           <div className="hero__scrim"></div>

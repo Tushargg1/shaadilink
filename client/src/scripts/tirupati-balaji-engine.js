@@ -131,10 +131,11 @@ window.GATE_CONFIG = {
 
     var btn = document.createElement('button');
     btn.className = 'music-toggle'; btn.type = 'button'; btn.setAttribute('aria-label', 'Toggle music');
-    btn.style.cssText = 'position:fixed;top:12px;right:calc((100vw - var(--W)) / 2 + 12px);z-index:50;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,30,60,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:18px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent';
+    btn.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:60;width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,158,11,0.6);background:rgba(10,20,35,0.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fbbf24;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(0,0,0,0.6);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform 0.2s';
     if (hasGate && !W.gate.opened) btn.style.display = 'none';          // appears when the gate has opened
-    document.addEventListener('gate:opened', function () { btn.style.display = ''; });
-    function paint() { btn.textContent = on ? '\u266B' : '\u00D7'; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    document.addEventListener('gate:opened', function () { btn.style.display = 'flex'; });
+    document.addEventListener('gate:open', function () { btn.style.display = 'flex'; });
+    function paint() { btn.innerHTML = on ? '&#9835;' : '&#128263;'; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
 
     function fadeTo(v, ms, done) {
       clearInterval(fadeT);
@@ -189,20 +190,6 @@ window.GATE_CONFIG = {
     if (!gate) {
       Wd.gate.opened = true;
       Wd.gate.ready = true;
-      return;
-    }
-
-    var alreadyOpened = false;
-    try { alreadyOpened = sessionStorage.getItem("balaji_gate_opened") === "1"; } catch(e) {}
-    if (alreadyOpened) {
-      Wd.gate.opened = true;
-      Wd.gate.ready = true;
-      gate.classList.add("is-ready", "is-open", "is-gone");
-      root.classList.remove("gate-lock");
-      setTimeout(function () {
-        emit("gate:ready");
-        emit("gate:opened");
-      }, 50);
       return;
     }
 
@@ -442,13 +429,22 @@ window.GATE_CONFIG = {
     state = "opening";
     gate.classList.add("is-open");
     root.classList.remove("gate-lock");
+    var heroEl = document.getElementById("hero");
+    if (heroEl) {
+      heroEl.classList.remove("hold");
+      heroEl.classList.add("is-ready");
+      if (Wd.config && Wd.config.intro !== false) heroEl.classList.add("intro", "intro-g");
+    }
     emit("gate:open");
     anim = { start: performance.now(), done: function () {
       state = "open";
       gate.classList.add("is-gone");                // doors + seal fade away (config.after.fadeOut) ...
       root.classList.remove("gate-lock");
-      try { sessionStorage.setItem("balaji_gate_opened", "1"); } catch (e) {}
       Wd.gate.opened = true;
+      if (heroEl) {
+        heroEl.classList.remove("hold");
+        heroEl.classList.add("is-ready", "intro");
+      }
       emit("gate:opened");
     }};
   }
@@ -632,12 +628,22 @@ window.Wedding.config = {
       if (!gated) { ready(); armCue(cueDelay); return; }
       var show = function () { ready(); };
       if (W.gate.ready) show(); else document.addEventListener('gate:ready', show, { once: true });
+      document.addEventListener('gate:open', function () {
+        hero.classList.remove('hold');
+        hero.classList.add('is-ready');
+        if (W.config && W.config.intro !== false) hero.classList.add('intro', 'intro-g');
+      });
       document.addEventListener('gate:opened', function () {
         hero.classList.remove('hold');
+        hero.classList.add('is-ready');
         if (W.config && W.config.intro !== false) hero.classList.add('intro', 'intro-g');   // entrance plays now, from the held pose
         armCue(cueDelay);                                  // entrance is ~2.3s long; cue arrives just after it
         W.scroll.refresh();
       }, { once: true });
+      setTimeout(function () {
+        hero.classList.remove('hold');
+        hero.classList.add('is-ready', 'intro');
+      }, 2000);
     }
     Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : Promise.resolve(); })).then(go);
     setTimeout(go, 3000);

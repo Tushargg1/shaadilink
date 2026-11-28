@@ -238,59 +238,6 @@ export function CinematicVideoBackground({
         {/* Luxury Dark Vignette Overlay for Readability */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75" />
       </div>
-
-      {/* Floating Theme / Video Switcher Pill (Top-Right) */}
-      <div className="fixed top-20 right-4 z-40">
-        <button
-          onClick={() => setShowControls((v) => !v)}
-          type="button"
-          title="Switch Template & Background Video"
-          className="flex items-center gap-1.5 rounded-full border border-amber-400/80 bg-black/85 px-3.5 py-2 text-xs font-bold text-amber-300 shadow-2xl backdrop-blur-md hover:bg-black transition-all hover:scale-105"
-        >
-          <Film className="h-3.5 w-3.5 text-amber-300" />
-          <span>{selectedPreset.name}</span>
-          <Sliders className="h-3.5 w-3.5 text-amber-300/80" />
-        </button>
-
-        {showControls && (
-          <div className="absolute top-11 right-0 z-50 w-64 rounded-2xl border-2 border-amber-400 bg-stone-950/95 p-3.5 text-white shadow-[0_10px_35px_rgba(0,0,0,0.8)] backdrop-blur-2xl animate-in fade-in zoom-in-95">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-              Wedding Templates
-            </div>
-            <div className="mt-2.5 space-y-2">
-              {VIDEO_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  onClick={() => handleSelect(preset)}
-                  type="button"
-                  className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition-colors ${
-                    selectedPreset.id === preset.id && isVideoEnabled
-                      ? 'bg-amber-400/20 text-amber-200 font-bold border border-amber-400/50'
-                      : 'text-stone-300 hover:bg-white/10'
-                  }`}
-                >
-                  <span className="text-lg">{preset.icon}</span>
-                  <div>
-                    <div className="font-semibold text-xs text-white">{preset.name}</div>
-                    <div className="text-[10px] text-stone-400 line-clamp-1">{preset.description}</div>
-                  </div>
-                </button>
-              ))}
-
-              <button
-                onClick={() => setIsVideoEnabled((v) => !v)}
-                type="button"
-                className="mt-2 flex w-full items-center justify-between border-t border-white/10 pt-2 text-xs text-amber-200 hover:text-white"
-              >
-                <span>Background Video/Theme:</span>
-                <span className="font-bold uppercase text-xs">
-                  {isVideoEnabled ? 'ON' : 'OFF'}
-                </span>
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
     </>
   );
 }
