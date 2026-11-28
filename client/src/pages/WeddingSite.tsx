@@ -26,6 +26,7 @@ import { RoyalEnvelope } from '../components/RoyalEnvelope';
 import { WeddingAudioPlayer } from '../components/WeddingAudioPlayer';
 import { FallingPetals } from '../components/FallingPetals';
 import { MuhuratCountdown } from '../components/MuhuratCountdown';
+import { CinematicVideoBackground } from '../components/CinematicVideoBackground';
 
 interface CardData {
   tenant: {
@@ -459,57 +460,64 @@ export function WeddingSite({
           </section>
         ) : (
           <>
-            {/* 3D ROYAL INDIAN ENVELOPE & MONOGRAM WAX SEAL */}
-            <RoyalEnvelope
-              groomName={tenant.groomName}
-              brideName={tenant.brideName}
-              blessingText={card?.tenant.blessingText}
-              weddingDate={tenant.weddingDate}
-              city={tenant.city}
-              hashtag={card?.tenant.hashtag}
-              isOpen={envelopeOpened}
-              onOpen={handleOpenEnvelope}
-              onClose={handleCloseEnvelope}
-            />
+            {/* CINEMATIC VIDEO BACKGROUND & ROYAL UNBOXING EXPERIENCE */}
+            <CinematicVideoBackground>
+              <div className="p-4 sm:p-8">
+                {/* 3D ROYAL INDIAN ENVELOPE & MONOGRAM WAX SEAL */}
+                <RoyalEnvelope
+                  groomName={tenant.groomName}
+                  brideName={tenant.brideName}
+                  blessingText={card?.tenant.blessingText}
+                  weddingDate={tenant.weddingDate}
+                  city={tenant.city}
+                  hashtag={card?.tenant.hashtag}
+                  isOpen={envelopeOpened}
+                  onOpen={handleOpenEnvelope}
+                  onClose={handleCloseEnvelope}
+                />
 
-            {/* QUICK ACTIONS: SHARE ON WHATSAPP & OPEN CARD */}
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
-                onClick={handleShareWhatsApp}
-                type="button"
-                className="inline-flex items-center gap-2 rounded-full border border-emerald-500 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-md hover:bg-emerald-700 transition-colors"
-              >
-                <Share2 className="h-4 w-4" /> Share on WhatsApp
-              </button>
-              {!envelopeOpened && (
-                <button
-                  onClick={handleOpenEnvelope}
-                  type="button"
-                  className="inline-flex items-center gap-2 rounded-full border border-amber-400 bg-rose-900 px-5 py-2.5 text-xs font-bold text-amber-100 shadow-md hover:bg-rose-800 transition-colors"
-                >
-                  <Sparkles className="h-4 w-4 text-amber-300" /> Tap to Unbox Invitation
-                </button>
-              )}
-            </div>
+                {/* QUICK ACTIONS: SHARE ON WHATSAPP & OPEN CARD */}
+                <div className="flex flex-wrap items-center justify-center gap-3 my-4">
+                  <button
+                    onClick={handleShareWhatsApp}
+                    type="button"
+                    className="inline-flex items-center gap-2 rounded-full border border-emerald-500 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-md hover:bg-emerald-700 transition-colors"
+                  >
+                    <Share2 className="h-4 w-4" /> Share on WhatsApp
+                  </button>
+                  {!envelopeOpened && (
+                    <button
+                      onClick={handleOpenEnvelope}
+                      type="button"
+                      className="inline-flex items-center gap-2 rounded-full border border-amber-400 bg-rose-900 px-5 py-2.5 text-xs font-bold text-amber-100 shadow-md hover:bg-rose-800 transition-colors"
+                    >
+                      <Sparkles className="h-4 w-4 text-amber-300" /> Tap to Unbox Invitation
+                    </button>
+                  )}
+                </div>
 
-            {/* SHUBH MUHURAT LIVE COUNTDOWN CLOCK */}
-            <MuhuratCountdown weddingDate={tenant.weddingDate} />
+                {/* SHUBH MUHURAT LIVE COUNTDOWN CLOCK */}
+                <div className="my-6">
+                  <MuhuratCountdown weddingDate={tenant.weddingDate} />
+                </div>
 
-            {/* STORY / SUBTITLE */}
-            {(card?.tenant.heroSubtitle || card?.tenant.storyText) && (
-              <section className="mx-auto max-w-2xl rounded-2xl border border-amber-200 bg-white/80 p-6 text-center shadow-sm">
-                {card?.tenant.heroSubtitle && (
-                  <h3 className="text-base font-semibold text-rose-950 font-serif">
-                    {card.tenant.heroSubtitle}
-                  </h3>
+                {/* STORY / SUBTITLE */}
+                {(card?.tenant.heroSubtitle || card?.tenant.storyText) && (
+                  <section className="mx-auto max-w-2xl rounded-2xl border border-amber-300/40 bg-black/40 p-6 text-center shadow-lg backdrop-blur-md">
+                    {card?.tenant.heroSubtitle && (
+                      <h3 className="text-base font-semibold text-amber-200 font-serif">
+                        {card.tenant.heroSubtitle}
+                      </h3>
+                    )}
+                    {card?.tenant.storyText && (
+                      <p className="mt-2 text-sm leading-relaxed text-amber-100/90">
+                        {card.tenant.storyText}
+                      </p>
+                    )}
+                  </section>
                 )}
-                {card?.tenant.storyText && (
-                  <p className="mt-2 text-sm leading-relaxed text-stone-600">
-                    {card.tenant.storyText}
-                  </p>
-                )}
-              </section>
-            )}
+              </div>
+            </CinematicVideoBackground>
 
             {/* EVENTS & FESTIVALS WITH CATEGORY PALETTES & CALENDAR */}
             {card && (
