@@ -467,22 +467,18 @@ window.GATE_CONFIG = {
   window.addEventListener("keydown", function (e) {
     if (state === "closed" && (e.key === "Enter" || e.key === " " || e.keyCode === 13 || e.keyCode === 32)) { e.preventDefault(); open(); }
   });
-  root.classList.add("gate-lock");
   // SITE: if the guest attempts to scroll down or swipe before tapping, automatically open the gate
   function block(e) {
-    if (root.classList.contains("gate-lock")) {
-      if (state === "closed") {
-        open();
-      }
-      if (e.cancelable) e.preventDefault();
+    if (state === "closed") {
+      open();
     }
   }
-  window.addEventListener("wheel", block, { passive: false });
-  window.addEventListener("touchmove", block, { passive: false });
+  window.addEventListener("wheel", block, { passive: true });
+  window.addEventListener("touchmove", block, { passive: true });
+  window.addEventListener("scroll", block, { passive: true });
   window.addEventListener("keydown", function (e) {
-    if (root.classList.contains("gate-lock") && [32, 33, 34, 35, 36, 37, 38, 39, 40].indexOf(e.keyCode) > -1 && e.target === document.body) {
-      if (state === "closed") open();
-      e.preventDefault();
+    if (state === "closed" && [32, 33, 34, 35, 36, 37, 38, 39, 40].indexOf(e.keyCode) > -1 && e.target === document.body) {
+      open();
     }
   });
 

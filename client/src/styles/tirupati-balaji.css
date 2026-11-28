@@ -35,7 +35,8 @@ then put "WeddingDisplay" first in --font-display above. */
    Sizes/positions are calculated by js/sections/gate.js from js/gate.config.js (that is the file to edit; add ?debug to the URL to see outlines).
    The gate is see-through: while the doors swing open you see the (completely still) hero behind them.
    Until the gate has fully opened AND vanished the page cannot scroll (html.gate-lock) and the hero intro has not started. */
-html.gate-lock, html.gate-lock body { overflow: hidden; height: 100%; }
+/* Gate animation active */
+html.gate-lock { touch-action: auto; }
 
 .gate, .gate * { box-sizing: border-box; }
 .gate {
