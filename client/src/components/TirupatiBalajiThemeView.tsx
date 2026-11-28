@@ -52,7 +52,7 @@ export const TEMPLE_THEME_CONFIGS: Record<string, TempleThemeConfig> = {
     sealSrc: '/themes/dagdusheth/seal.webp',
     skySrc: '/themes/dagdusheth/hero-sky.webp',
     templeSrc: '/themes/dagdusheth/hero-temple.webp',
-    musicSrc: '/themes/balaji/music.mp3',
+    musicSrc: '/themes/dagdusheth/music.mp3',
     mantra: '॥ श्री गणेशाय नमः • गणपती बाप्पा मोरया ॥',
   },
   'south-indian': {
@@ -63,7 +63,7 @@ export const TEMPLE_THEME_CONFIGS: Record<string, TempleThemeConfig> = {
     skySrc: '/themes/south-indian/hero-sky.webp',
     templeSrc: '/themes/south-indian/hero-temple.webp',
     treesSrc: '/themes/south-indian/hero-trees.webp',
-    musicSrc: '/themes/balaji/music.mp3',
+    musicSrc: '/themes/south-indian/music.mp3',
     mantra: '॥ श्री गणेशाय नमः • ॐ नमो भगवते वासुदेवाय ॥',
   },
 };

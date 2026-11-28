@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bell,
@@ -361,6 +361,33 @@ export function WeddingSite({
     }
   }
 
+  const [templateFilter, setTemplateFilter] = useState<'all' | 'traditional' | 'modern'>('all');
+
+  const filteredPresets = useMemo(() => {
+    if (templateFilter === 'traditional') {
+      return VIDEO_PRESETS.filter((p) =>
+        ['balaji-temple', 'kedarnath', 'ram-mandir', 'dagdusheth', 'south-indian'].includes(p.id)
+      );
+    }
+    if (templateFilter === 'modern') {
+      return VIDEO_PRESETS.filter((p) =>
+        ['beach-coastal', 'royal-blush', 'classical-bloom', 'diya-courtyard', 'golden-bokeh'].includes(p.id)
+      );
+    }
+    return VIDEO_PRESETS;
+  }, [templateFilter]);
+
+  const handleSelectTheme = (presetId: string) => {
+    setActivePresetId(presetId);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('theme', presetId);
+      window.history.replaceState(null, '', url.toString());
+      document.documentElement.classList.remove('gate-lock');
+      document.body.style.overflow = '';
+    }
+  };
+
   const groomFamily = card?.familyMembers.filter((f) => f.side === 'GROOM') ?? [];
   const brideFamily = card?.familyMembers.filter((f) => f.side === 'BRIDE') ?? [];
 
@@ -369,22 +396,57 @@ export function WeddingSite({
       {/* 0. PROMINENT TOP TEMPLATE & LIVE BACKGROUND SELECTOR (STICKY & UNMISSABLE) */}
       <div
         id="template-selector"
-        className="sticky top-0 z-50 border-b border-amber-400/80 bg-stone-950/95 px-4 py-2.5 shadow-2xl backdrop-blur-md"
+        className="sticky top-0 z-50 border-b border-amber-400/80 bg-stone-950/95 px-3 py-2 shadow-2xl backdrop-blur-md"
       >
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 whitespace-nowrap text-xs font-bold uppercase tracking-wider text-amber-300">
-            <Sparkles className="h-4 w-4 animate-spin text-amber-400" />
-            <span>Select Wedding Template:</span>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 whitespace-nowrap text-xs font-bold uppercase tracking-wider text-amber-300">
+              <Sparkles className="h-4 w-4 animate-spin text-amber-400" />
+              <span className="hidden sm:inline">Templates:</span>
+            </div>
+
+            {/* Traditional vs Modern Filter Tabs */}
+            <div className="flex items-center rounded-lg bg-black/80 p-0.5 border border-amber-400/40 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setTemplateFilter('all')}
+                className={`rounded px-2 py-0.5 font-semibold transition-colors ${
+                  templateFilter === 'all' ? 'bg-amber-400 text-stone-950 font-bold' : 'text-stone-300 hover:text-white'
+                }`}
+              >
+                All (10)
+              </button>
+              <button
+                type="button"
+                onClick={() => setTemplateFilter('traditional')}
+                className={`rounded px-2 py-0.5 font-semibold transition-colors ${
+                  templateFilter === 'traditional' ? 'bg-amber-400 text-stone-950 font-bold' : 'text-stone-300 hover:text-white'
+                }`}
+              >
+                🛕 Temples (5)
+              </button>
+              <button
+                type="button"
+                onClick={() => setTemplateFilter('modern')}
+                className={`rounded px-2 py-0.5 font-semibold transition-colors ${
+                  templateFilter === 'modern' ? 'bg-amber-400 text-stone-950 font-bold' : 'text-stone-300 hover:text-white'
+                }`}
+              >
+                ✨ Modern (5)
+              </button>
+            </div>
           </div>
+
+          {/* Theme Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-0.5 max-w-full">
-            {VIDEO_PRESETS.map((preset) => {
+            {filteredPresets.map((preset) => {
               const isActive = activePresetId === preset.id;
               return (
                 <button
                   key={preset.id}
                   type="button"
-                  onClick={() => setActivePresetId(preset.id)}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition-all duration-300 ${
+                  onClick={() => handleSelectTheme(preset.id)}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all duration-300 ${
                     isActive
                       ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 font-bold shadow-[0_0_15px_rgba(245,158,11,0.9)] scale-105'
                       : 'bg-black/60 text-amber-200 border border-amber-400/40 hover:bg-amber-400/20'
