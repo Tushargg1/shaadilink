@@ -40,7 +40,7 @@ window.GATE_CONFIG = {
 
   /* ---------- THE GATE ARTWORK (one image, split into left + right doors) ---------- */
   gate: {
-    src: "/themes/balaji/gate/gate.webp"      // full gate image. Left half = left door, right half = right door.
+    src: "/themes/balaji/gate.webp"      // full gate image. Left half = left door, right half = right door.
                                  // Best: portrait art (about 1:2), key subject in the centre, symmetrical.
   },
 
@@ -78,7 +78,7 @@ window.GATE_CONFIG = {
 
   /* ---------- SEAL ---------- */
   seal: {
-    src:    "/themes/balaji/gate/seal.webp",
+    src:    "/themes/balaji/seal.webp",
     width:  28,         // % W   visible width of the seal
     x:      50,         // % W   centre position (50 = middle)
     y:      57,         // % H   centre position (centre of the plain panel in the new gate art)
@@ -191,6 +191,21 @@ window.GATE_CONFIG = {
       Wd.gate.ready = true;
       return;
     }
+
+    var alreadyOpened = false;
+    try { alreadyOpened = sessionStorage.getItem("balaji_gate_opened") === "1"; } catch(e) {}
+    if (alreadyOpened) {
+      Wd.gate.opened = true;
+      Wd.gate.ready = true;
+      gate.classList.add("is-ready", "is-open", "is-gone");
+      root.classList.remove("gate-lock");
+      setTimeout(function () {
+        emit("gate:ready");
+        emit("gate:opened");
+      }, 50);
+      return;
+    }
+
     var seal = document.getElementById("seal");
     if (!seal) return;
     var stage = gate.querySelector(".gate__stage");
@@ -432,6 +447,7 @@ window.GATE_CONFIG = {
       gate.classList.add("is-gone");                // doors + seal fade away (config.after.fadeOut) ...
       // SITE: the doors are already edge-on slivers here, so unlock + start the website animations immediately (no extra waiting)
       root.classList.remove("gate-lock");
+      try { sessionStorage.setItem("balaji_gate_opened", "1"); } catch (e) {}
       Wd.gate.opened = true;
       emit("gate:opened");
     }};
@@ -452,13 +468,30 @@ window.GATE_CONFIG = {
     if (state === "closed" && (e.key === "Enter" || e.key === " " || e.keyCode === 13 || e.keyCode === 32)) { e.preventDefault(); open(); }
   });
   root.classList.add("gate-lock");
-  // SITE: no scrolling at all until the gate is fully open (wheel / touch / keys)
-  function block(e) { if (root.classList.contains("gate-lock") && e.cancelable) e.preventDefault(); }
+  // SITE: if the guest attempts to scroll down or swipe before tapping, automatically open the gate
+  function block(e) {
+    if (root.classList.contains("gate-lock")) {
+      if (state === "closed") {
+        open();
+      }
+      if (e.cancelable) e.preventDefault();
+    }
+  }
   window.addEventListener("wheel", block, { passive: false });
   window.addEventListener("touchmove", block, { passive: false });
   window.addEventListener("keydown", function (e) {
-    if (root.classList.contains("gate-lock") && [32, 33, 34, 35, 36, 37, 38, 39, 40].indexOf(e.keyCode) > -1 && e.target === document.body) e.preventDefault();
+    if (root.classList.contains("gate-lock") && [32, 33, 34, 35, 36, 37, 38, 39, 40].indexOf(e.keyCode) > -1 && e.target === document.body) {
+      if (state === "closed") open();
+      e.preventDefault();
+    }
   });
+
+  // Safety fallback: never leave the viewport locked if something fails to decode
+  setTimeout(function () {
+    if (root.classList.contains("gate-lock") && state === "closed") {
+      root.classList.remove("gate-lock");
+    }
+  }, 3500);
   window.Gate = { open: open, reset: reset, seek: seek };
     Wd.gate.open = open;
     Wd.gate.reset = reset;
@@ -532,7 +565,7 @@ window.Wedding.config = {
     together: "Together with our families"
   },
   music: {
-    src: "/themes/balaji/audio/music.mp3",   // null = music system off. Starts when the gate seal is tapped.
+    src: "/themes/balaji/music.mp3",   // null = music system off. Starts when the gate seal is tapped.
     volume: 0.6,
     loop: true
   }

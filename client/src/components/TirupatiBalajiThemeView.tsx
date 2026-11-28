@@ -30,6 +30,8 @@ export function TirupatiBalajiThemeView({
   useEffect(() => {
     // Listen for gate opening to trigger any parent callbacks
     const handleOpened = () => {
+      document.documentElement.classList.remove('gate-lock');
+      document.body.style.overflow = '';
       onOpenGate?.();
     };
     document.addEventListener('gate:opened', handleOpened);
@@ -43,6 +45,8 @@ export function TirupatiBalajiThemeView({
 
     return () => {
       document.removeEventListener('gate:opened', handleOpened);
+      document.documentElement.classList.remove('gate-lock');
+      document.body.style.overflow = '';
     };
   }, [groomName, brideName, weddingDate, onOpenGate]);
 
