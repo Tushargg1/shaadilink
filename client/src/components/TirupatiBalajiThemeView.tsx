@@ -2,7 +2,74 @@ import { useEffect } from 'react';
 import '../styles/tirupati-balaji.css';
 import { initBalajiTheme } from '../scripts/tirupati-balaji-engine';
 
+export interface TempleThemeConfig {
+  id: string;
+  name: string;
+  gateSrc: string;
+  sealSrc: string;
+  skySrc: string;
+  templeSrc: string;
+  treesSrc?: string;
+  musicSrc: string;
+  mantra: string;
+}
+
+export const TEMPLE_THEME_CONFIGS: Record<string, TempleThemeConfig> = {
+  'balaji-temple': {
+    id: 'balaji-temple',
+    name: 'Tirupati Balaji Theme',
+    gateSrc: '/themes/balaji/gate.webp',
+    sealSrc: '/themes/balaji/seal.webp',
+    skySrc: '/themes/balaji/hero/dds-sky.webp',
+    templeSrc: '/themes/balaji/hero/dds-temple.webp',
+    musicSrc: '/themes/balaji/music.mp3',
+    mantra: '॥ श्री गणेशाय नमः • ॐ नमो वेङ्कटेशाय ॥',
+  },
+  'kedarnath': {
+    id: 'kedarnath',
+    name: 'Kedarnath Shiva Theme',
+    gateSrc: '/themes/kedarnath/gate.png',
+    sealSrc: '/themes/kedarnath/seal.webp',
+    skySrc: '/themes/kedarnath/hero-sky.webp',
+    templeSrc: '/themes/kedarnath/hero-temple.webp',
+    musicSrc: '/themes/kedarnath/music.mp3',
+    mantra: '॥ श्री गणेशाय नमः • ॐ नमः शिवाय ॥',
+  },
+  'ram-mandir': {
+    id: 'ram-mandir',
+    name: 'Ram Mandir Ayodhya Theme',
+    gateSrc: '/themes/ram-mandir/gate.png',
+    sealSrc: '/themes/ram-mandir/seal.png',
+    skySrc: '/themes/ram-mandir/hero-sky.webp',
+    templeSrc: '/themes/ram-mandir/hero-temple.png',
+    musicSrc: '/themes/ram-mandir/music.mp3',
+    mantra: '॥ श्री गणेशाय नमः • जय श्री राम ॥',
+  },
+  'dagdusheth': {
+    id: 'dagdusheth',
+    name: 'Shrimant Dagdusheth Theme',
+    gateSrc: '/themes/dagdusheth/gate.png',
+    sealSrc: '/themes/dagdusheth/seal.webp',
+    skySrc: '/themes/dagdusheth/hero-sky.webp',
+    templeSrc: '/themes/dagdusheth/hero-temple.webp',
+    musicSrc: '/themes/balaji/music.mp3',
+    mantra: '॥ श्री गणेशाय नमः • गणपती बाप्पा मोरया ॥',
+  },
+  'south-indian': {
+    id: 'south-indian',
+    name: 'Classical South Indian Theme',
+    gateSrc: '/themes/south-indian/gate.png',
+    sealSrc: '/themes/south-indian/seal.webp',
+    skySrc: '/themes/south-indian/hero-sky.webp',
+    templeSrc: '/themes/south-indian/hero-temple.webp',
+    treesSrc: '/themes/south-indian/hero-trees.webp',
+    musicSrc: '/themes/balaji/music.mp3',
+    mantra: '॥ श्री गणेशाय नमः • ॐ नमो भगवते वासुदेवाय ॥',
+  },
+};
+
 interface TirupatiBalajiThemeViewProps {
+  presetId?: string;
   groomName: string;
   brideName: string;
   weddingDate?: string;
@@ -16,6 +83,7 @@ interface TirupatiBalajiThemeViewProps {
 }
 
 export function TirupatiBalajiThemeView({
+  presetId = 'balaji-temple',
   groomName = 'Rahul',
   brideName = 'Kiran',
   weddingDate = '2026-12-14',
@@ -27,6 +95,8 @@ export function TirupatiBalajiThemeView({
   familyMembers = [],
   onOpenGate,
 }: TirupatiBalajiThemeViewProps) {
+  const cfg = TEMPLE_THEME_CONFIGS[presetId] || TEMPLE_THEME_CONFIGS['balaji-temple'];
+
   useEffect(() => {
     // Listen for gate opening to trigger any parent callbacks
     const handleOpened = () => {
@@ -36,11 +106,15 @@ export function TirupatiBalajiThemeView({
     };
     document.addEventListener('gate:opened', handleOpened);
 
-    // Initialize the authentic 1:1 Tirupati Balaji Animation Engine
+    // Initialize the authentic 1:1 Animation Engine with theme-specific assets
     initBalajiTheme({
       groom: groomName,
       bride: brideName,
       date: weddingDate ? `${weddingDate}T10:00:00+05:30` : undefined,
+      gateSrc: cfg.gateSrc,
+      sealSrc: cfg.sealSrc,
+      musicSrc: cfg.musicSrc,
+      mantra: blessingText || cfg.mantra,
     });
 
     return () => {
@@ -48,12 +122,12 @@ export function TirupatiBalajiThemeView({
       document.documentElement.classList.remove('gate-lock');
       document.body.style.overflow = '';
     };
-  }, [groomName, brideName, weddingDate, onOpenGate]);
+  }, [presetId, groomName, brideName, weddingDate, cfg, blessingText, onOpenGate]);
 
   return (
     <div className="tirupati-balaji-root relative min-h-screen bg-[#071a30] text-[#a97a1c] font-serif overflow-x-hidden selection:bg-[#a97a1c] selection:text-white">
       {/* 1. AUTHENTIC 3D TEMPLE GATE (SPLIT DOORS, SINUSOIDAL IDLE SWAY, DYNAMIC LIGHTING) */}
-      <div className="gate" id="gate" role="button" tabIndex={0} aria-label="Wedding invitation gate">
+      <div className="gate" id="gate" role="button" tabIndex={0} aria-label={`${cfg.name} invitation gate`}>
         <div className="gate__stage">
           <div className="panel panel--left" id="panelLeft">
             <img className="panel__shadow" alt="" draggable={false} />
@@ -67,7 +141,7 @@ export function TirupatiBalajiThemeView({
           </div>
           <button className="seal" id="seal" type="button" aria-label="Tap the seal to open the invitation">
             <span className="seal__hint" aria-hidden="true"></span>
-            <img className="seal__img" alt="Royal Balaji Seal" draggable={false} />
+            <img className="seal__img" src={cfg.sealSrc} alt="Temple Seal" draggable={false} />
             <span className="seal__tap" aria-hidden="true">Tap to open</span>
           </button>
         </div>
@@ -83,7 +157,7 @@ export function TirupatiBalajiThemeView({
         {/* SECTION 1: HERO WITH PARALLAX, FLOATING ORBS & SCROLL CUE */}
         <section className="hero hold" id="hero">
           <div className="hero__layer hero__sky" data-rate="0.7">
-            <img src="/themes/balaji/hero/dds-sky.webp" alt="" decoding="async" />
+            <img src={cfg.skySrc} alt="" decoding="async" />
           </div>
           <div className="hero__layer hero__orbs" data-rate="0.85">
             <span className="orb orb--1"></span>
@@ -98,8 +172,13 @@ export function TirupatiBalajiThemeView({
               <span className="names__tag">{heroSubtitle || 'Wedding Invitation'}</span>
             </div>
           </div>
+          {cfg.treesSrc && (
+            <div className="hero__layer hero__trees" data-rate="0.45" style={{ zIndex: 1, pointerEvents: 'none' }}>
+              <img src={cfg.treesSrc} alt="" decoding="async" />
+            </div>
+          )}
           <div className="hero__layer hero__scene" data-rate="0.6">
-            <img src="/themes/balaji/hero/dds-temple.webp" alt="Tirumala Temple Gopuram" decoding="async" />
+            <img src={cfg.templeSrc} alt={cfg.name} decoding="async" />
           </div>
           <div className="hero__scrim"></div>
           <div className="hero-cue" id="heroCue">
@@ -114,7 +193,7 @@ export function TirupatiBalajiThemeView({
           <div className="invite__body">
             <img className="invite__ganesha" data-reveal="" style={{ '--i': 0 } as any} src="/themes/balaji/invite/ganesha.webp" alt="Lord Ganesha" decoding="async" />
             <p className="invite__mantra" data-reveal="" style={{ '--i': 1 } as any} data-bind="mantra" lang="hi">
-              {blessingText || '॥ श्री गणेशाय नमः ॥'}
+              {blessingText || cfg.mantra}
             </p>
             <p className="invite__blessing" data-reveal="" style={{ '--i': 2 } as any}>
               With the blessings of God and our beloved parents, we cordially

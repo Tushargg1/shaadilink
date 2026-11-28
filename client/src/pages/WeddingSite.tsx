@@ -399,8 +399,9 @@ export function WeddingSite({
         </div>
       </div>
 
-      {activePresetId === 'balaji-temple' ? (
+      {['balaji-temple', 'kedarnath', 'ram-mandir', 'dagdusheth', 'south-indian'].includes(activePresetId) ? (
         <TirupatiBalajiThemeView
+          presetId={activePresetId}
           groomName={tenant.groomName}
           brideName={tenant.brideName}
           weddingDate={tenant.weddingDate}
@@ -553,7 +554,7 @@ export function WeddingSite({
           </section>
         ) : (
           <>
-            {activePresetId !== 'balaji-temple' && (
+            {!['balaji-temple', 'kedarnath', 'ram-mandir', 'dagdusheth', 'south-indian'].includes(activePresetId) && (
               <>
                 {/* 3D ROYAL INDIAN ENVELOPE & MONOGRAM WAX SEAL OVER FULL-PAGE VIDEO */}
                 <RoyalEnvelope

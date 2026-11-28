@@ -441,11 +441,11 @@ window.GATE_CONFIG = {
     if (state !== "closed") return;
     state = "opening";
     gate.classList.add("is-open");
+    root.classList.remove("gate-lock");
     emit("gate:open");
     anim = { start: performance.now(), done: function () {
       state = "open";
       gate.classList.add("is-gone");                // doors + seal fade away (config.after.fadeOut) ...
-      // SITE: the doors are already edge-on slivers here, so unlock + start the website animations immediately (no extra waiting)
       root.classList.remove("gate-lock");
       try { sessionStorage.setItem("balaji_gate_opened", "1"); } catch (e) {}
       Wd.gate.opened = true;
@@ -1307,16 +1307,28 @@ window.Wedding.config = {
   } };
 })();
 export function initBalajiTheme(customConfig) {
-  if (customConfig && window.Wedding && window.Wedding.config) {
-    if (customConfig.groom && window.Wedding.config.invite) {
-      window.Wedding.config.invite.groom = customConfig.groom;
-      window.Wedding.config.invite.bride = customConfig.bride;
+  if (customConfig) {
+    if (window.GATE_CONFIG) {
+      if (customConfig.gateSrc) window.GATE_CONFIG.gate.src = customConfig.gateSrc;
+      if (customConfig.sealSrc) window.GATE_CONFIG.seal.src = customConfig.sealSrc;
     }
-    if (customConfig.date && window.Wedding.config.date) {
-      window.Wedding.config.date.target = customConfig.date;
-    }
-    if (customConfig.events && window.Wedding.config.events) {
-      // customized events if needed
+    if (window.Wedding && window.Wedding.config) {
+      if (customConfig.musicSrc && window.Wedding.config.music) {
+        window.Wedding.config.music.src = customConfig.musicSrc;
+      }
+      if (customConfig.groom && window.Wedding.config.invite) {
+        window.Wedding.config.invite.groom = customConfig.groom;
+        window.Wedding.config.invite.bride = customConfig.bride;
+      }
+      if (customConfig.mantra && window.Wedding.config.invite) {
+        window.Wedding.config.invite.mantra = customConfig.mantra;
+      }
+      if (customConfig.date && window.Wedding.config.date) {
+        window.Wedding.config.date.target = customConfig.date;
+      }
+      if (customConfig.events && window.Wedding.config.events) {
+        // customized events if needed
+      }
     }
   }
   if (window.Wedding) {
