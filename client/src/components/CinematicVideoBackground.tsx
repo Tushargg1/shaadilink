@@ -11,6 +11,13 @@ export interface VideoPreset {
 
 export const VIDEO_PRESETS: VideoPreset[] = [
   {
+    id: 'diya-courtyard',
+    name: 'Courtyard Diya Lamps',
+    icon: '🪔',
+    url: '/videos/diya-courtyard.mp4',
+    description: 'Flickering royal diya oil lamps in palace courtyard',
+  },
+  {
     id: 'golden-bokeh',
     name: 'Golden Embers & Bokeh',
     icon: '✨',
@@ -19,7 +26,7 @@ export const VIDEO_PRESETS: VideoPreset[] = [
   },
   {
     id: 'palace-glow',
-    name: 'Royal Palace Diyas',
+    name: 'Heritage Palace Glow',
     icon: '🕯️',
     url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
     description: 'Heritage palace glow with traditional warm candlelight',
@@ -41,7 +48,7 @@ interface CinematicVideoBackgroundProps {
 
 export function CinematicVideoBackground({
   customVideoUrl,
-  defaultPresetId = 'golden-bokeh',
+  defaultPresetId = 'diya-courtyard',
   children,
 }: CinematicVideoBackgroundProps) {
   const [selectedVideo, setSelectedVideo] = useState<string>(
@@ -128,7 +135,7 @@ export function CinematicVideoBackground({
           playsInline
           onLoadedData={() => setVideoLoaded(true)}
           className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
-            videoLoaded ? 'opacity-40' : 'opacity-0'
+            videoLoaded ? 'opacity-65' : 'opacity-0'
           }`}
         >
           <source src={selectedVideo} type="video/mp4" />
@@ -142,7 +149,7 @@ export function CinematicVideoBackground({
       />
 
       {/* 3. Dark Royal Velvet Gradient Overlay (Ensures gold text and envelope pop out) */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2E070D]/85 via-[#4A0E17]/70 to-[#1A0307]/90" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2E070D]/70 via-[#4A0E17]/50 to-[#1A0307]/80" />
 
       {/* 4. Ornate Gold Corner Borders */}
       <div className="pointer-events-none absolute top-3 left-3 h-12 w-12 border-t-2 border-l-2 border-amber-300/60 rounded-tl-lg" />
