@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Film, Sliders } from 'lucide-react';
 
 export interface VideoPreset {
   id: string;
@@ -106,7 +105,6 @@ export function CinematicVideoBackground({
 }: CinematicVideoBackgroundProps) {
   const [internalPresetId, setInternalPresetId] = useState<string>(activePresetId);
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
-  const [showControls, setShowControls] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
