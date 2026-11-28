@@ -337,7 +337,10 @@ export function WeddingSite({
   const brideFamily = card?.familyMembers.filter((f) => f.side === 'BRIDE') ?? [];
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-amber-50/70 via-stone-50 to-rose-50/40 text-stone-900">
+    <div className="relative min-h-screen text-stone-100 selection:bg-amber-400 selection:text-black">
+      {/* 1. FIXED FULL-PAGE CINEMATIC VIDEO BACKGROUND (COVERS ENTIRE WEBSITE FROM TOP TO BOTTOM) */}
+      <CinematicVideoBackground />
+
       {/* Falling Rose & Marigold Petals */}
       <FallingPetals active={envelopeOpened} count={24} />
 
@@ -373,7 +376,7 @@ export function WeddingSite({
 
       {/* Live Notification Toast */}
       {liveToast && (
-        <div className="fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl border border-amber-300 bg-rose-950 p-4 text-white shadow-xl">
+        <div className="fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl border border-amber-300 bg-rose-950/95 p-4 text-white shadow-2xl backdrop-blur-md">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
               <Radio className="h-4 w-4 animate-pulse" />
@@ -389,58 +392,58 @@ export function WeddingSite({
       )}
 
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-amber-200/80 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-amber-400/30 bg-black/75 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3.5">
           <div className="flex items-center gap-2">
-            <Crown className="h-5 w-5 text-rose-800" />
-            <span className="font-bold text-stone-900">{tenant.title}</span>
+            <Crown className="h-5 w-5 text-amber-300" />
+            <span className="font-bold text-white font-serif tracking-wide">{tenant.title}</span>
           </div>
           <nav className="flex flex-wrap items-center gap-3 text-xs font-medium">
-            <a href="#events" className="text-stone-700 hover:text-rose-800">
+            <a href="#events" className="text-amber-100 hover:text-amber-300 transition-colors">
               Events
             </a>
             {data.features?.family_details?.effectiveEnabled && (
-              <a href="#family" className="text-stone-700 hover:text-rose-800">
+              <a href="#family" className="text-amber-100 hover:text-amber-300 transition-colors">
                 Families
               </a>
             )}
             {data.features?.live_updates?.effectiveEnabled && (
-              <a href="#live-updates" className="text-stone-700 hover:text-rose-800">
+              <a href="#live-updates" className="text-amber-100 hover:text-amber-300 transition-colors">
                 Live Updates
               </a>
             )}
             {(data.features?.main_gallery?.effectiveEnabled ||
               data.features?.visitor_gallery?.effectiveEnabled) && (
-              <a href="#galleries" className="text-stone-700 hover:text-rose-800">
+              <a href="#galleries" className="text-amber-100 hover:text-amber-300 transition-colors">
                 Galleries
               </a>
             )}
             {data.features?.rsvp_passes?.effectiveEnabled && (
-              <a href="#rsvp" className="text-stone-700 hover:text-rose-800">
+              <a href="#rsvp" className="text-amber-100 hover:text-amber-300 transition-colors">
                 RSVP &amp; Passes
               </a>
             )}
             {guest ? (
-              <div className="flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-emerald-800">
+              <div className="flex items-center gap-2 rounded-full bg-emerald-950/80 border border-emerald-400/50 px-3 py-1 text-emerald-200">
                 <span>Welcome, {guest.fullName}</span>
-                <button onClick={handleGuestLogout} className="text-rose-800 hover:underline">
+                <button onClick={handleGuestLogout} className="text-rose-300 hover:underline">
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
-              <a href="#guest-login" className="rounded-lg bg-rose-900 px-3 py-1.5 text-white hover:bg-rose-800">
+              <a href="#guest-login" className="rounded-lg bg-rose-900 border border-amber-400/50 px-3 py-1.5 text-white hover:bg-rose-800 transition-colors">
                 Guest Login
               </a>
             )}
             <Link
               to={toTenantHref('/couple/login')}
-              className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-stone-700 hover:bg-stone-50"
+              className="rounded-lg border border-amber-400/40 bg-black/40 px-2.5 py-1.5 text-amber-200 hover:bg-white/10 transition-colors"
             >
               {coupleUser ? 'Couple Studio' : 'Couple Login'}
             </Link>
             <Link
               to={toTenantHref('/scanner')}
-              className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-amber-900"
+              className="rounded-lg border border-amber-400 bg-amber-400/20 px-2.5 py-1.5 text-amber-300 hover:bg-amber-400/30 transition-colors"
             >
               Scanner
             </Link>
@@ -451,85 +454,78 @@ export function WeddingSite({
       <main className="mx-auto max-w-5xl space-y-12 px-6 py-8">
         {/* If entire card is gated */}
         {cardLocked && !guest && !coupleUser ? (
-          <section className="rounded-3xl border border-amber-200 bg-white p-10 text-center shadow-sm">
-            <Lock className="mx-auto h-10 w-10 text-rose-800" />
-            <h1 className="mt-3 text-2xl font-bold text-stone-900">{tenant.title}</h1>
-            <p className="mt-2 text-sm text-stone-600">
+          <section className="rounded-3xl border border-amber-400/50 bg-black/75 backdrop-blur-xl p-10 text-center shadow-2xl">
+            <Lock className="mx-auto h-10 w-10 text-amber-300" />
+            <h1 className="mt-3 text-2xl font-bold text-white font-serif">{tenant.title}</h1>
+            <p className="mt-2 text-sm text-stone-300">
               This wedding invitation is private. Please log in with your name and phone number below.
             </p>
           </section>
         ) : (
           <>
-            {/* CINEMATIC VIDEO BACKGROUND & ROYAL UNBOXING EXPERIENCE */}
-            <CinematicVideoBackground>
-              <div className="p-4 sm:p-8">
-                {/* 3D ROYAL INDIAN ENVELOPE & MONOGRAM WAX SEAL */}
-                <RoyalEnvelope
-                  groomName={tenant.groomName}
-                  brideName={tenant.brideName}
-                  blessingText={card?.tenant.blessingText}
-                  weddingDate={tenant.weddingDate}
-                  city={tenant.city}
-                  hashtag={card?.tenant.hashtag}
-                  isOpen={envelopeOpened}
-                  onOpen={handleOpenEnvelope}
-                  onClose={handleCloseEnvelope}
-                />
+            {/* 3D ROYAL INDIAN ENVELOPE & MONOGRAM WAX SEAL OVER FULL-PAGE VIDEO */}
+            <RoyalEnvelope
+              groomName={tenant.groomName}
+              brideName={tenant.brideName}
+              blessingText={card?.tenant.blessingText}
+              weddingDate={tenant.weddingDate}
+              city={tenant.city}
+              hashtag={card?.tenant.hashtag}
+              isOpen={envelopeOpened}
+              onOpen={handleOpenEnvelope}
+              onClose={handleCloseEnvelope}
+            />
 
-                {/* QUICK ACTIONS: SHARE ON WHATSAPP & OPEN CARD */}
-                <div className="flex flex-wrap items-center justify-center gap-3 my-4">
-                  <button
-                    onClick={handleShareWhatsApp}
-                    type="button"
-                    className="inline-flex items-center gap-2 rounded-full border border-emerald-500 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-md hover:bg-emerald-700 transition-colors"
-                  >
-                    <Share2 className="h-4 w-4" /> Share on WhatsApp
-                  </button>
-                  {!envelopeOpened && (
-                    <button
-                      onClick={handleOpenEnvelope}
-                      type="button"
-                      className="inline-flex items-center gap-2 rounded-full border border-amber-400 bg-rose-900 px-5 py-2.5 text-xs font-bold text-amber-100 shadow-md hover:bg-rose-800 transition-colors"
-                    >
-                      <Sparkles className="h-4 w-4 text-amber-300" /> Tap to Unbox Invitation
-                    </button>
-                  )}
-                </div>
+            {/* QUICK ACTIONS: SHARE ON WHATSAPP & OPEN CARD */}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                onClick={handleShareWhatsApp}
+                type="button"
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-500 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-xl hover:bg-emerald-700 transition-all hover:scale-105"
+              >
+                <Share2 className="h-4 w-4" /> Share on WhatsApp
+              </button>
+              {!envelopeOpened && (
+                <button
+                  onClick={handleOpenEnvelope}
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-full border border-amber-400 bg-rose-900/90 px-5 py-2.5 text-xs font-bold text-amber-100 shadow-xl hover:bg-rose-800 transition-all hover:scale-105"
+                >
+                  <Sparkles className="h-4 w-4 text-amber-300" /> Tap to Unbox Invitation
+                </button>
+              )}
+            </div>
 
-                {/* SHUBH MUHURAT LIVE COUNTDOWN CLOCK */}
-                <div className="my-6">
-                  <MuhuratCountdown weddingDate={tenant.weddingDate} />
-                </div>
+            {/* SHUBH MUHURAT LIVE COUNTDOWN CLOCK */}
+            <MuhuratCountdown weddingDate={tenant.weddingDate} />
 
-                {/* STORY / SUBTITLE */}
-                {(card?.tenant.heroSubtitle || card?.tenant.storyText) && (
-                  <section className="mx-auto max-w-2xl rounded-2xl border border-amber-300/40 bg-black/40 p-6 text-center shadow-lg backdrop-blur-md">
-                    {card?.tenant.heroSubtitle && (
-                      <h3 className="text-base font-semibold text-amber-200 font-serif">
-                        {card.tenant.heroSubtitle}
-                      </h3>
-                    )}
-                    {card?.tenant.storyText && (
-                      <p className="mt-2 text-sm leading-relaxed text-amber-100/90">
-                        {card.tenant.storyText}
-                      </p>
-                    )}
-                  </section>
+            {/* STORY / SUBTITLE */}
+            {(card?.tenant.heroSubtitle || card?.tenant.storyText) && (
+              <section className="mx-auto max-w-2xl rounded-2xl border border-amber-400/40 bg-black/60 p-6 text-center shadow-xl backdrop-blur-md">
+                {card?.tenant.heroSubtitle && (
+                  <h3 className="text-base font-semibold text-amber-200 font-serif">
+                    {card.tenant.heroSubtitle}
+                  </h3>
                 )}
-              </div>
-            </CinematicVideoBackground>
+                {card?.tenant.storyText && (
+                  <p className="mt-2 text-sm leading-relaxed text-stone-200">
+                    {card.tenant.storyText}
+                  </p>
+                )}
+              </section>
+            )}
 
             {/* EVENTS & FESTIVALS WITH CATEGORY PALETTES & CALENDAR */}
             {card && (
               <section id="events" className="space-y-6">
                 <div className="text-center">
-                  <div className="text-xs font-semibold uppercase tracking-widest text-rose-800">
+                  <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
                     ॥ शुभ विवाह कार्यक्रम ॥
                   </div>
-                  <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-stone-900 font-serif">
+                  <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-white font-serif">
                     Wedding Ceremonies &amp; Schedule
                   </h2>
-                  <p className="mt-1 text-sm text-stone-500">
+                  <p className="mt-1 text-sm text-stone-300">
                     Timings, venues, dress codes &amp; directions
                   </p>
                 </div>
@@ -544,29 +540,29 @@ export function WeddingSite({
                     const isReception = evt.category?.toUpperCase() === 'RECEPTION';
 
                     const cardStyle = isHaldi
-                      ? 'border-amber-300 bg-gradient-to-b from-amber-50 to-white'
+                      ? 'border-amber-400/60 bg-black/65 backdrop-blur-md'
                       : isMehendi
-                      ? 'border-emerald-300 bg-gradient-to-b from-emerald-50 to-white'
+                      ? 'border-emerald-400/60 bg-black/65 backdrop-blur-md'
                       : isSangeet
-                      ? 'border-purple-300 bg-gradient-to-b from-purple-50 to-white'
+                      ? 'border-purple-400/60 bg-black/65 backdrop-blur-md'
                       : isReception
-                      ? 'border-amber-400 bg-gradient-to-b from-stone-900 to-stone-950 text-white'
-                      : 'border-rose-300 bg-gradient-to-b from-rose-50 to-white';
+                      ? 'border-amber-400/80 bg-black/75 backdrop-blur-md'
+                      : 'border-rose-400/60 bg-black/65 backdrop-blur-md';
 
                     const badgeStyle = isHaldi
-                      ? 'bg-amber-100 text-amber-900'
+                      ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
                       : isMehendi
-                      ? 'bg-emerald-100 text-emerald-900'
+                      ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/40'
                       : isSangeet
-                      ? 'bg-purple-100 text-purple-900'
+                      ? 'bg-purple-400/20 text-purple-300 border border-purple-400/40'
                       : isReception
-                      ? 'bg-amber-400/20 text-amber-300'
-                      : 'bg-rose-100 text-rose-900';
+                      ? 'bg-amber-400/30 text-amber-200 border border-amber-400/60'
+                      : 'bg-rose-400/20 text-rose-300 border border-rose-400/40';
 
                     return (
                       <div
                         key={evt.id}
-                        className={`rounded-2xl border p-6 shadow-sm flex flex-col justify-between ${cardStyle}`}
+                        className={`rounded-2xl border p-6 shadow-2xl flex flex-col justify-between ${cardStyle}`}
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2">
@@ -582,84 +578,58 @@ export function WeddingSite({
                             </span>
                           </div>
 
-                          <h3
-                            className={`mt-2.5 text-lg font-bold font-serif ${
-                              isReception ? 'text-white' : 'text-stone-900'
-                            }`}
-                          >
+                          <h3 className="mt-2.5 text-lg font-bold font-serif text-white">
                             {evt.title}
                           </h3>
 
-                          <div
-                            className={`mt-2 flex flex-wrap gap-3 text-xs ${
-                              isReception ? 'text-stone-300' : 'text-stone-600'
-                            }`}
-                          >
-                            <span className="inline-flex items-center gap-1 font-medium">
-                              <Calendar className="h-3.5 w-3.5 text-rose-700" /> {evt.event_date}
+                          <div className="mt-2 flex flex-wrap gap-3 text-xs text-stone-300">
+                            <span className="inline-flex items-center gap-1 font-medium text-amber-200">
+                              <Calendar className="h-3.5 w-3.5 text-amber-400" /> {evt.event_date}
                             </span>
-                            <span className="inline-flex items-center gap-1 font-medium">
-                              <Clock className="h-3.5 w-3.5 text-rose-700" /> {evt.start_time} -{' '}
+                            <span className="inline-flex items-center gap-1 font-medium text-amber-200">
+                              <Clock className="h-3.5 w-3.5 text-amber-400" /> {evt.start_time} -{' '}
                               {evt.end_time}
                             </span>
                           </div>
 
                           {evt.venue_name && (
-                            <div
-                              className={`mt-3 text-sm font-semibold ${
-                                isReception ? 'text-amber-200' : 'text-stone-800'
-                              }`}
-                            >
+                            <div className="mt-3 text-sm font-semibold text-amber-100">
                               {evt.venue_name}
                             </div>
                           )}
                           {evt.venue_address && (
-                            <div
-                              className={`text-xs ${
-                                isReception ? 'text-stone-400' : 'text-stone-500'
-                              }`}
-                            >
-                              {evt.venue_address}
-                            </div>
+                            <div className="text-xs text-stone-300">{evt.venue_address}</div>
                           )}
                           {evt.dress_code && (
-                            <div
-                              className={`mt-2 text-xs font-semibold ${
-                                isReception ? 'text-amber-300' : 'text-amber-900'
-                              }`}
-                            >
+                            <div className="mt-2 text-xs font-semibold text-amber-300">
                               Dress Code: {evt.dress_code}
                             </div>
                           )}
                           {evt.description && (
-                            <p
-                              className={`mt-2 text-xs leading-relaxed ${
-                                isReception ? 'text-stone-300' : 'text-stone-600'
-                              }`}
-                            >
+                            <p className="mt-2 text-xs leading-relaxed text-stone-300">
                               {evt.description}
                             </p>
                           )}
                         </div>
 
-                        <div className="mt-5 pt-3 border-t border-black/5 flex flex-wrap items-center gap-2">
+                        <div className="mt-5 pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
                           {evt.map_url && (
                             <a
                               href={evt.map_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400/20 border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-400/30 transition-colors"
                             >
-                              <MapPin className="h-3.5 w-3.5" /> Open Map Location
+                              <MapPin className="h-3.5 w-3.5 text-amber-300" /> Open Map Location
                             </a>
                           )}
                           <a
                             href={makeGoogleCalendarUrl(evt)}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-white"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
                           >
-                            <Calendar className="h-3.5 w-3.5 text-rose-800" /> Add to Calendar
+                            <Calendar className="h-3.5 w-3.5 text-amber-300" /> Add to Calendar
                           </a>
                         </div>
                       </div>
@@ -673,10 +643,10 @@ export function WeddingSite({
             {card?.features.familyDetails && card.familyMembers.length > 0 && (
               <section id="family" className="space-y-5">
                 <div className="text-center">
-                  <div className="text-xs font-semibold uppercase tracking-widest text-rose-800">
+                  <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
                     ॥ परिवार एवं आशीर्वाद ॥
                   </div>
-                  <h2 className="mt-1 text-2xl font-bold text-stone-900 font-serif">
+                  <h2 className="mt-1 text-2xl font-bold text-white font-serif">
                     With Blessings From Both Families
                   </h2>
                 </div>
@@ -687,35 +657,35 @@ export function WeddingSite({
                   ].map((group) => (
                     <div
                       key={group.title}
-                      className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4 shadow-sm"
+                      className="rounded-2xl border border-amber-400/40 bg-black/65 backdrop-blur-xl p-6 space-y-4 shadow-2xl"
                     >
-                      <h3 className="flex items-center gap-2 text-base font-bold text-rose-900 font-serif">
-                        <Heart className="h-4 w-4 text-rose-700" /> {group.title}
+                      <h3 className="flex items-center gap-2 text-base font-bold text-amber-200 font-serif">
+                        <Heart className="h-4 w-4 text-rose-400 fill-rose-400" /> {group.title}
                       </h3>
                       <div className="space-y-3">
                         {group.list.map((fm) => (
                           <div
                             key={fm.id}
-                            className="flex items-center gap-3 rounded-xl bg-stone-50 p-3"
+                            className="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 p-3"
                           >
                             {fm.photoUrl ? (
                               <img
                                 src={fm.photoUrl}
                                 alt={fm.name}
-                                className="h-12 w-12 rounded-full object-cover border border-amber-300"
+                                className="h-12 w-12 rounded-full object-cover border border-amber-400"
                               />
                             ) : (
-                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-100 font-bold text-rose-900">
+                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-400/20 border border-amber-400/50 font-bold text-amber-200">
                                 {fm.name[0]}
                               </div>
                             )}
                             <div>
-                              <div className="font-semibold text-stone-900">{fm.name}</div>
-                              <div className="text-xs font-medium text-rose-800">
+                              <div className="font-semibold text-white">{fm.name}</div>
+                              <div className="text-xs font-medium text-amber-300">
                                 {fm.designation}
                               </div>
                               {fm.relation_note && (
-                                <div className="text-xs text-stone-500">{fm.relation_note}</div>
+                                <div className="text-xs text-stone-300">{fm.relation_note}</div>
                               )}
                             </div>
                           </div>
@@ -731,10 +701,10 @@ export function WeddingSite({
             {card?.features.preweddingGallery && card.preweddingPhotos.length > 0 && (
               <section id="prewedding" className="space-y-5">
                 <div className="text-center">
-                  <div className="text-xs font-semibold uppercase tracking-widest text-rose-800">
+                  <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
                     ॥ प्री-वेडिंग यादें ॥
                   </div>
-                  <h2 className="mt-1 text-2xl font-bold text-stone-900 font-serif">
+                  <h2 className="mt-1 text-2xl font-bold text-white font-serif">
                     Pre-Wedding Moments
                   </h2>
                 </div>
@@ -743,7 +713,7 @@ export function WeddingSite({
                     <div
                       key={p.id}
                       onClick={() => setLightboxImg({ url: p.url, caption: p.caption })}
-                      className="group cursor-pointer overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-transform hover:scale-[1.02]"
+                      className="group cursor-pointer overflow-hidden rounded-2xl border border-amber-400/30 bg-black/60 backdrop-blur-md shadow-2xl transition-transform hover:scale-[1.02]"
                     >
                       <img
                         src={p.url}
@@ -751,7 +721,7 @@ export function WeddingSite({
                         className="h-56 w-full object-cover transition-transform group-hover:scale-105 duration-300"
                       />
                       {p.caption && (
-                        <div className="p-3 text-xs text-stone-700 font-medium">{p.caption}</div>
+                        <div className="p-3 text-xs text-amber-200 font-medium">{p.caption}</div>
                       )}
                     </div>
                   ))}
@@ -765,27 +735,27 @@ export function WeddingSite({
         {!guest && (
           <section
             id="guest-login"
-            className="rounded-3xl border border-rose-200 bg-white p-8 shadow-sm"
+            className="rounded-3xl border border-amber-400/50 bg-black/75 backdrop-blur-xl p-8 shadow-2xl"
           >
             <div className="mx-auto max-w-lg">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-rose-800">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
                 <Users className="h-4 w-4" /> Guest Verification
               </div>
-              <h2 className="mt-1 text-xl font-bold text-stone-900 font-serif">
+              <h2 className="mt-1 text-xl font-bold text-white font-serif">
                 Log In to View Galleries, Live Updates &amp; RSVP Passes
               </h2>
-              <p className="mt-1 text-sm text-stone-600">
+              <p className="mt-1 text-sm text-stone-300">
                 Enter your full name and phone number matching the couple&apos;s guest list.
               </p>
 
               <form onSubmit={handleGuestLogin} className="mt-5 space-y-3">
                 {authError && (
-                  <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-900">
+                  <div className="rounded-lg bg-rose-950/80 border border-rose-400 px-3 py-2 text-sm text-rose-200">
                     {authError}
                   </div>
                 )}
                 {reqSuccess && (
-                  <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-sm text-emerald-800">
+                  <div className="rounded-lg bg-emerald-950/80 border border-emerald-400 px-3 py-2 text-sm text-emerald-200">
                     {reqSuccess}
                   </div>
                 )}
@@ -795,27 +765,27 @@ export function WeddingSite({
                     value={loginName}
                     onChange={(e) => setLoginName(e.target.value)}
                     placeholder="Full Name (e.g. Vikram Singh)"
-                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className="rounded-lg border border-stone-600 bg-black/60 px-3 py-2 text-sm text-white placeholder-stone-400 focus:border-amber-400 focus:outline-none"
                   />
                   <input
                     required
                     value={loginPhone}
                     onChange={(e) => setLoginPhone(e.target.value)}
                     placeholder="Phone Number (e.g. 9876543210)"
-                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className="rounded-lg border border-stone-600 bg-black/60 px-3 py-2 text-sm text-white placeholder-stone-400 focus:border-amber-400 focus:outline-none"
                   />
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="submit"
-                    className="rounded-lg bg-rose-900 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-800"
+                    className="rounded-lg bg-rose-900 border border-amber-400/50 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-800 transition-colors"
                   >
                     Verify &amp; Enter
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowAccessReq((v) => !v)}
-                    className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                    className="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-amber-200 hover:bg-white/20 transition-colors"
                   >
                     Not on list? Request Access
                   </button>
@@ -825,16 +795,16 @@ export function WeddingSite({
               {showAccessReq && (
                 <form
                   onSubmit={handleAccessRequest}
-                  className="mt-5 rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-3"
+                  className="mt-5 rounded-xl border border-amber-400/40 bg-black/60 p-4 space-y-3"
                 >
-                  <h3 className="text-sm font-bold text-stone-900">
+                  <h3 className="text-sm font-bold text-amber-200">
                     Request Access From Couple
                   </h3>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <select
                       value={reqSide}
                       onChange={(e) => setReqSide(e.target.value as any)}
-                      className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-stone-600 bg-stone-900 px-3 py-2 text-sm text-white"
                     >
                       <option value="BOTH">Friend / Both Sides</option>
                       <option value="GROOM">Groom&apos;s Side</option>
@@ -844,12 +814,12 @@ export function WeddingSite({
                       value={reqNote}
                       onChange={(e) => setReqNote(e.target.value)}
                       placeholder="Short note (e.g. College friend)"
-                      className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-stone-600 bg-black/60 px-3 py-2 text-sm text-white placeholder-stone-400"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="rounded-lg bg-amber-800 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700"
+                    className="rounded-lg bg-amber-700 border border-amber-400/50 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-600"
                   >
                     Send Access Request to Couple
                   </button>
@@ -863,37 +833,37 @@ export function WeddingSite({
         {data.features?.live_updates?.effectiveEnabled && (
           <section
             id="live-updates"
-            className="rounded-3xl border border-stone-200 bg-white p-8 space-y-4 shadow-sm"
+            className="rounded-3xl border border-amber-400/40 bg-black/75 backdrop-blur-xl p-8 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900 font-serif">
-                <Bell className="h-5 w-5 text-rose-800" /> Live Baraat &amp; Dinner Updates
+              <h2 className="flex items-center gap-2 text-xl font-bold text-white font-serif">
+                <Bell className="h-5 w-5 text-amber-300" /> Live Baraat &amp; Dinner Updates
               </h2>
               {!liveLocked && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/80 border border-emerald-400/40 px-3 py-1 text-xs font-semibold text-emerald-300">
                   <Radio className="h-3.5 w-3.5" /> Live Connected
                 </span>
               )}
             </div>
             {liveLocked ? (
-              <div className="rounded-xl bg-stone-50 p-6 text-center text-sm text-stone-600">
-                <Lock className="mx-auto mb-2 h-5 w-5 text-stone-400" />
+              <div className="rounded-xl bg-white/5 border border-white/10 p-6 text-center text-sm text-stone-300">
+                <Lock className="mx-auto mb-2 h-5 w-5 text-amber-300" />
                 Please log in as an approved guest to view live Baraat &amp; dinner alerts.
               </div>
             ) : liveUpdates.length === 0 ? (
-              <p className="text-sm text-stone-500">No live updates posted yet. Stay tuned!</p>
+              <p className="text-sm text-stone-400">No live updates posted yet. Stay tuned!</p>
             ) : (
               <div className="space-y-3">
                 {liveUpdates.map((lu) => (
                   <div
                     key={lu.id}
-                    className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 shadow-sm"
+                    className="rounded-xl border border-amber-400/30 bg-white/5 p-4 shadow-md"
                   >
-                    <span className="rounded bg-rose-900 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                    <span className="rounded bg-rose-900 border border-amber-400/40 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-200">
                       {lu.category}
                     </span>
-                    <h3 className="mt-1 font-bold text-stone-900">{lu.title}</h3>
-                    <p className="text-sm text-stone-700">{lu.message}</p>
+                    <h3 className="mt-1 font-bold text-white">{lu.title}</h3>
+                    <p className="text-sm text-stone-300">{lu.message}</p>
                   </div>
                 ))}
               </div>
@@ -906,24 +876,24 @@ export function WeddingSite({
           data.features?.visitor_gallery?.effectiveEnabled) && (
           <section id="galleries" className="space-y-8">
             {data.features?.main_gallery?.effectiveEnabled && (
-              <div className="rounded-3xl border border-stone-200 bg-white p-8 space-y-4 shadow-sm">
-                <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900 font-serif">
-                  <Camera className="h-5 w-5 text-rose-800" /> Official Wedding Gallery
+              <div className="rounded-3xl border border-amber-400/40 bg-black/75 backdrop-blur-xl p-8 space-y-4 shadow-2xl">
+                <h2 className="flex items-center gap-2 text-xl font-bold text-white font-serif">
+                  <Camera className="h-5 w-5 text-amber-300" /> Official Wedding Gallery
                 </h2>
                 {mainGalleryLocked ? (
-                  <div className="rounded-xl bg-stone-50 p-6 text-center text-sm text-stone-600">
-                    <Lock className="mx-auto mb-2 h-5 w-5 text-stone-400" />
+                  <div className="rounded-xl bg-white/5 border border-white/10 p-6 text-center text-sm text-stone-300">
+                    <Lock className="mx-auto mb-2 h-5 w-5 text-amber-300" />
                     Log in with your name &amp; phone number to view the wedding photo gallery.
                   </div>
                 ) : mainPhotos.length === 0 ? (
-                  <p className="text-sm text-stone-500">No wedding photos uploaded yet.</p>
+                  <p className="text-sm text-stone-400">No wedding photos uploaded yet.</p>
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
                     {mainPhotos.map((p) => (
                       <div
                         key={p.id}
                         onClick={() => setLightboxImg({ url: p.url, caption: p.caption })}
-                        className="group cursor-pointer overflow-hidden rounded-xl border border-stone-200 transition-transform hover:scale-[1.02]"
+                        className="group cursor-pointer overflow-hidden rounded-xl border border-white/10 transition-transform hover:scale-[1.02]"
                       >
                         <img
                           src={p.url}
@@ -931,7 +901,7 @@ export function WeddingSite({
                           className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                         {p.caption && (
-                          <div className="p-2.5 text-xs text-stone-700">{p.caption}</div>
+                          <div className="p-2.5 text-xs text-stone-300">{p.caption}</div>
                         )}
                       </div>
                     ))}
@@ -941,13 +911,13 @@ export function WeddingSite({
             )}
 
             {data.features?.visitor_gallery?.effectiveEnabled && (
-              <div className="rounded-3xl border border-stone-200 bg-white p-8 space-y-5 shadow-sm">
-                <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900 font-serif">
-                  <Upload className="h-5 w-5 text-rose-800" /> Visitor Photo Gallery
+              <div className="rounded-3xl border border-amber-400/40 bg-black/75 backdrop-blur-xl p-8 space-y-5 shadow-2xl">
+                <h2 className="flex items-center gap-2 text-xl font-bold text-white font-serif">
+                  <Upload className="h-5 w-5 text-amber-300" /> Visitor Photo Gallery
                 </h2>
                 {visitorGalleryLocked ? (
-                  <div className="rounded-xl bg-stone-50 p-6 text-center text-sm text-stone-600">
-                    <Lock className="mx-auto mb-2 h-5 w-5 text-stone-400" />
+                  <div className="rounded-xl bg-white/5 border border-white/10 p-6 text-center text-sm text-stone-300">
+                    <Lock className="mx-auto mb-2 h-5 w-5 text-amber-300" />
                     Log in with your name &amp; phone number to view and share visitor photos.
                   </div>
                 ) : (
@@ -955,13 +925,13 @@ export function WeddingSite({
                     {(guest || !gating.visitorUpload) && (
                       <form
                         onSubmit={handleVisitorUpload}
-                        className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-3"
+                        className="rounded-xl border border-amber-400/30 bg-white/5 p-4 space-y-3"
                       >
-                        <div className="text-sm font-semibold text-stone-900">
+                        <div className="text-sm font-semibold text-white">
                           Share a Photo You Captured!
                         </div>
                         {uploadMsg && (
-                          <div className="text-xs font-medium text-emerald-700">
+                          <div className="text-xs font-medium text-emerald-300">
                             {uploadMsg}
                           </div>
                         )}
@@ -971,18 +941,18 @@ export function WeddingSite({
                             required
                             accept="image/*"
                             onChange={(e) => setVisitorFile(e.target.files?.[0] ?? null)}
-                            className="text-xs"
+                            className="text-xs text-stone-300"
                           />
                           <input
                             value={visitorCaption}
                             onChange={(e) => setVisitorCaption(e.target.value)}
                             placeholder="Caption (e.g. Baraat dance floor!)"
-                            className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
+                            className="rounded-lg border border-stone-600 bg-black/60 px-3 py-1.5 text-sm text-white placeholder-stone-400"
                           />
                         </div>
                         <button
                           type="submit"
-                          className="rounded-lg bg-rose-900 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800"
+                          className="rounded-lg bg-rose-900 border border-amber-400/40 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800"
                         >
                           Upload to Visitor Gallery
                         </button>
@@ -990,7 +960,7 @@ export function WeddingSite({
                     )}
 
                     {visitorPhotos.length === 0 ? (
-                      <p className="text-sm text-stone-500">
+                      <p className="text-sm text-stone-400">
                         Be the first guest to share a photo!
                       </p>
                     ) : (
@@ -1004,7 +974,7 @@ export function WeddingSite({
                                 caption: `${p.caption || 'Wedding Moment'} (by ${p.uploaded_by_name})`,
                               })
                             }
-                            className="group cursor-pointer overflow-hidden rounded-xl border border-stone-200 transition-transform hover:scale-[1.02]"
+                            className="group cursor-pointer overflow-hidden rounded-xl border border-white/10 transition-transform hover:scale-[1.02]"
                           >
                             <img
                               src={p.url}
@@ -1012,10 +982,10 @@ export function WeddingSite({
                               className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105"
                             />
                             <div className="p-2.5 text-xs">
-                              <div className="font-medium text-stone-800">
+                              <div className="font-medium text-stone-200">
                                 {p.caption || 'Wedding Moment'}
                               </div>
-                              <div className="text-[11px] text-stone-500">
+                              <div className="text-[11px] text-stone-400">
                                 Shared by {p.uploaded_by_name}
                               </div>
                             </div>
@@ -1034,40 +1004,40 @@ export function WeddingSite({
         {data.features?.rsvp_passes?.effectiveEnabled && (
           <section
             id="rsvp"
-            className="rounded-3xl border border-stone-200 bg-white p-8 space-y-6 shadow-sm"
+            className="rounded-3xl border border-amber-400/50 bg-black/75 backdrop-blur-xl p-8 space-y-6 shadow-2xl"
           >
-            <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900 font-serif">
-              <QrCode className="h-5 w-5 text-rose-800" /> RSVP Plate Count &amp; Scannable Entrance Passes
+            <h2 className="flex items-center gap-2 text-xl font-bold text-white font-serif">
+              <QrCode className="h-5 w-5 text-amber-300" /> RSVP Plate Count &amp; Scannable Entrance Passes
             </h2>
 
             {!guest ? (
-              <div className="rounded-xl bg-stone-50 p-6 text-center text-sm text-stone-600">
-                <Lock className="mx-auto mb-2 h-5 w-5 text-stone-400" />
+              <div className="rounded-xl bg-white/5 border border-white/10 p-6 text-center text-sm text-stone-300">
+                <Lock className="mx-auto mb-2 h-5 w-5 text-amber-300" />
                 Please log in above with your name and phone number to confirm your RSVP and generate your entrance passes.
               </div>
             ) : (
               <>
                 <form onSubmit={handleRsvpSubmit} className="space-y-4">
                   {rsvpMsg && (
-                    <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+                    <div className="flex items-center gap-2 rounded-lg bg-emerald-950/80 border border-emerald-400 px-3 py-2 text-sm text-emerald-200">
                       <CheckCircle2 className="h-4 w-4" /> {rsvpMsg}
                     </div>
                   )}
                   {rsvpError && (
-                    <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                    <div className="rounded-lg bg-rose-950/80 border border-rose-400 px-3 py-2 text-sm text-rose-200">
                       {rsvpError}
                     </div>
                   )}
 
                   <div className="grid gap-4 sm:grid-cols-3">
                     <div>
-                      <label className="block text-xs font-medium text-stone-700">
+                      <label className="block text-xs font-medium text-stone-300">
                         Will you attend?
                       </label>
                       <select
                         value={attendingStatus}
                         onChange={(e) => setAttendingStatus(e.target.value as any)}
-                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                        className="mt-1 w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2 text-sm text-white"
                       >
                         <option value="ATTENDING">Joyfully Attending</option>
                         <option value="NOT_ATTENDING">Unable to Attend</option>
@@ -1076,7 +1046,7 @@ export function WeddingSite({
                     {attendingStatus === 'ATTENDING' && (
                       <>
                         <div>
-                          <label className="block text-xs font-medium text-stone-700">
+                          <label className="block text-xs font-medium text-stone-300">
                             Number of People (Plate Count)
                           </label>
                           <input
@@ -1085,17 +1055,17 @@ export function WeddingSite({
                             max={guest.maxPartySize}
                             value={partySize}
                             onChange={(e) => handlePartySizeChange(Number(e.target.value))}
-                            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                            className="mt-1 w-full rounded-lg border border-stone-600 bg-black/60 px-3 py-2 text-sm text-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-stone-700">
+                          <label className="block text-xs font-medium text-stone-300">
                             Meal Preference
                           </label>
                           <select
                             value={mealPref}
                             onChange={(e) => setMealPref(e.target.value as any)}
-                            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                            className="mt-1 w-full rounded-lg border border-stone-600 bg-stone-900 px-3 py-2 text-sm text-white"
                           >
                             <option value="VEG">Pure Veg</option>
                             <option value="JAIN">Jain</option>
@@ -1119,7 +1089,7 @@ export function WeddingSite({
                             setAttendeeNames(next);
                           }}
                           placeholder={`Member ${idx + 1} Name`}
-                          className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                          className="rounded-lg border border-stone-600 bg-black/60 px-3 py-2 text-sm text-white placeholder-stone-400"
                         />
                       ))}
                     </div>
@@ -1129,12 +1099,12 @@ export function WeddingSite({
                     value={dietaryNotes}
                     onChange={(e) => setDietaryNotes(e.target.value)}
                     placeholder="Dietary notes or special requests (optional)"
-                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-stone-600 bg-black/60 px-3 py-2 text-sm text-white placeholder-stone-400"
                   />
 
                   <button
                     type="submit"
-                    className="rounded-lg bg-rose-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-rose-800"
+                    className="rounded-lg bg-rose-900 border border-amber-400/50 px-6 py-2.5 text-sm font-semibold text-white hover:bg-rose-800 transition-colors"
                   >
                     Confirm RSVP &amp; Generate Passes
                   </button>
@@ -1142,28 +1112,28 @@ export function WeddingSite({
 
                 {/* Entrance Passes */}
                 {passes.length > 0 && (
-                  <div className="space-y-3 pt-4 border-t border-stone-100">
-                    <h3 className="flex items-center gap-2 text-base font-bold text-stone-900">
-                      <Ticket className="h-4 w-4 text-rose-800" /> Your Entrance Passes ({passes.length})
+                  <div className="space-y-3 pt-4 border-t border-white/10">
+                    <h3 className="flex items-center gap-2 text-base font-bold text-white">
+                      <Ticket className="h-4 w-4 text-amber-300" /> Your Entrance Passes ({passes.length})
                     </h3>
                     <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
                       {passes.map((p) => (
                         <div
                           key={p.id}
-                          className="rounded-2xl border border-amber-300 bg-amber-50/40 p-4 text-center"
+                          className="rounded-2xl border border-amber-400/60 bg-black/80 backdrop-blur-md p-4 text-center shadow-xl"
                         >
-                          <div className="text-[11px] font-bold uppercase text-rose-800">
+                          <div className="text-[11px] font-bold uppercase text-amber-300">
                             Member #{p.memberIndex} • {p.status}
                           </div>
-                          <div className="mt-1 font-bold text-stone-900">{p.holderName}</div>
+                          <div className="mt-1 font-bold text-white">{p.holderName}</div>
                           {p.qrDataUrl && (
                             <img
                               src={p.qrDataUrl}
                               alt={p.passCode}
-                              className="mx-auto my-3 h-36 w-36 rounded-lg border bg-white p-1"
+                              className="mx-auto my-3 h-36 w-36 rounded-lg border border-amber-400/50 bg-white p-1"
                             />
                           )}
-                          <div className="font-mono text-xs font-semibold text-stone-700">
+                          <div className="font-mono text-xs font-semibold text-amber-200">
                             {p.passCode}
                           </div>
                           <div className="mt-1 select-all font-mono text-[10px] text-stone-400 break-all">
