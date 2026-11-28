@@ -1,0 +1,75 @@
+import { Router } from 'express';
+import type { DatabaseSync } from 'node:sqlite';
+import { requireSectionAccess } from '../middleware/gating.js';
+
+export function createPublicRouter(db: DatabaseSync): Router {
+  const router = Router();
+
+  // ── Invitation Card data (public by default, respects gating & feature flags) ──
+  router.get('/card', requireSectionAccess('invitationCard'), (req, res) => {
+    if (!req.tenantCtx) { res.status(404).json({ error: 'WEDDING_NOT_FOUND' }); return; }
+    const { tenant, features, gatingConfig } = req.tenantCtx;
+    const tid = tenant.id;
+
+    const extraFestivalsEnabled = features.extra_festivals?.effectiveEnabled ?? true;
+    const events = db.prepare(`
+      SELECT * FROM events WHERE tenant_id=? AND is_visible=1
+      AND (is_extra_festival=0 OR ?)
+      ORDER BY sort_order, event_date, start_time
+    `).all(tid, extraFestivalsEnabled ? 1 : 0);
+
+    const familyEnabled = features.family_details?.effectiveEnabled ?? true;
+    const familyMembers = familyEnabled
+      ? db.prepare(`
+          SELECT fm.*, m.storage_key AS photo_storage_key
+          FROM family_members fm
+          LEFT JOIN media_assets m ON m.id = fm.photo_media_id
+          WHERE fm.tenant_id=? ORDER BY fm.side, fm.sort_order
+        `).all(tid).map((r: any) => ({
+          ...r,
+          photoUrl: r.photo_storage_key ? `/uploads/${r.photo_storage_key}` : null,
+        }))
+      : [];
+
+    const preweddingEnabled = features.prewedding_gallery?.effectiveEnabled ?? false;
+    const preweddingPhotos = preweddingEnabled
+      ? db.prepare(`SELECT id, storage_key, caption, sort_order, created_at FROM media_assets WHERE tenant_id=? AND bucket='PREWEDDING' ORDER BY sort_order, created_at`).all(tid)
+      : [];
+
+    res.json({
+      tenant: {
+        id: tenant.id,
+        slug: tenant.slug,
+        title: tenant.title,
+        groomName: tenant.groomName,
+        brideName: tenant.brideName,
+        weddingDate: tenant.weddingDate,
+        city: tenant.city,
+        themePreset: tenant.themePreset,
+        hashtag: tenant.hashtag,
+        blessingText: tenant.blessingText,
+        heroSubtitle: tenant.heroSubtitle,
+        storyText: tenant.storyText,
+        groomBio: tenant.groomBio,
+        brideBio: tenant.brideBio,
+        musicEnabled: tenant.musicEnabled,
+        musicUrl: tenant.musicUrl,
+      },
+      events,
+      familyMembers,
+      preweddingPhotos: preweddingPhotos.map((p: any) => ({ ...p, url: `/uploads/${p.storage_key}` })),
+      features: {
+        extraFestivals: extraFestivalsEnabled,
+        familyDetails: familyEnabled,
+        preweddingGallery: preweddingEnabled,
+        liveUpdates: features.live_updates?.effectiveEnabled ?? false,
+        mainGallery: features.main_gallery?.effectiveEnabled ?? false,
+        visitorGallery: features.visitor_gallery?.effectiveEnabled ?? false,
+        rsvpPasses: features.rsvp_passes?.effectiveEnabled ?? false,
+      },
+      gatingConfig,
+    });
+  });
+
+  return router;
+}

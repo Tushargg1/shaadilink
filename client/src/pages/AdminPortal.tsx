@@ -1,0 +1,652 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Building2,
+  CheckCircle2,
+  Crown,
+  ExternalLink,
+  LogOut,
+  Plus,
+  Settings,
+  ShieldCheck,
+  Ticket,
+  Users,
+  Utensils,
+} from 'lucide-react';
+import {
+  ALL_FEATURE_KEYS,
+  type AuthUserDto,
+  type FeatureKey,
+  type GatingConfig,
+} from '@shared/types';
+import { ApiClientError, apiFetch } from '../lib/api';
+
+interface PlanRow {
+  id: string;
+  slug: string;
+  name: string;
+  price_inr: number;
+  max_events: number;
+  max_guests: number;
+  max_photos: number;
+  features_json: string;
+}
+
+interface TenantRow {
+  id: string;
+  slug: string;
+  title: string;
+  groom_name: string;
+  bride_name: string;
+  wedding_date: string;
+  city: string;
+  plan_id: string;
+  plan_name: string;
+  plan_slug: string;
+  status: 'ACTIVE' | 'SUSPENDED';
+  admin_feature_overrides_json: string;
+  couple_feature_toggles_json: string;
+  gating_config_json: string;
+}
+
+interface StatsDto {
+  tenantCount: number;
+  guestCount: number;
+  rsvpCount: number;
+  totalPlates: number;
+}
+
+const FEATURE_LABELS: Record<FeatureKey, string> = {
+  extra_festivals: 'Extra Festivals (Haldi / Mehendi / Sangeet)',
+  family_details: 'Both Family Details & Designations',
+  prewedding_gallery: 'Pre-Wedding Photo Gallery',
+  live_updates: 'Live Baraat / Dinner Updates & SSE',
+  guest_gating: 'Guest Name+Phone List Gating',
+  main_gallery: 'Main Wedding Photo Gallery',
+  visitor_gallery: 'Visitor Photo Gallery & Uploads',
+  rsvp_passes: 'RSVP Plate Count & QR Passes',
+};
+
+const GATING_LABELS: Record<keyof GatingConfig, string> = {
+  invitationCard: 'Gate Invitation Card',
+  liveUpdates: 'Gate Live Updates',
+  mainGallery: 'Gate Main Gallery',
+  visitorGallery: 'Gate Visitor Gallery',
+  visitorUpload: 'Gate Visitor Photo Uploads',
+  rsvpPasses: 'Gate RSVP & Entrance Passes',
+};
+
+export function AdminPortal({
+  platformUser,
+  onAuthChange,
+}: {
+  platformUser: AuthUserDto | null;
+  onAuthChange: () => Promise<void>;
+}) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [plans, setPlans] = useState<PlanRow[]>([]);
+  const [tenants, setTenants] = useState<TenantRow[]>([]);
+  const [stats, setStats] = useState<StatsDto | null>(null);
+  const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
+  const [rsvpSummary, setRsvpSummary] = useState<any>(null);
+  const [passes, setPasses] = useState<any[]>([]);
+  const [accessRequests, setAccessRequests] = useState<any[]>([]);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const [showCreate, setShowCreate] = useState(false);
+  const [newSlug, setNewSlug] = useState('');
+  const [newTitle, setNewTitle] = useState('');
+  const [newGroomName, setNewGroomName] = useState('');
+  const [newBrideName, setNewBrideName] = useState('');
+  const [newDate, setNewDate] = useState('2026-12-20');
+  const [newCity, setNewCity] = useState('Udaipur');
+  const [newPlanId, setNewPlanId] = useState('plan_premium');
+  const [newGroomEmail, setNewGroomEmail] = useState('');
+  const [newGroomPassword, setNewGroomPassword] = useState('Couple@1234');
+  const [newBrideEmail, setNewBrideEmail] = useState('');
+  const [newBridePassword, setNewBridePassword] = useState('Couple@1234');
+
+  const loadAdminData = useCallback(async () => {
+    if (!platformUser) return;
+    try {
+      const [pRes, tRes, sRes] = await Promise.all([
+        apiFetch<{ plans: PlanRow[] }>('/api/admin/plans'),
+        apiFetch<{ tenants: TenantRow[] }>('/api/admin/tenants'),
+        apiFetch<StatsDto>('/api/admin/stats'),
+      ]);
+      setPlans(pRes.plans);
+      setTenants(tRes.tenants);
+      setStats(sRes);
+      if (!selectedTenantId && tRes.tenants.length > 0) {
+        setSelectedTenantId(tRes.tenants[0].id);
+      }
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to load admin data');
+    }
+  }, [platformUser, selectedTenantId]);
+
+  useEffect(() => {
+    void loadAdminData();
+  }, [loadAdminData]);
+
+  const loadTenantDetails = useCallback(async () => {
+    if (!platformUser || !selectedTenantId) return;
+    try {
+      const [rRes, pRes, aRes] = await Promise.all([
+        apiFetch<{ summary: any }>(`/api/admin/tenants/${selectedTenantId}/rsvp-summary`),
+        apiFetch<{ passes: any[] }>(`/api/admin/tenants/${selectedTenantId}/passes`),
+        apiFetch<{ accessRequests: any[] }>(`/api/admin/tenants/${selectedTenantId}/access-requests`),
+      ]);
+      setRsvpSummary(rRes.summary);
+      setPasses(pRes.passes);
+      setAccessRequests(aRes.accessRequests);
+    } catch {
+      // ignore
+    }
+  }, [platformUser, selectedTenantId]);
+
+  useEffect(() => {
+    void loadTenantDetails();
+  }, [loadTenantDetails]);
+
+  async function handleLogin(e: FormEvent) {
+    e.preventDefault();
+    setLoginError(null);
+    setSubmitting(true);
+    try {
+      await apiFetch<{ user: AuthUserDto }>('/api/auth/platform/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      setPassword('');
+      await onAuthChange();
+    } catch (err) {
+      setLoginError(err instanceof ApiClientError ? err.message : 'Login failed');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleLogout() {
+    await apiFetch('/api/auth/logout', {
+      method: 'POST',
+      body: JSON.stringify({ scope: 'PLATFORM' }),
+    });
+    await onAuthChange();
+  }
+
+  async function handleCreateTenant(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setFeedback(null);
+    try {
+      const res = await apiFetch<{ tenant: TenantRow }>('/api/admin/tenants', {
+        method: 'POST',
+        body: JSON.stringify({
+          slug: newSlug.trim().toLowerCase(),
+          title: newTitle.trim(),
+          groomName: newGroomName.trim(),
+          brideName: newBrideName.trim(),
+          weddingDate: newDate,
+          city: newCity.trim(),
+          planId: newPlanId,
+          groomEmail: newGroomEmail.trim(),
+          groomPassword: newGroomPassword,
+          brideEmail: newBrideEmail.trim(),
+          bridePassword: newBridePassword,
+        }),
+      });
+      setShowCreate(false);
+      setNewSlug('');
+      setNewTitle('');
+      setNewGroomName('');
+      setNewBrideName('');
+      setNewGroomEmail('');
+      setNewBrideEmail('');
+      setFeedback(`Created wedding site ${res.tenant.slug}.wedding.com`);
+      setSelectedTenantId(res.tenant.id);
+      await loadAdminData();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to create wedding');
+    }
+  }
+
+  async function handlePlanChange(tenantId: string, planId: string) {
+    setError(null);
+    await apiFetch(`/api/admin/tenants/${tenantId}/plan`, {
+      method: 'PATCH',
+      body: JSON.stringify({ planId }),
+    });
+    setFeedback('Subscription plan updated');
+    await loadAdminData();
+  }
+
+  async function handleStatusToggle(tenant: TenantRow) {
+    const nextStatus = tenant.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+    await apiFetch(`/api/admin/tenants/${tenant.id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    setFeedback(`Site ${tenant.slug} is now ${nextStatus}`);
+    await loadAdminData();
+  }
+
+  async function handleOverrideFeature(tenant: TenantRow, key: FeatureKey, value: boolean | null) {
+    await apiFetch(`/api/admin/tenants/${tenant.id}/feature-overrides`, {
+      method: 'PATCH',
+      body: JSON.stringify({ overrides: { [key]: value } }),
+    });
+    setFeedback(`Updated override for ${key}`);
+    await loadAdminData();
+  }
+
+  async function handleGatingToggle(tenant: TenantRow, key: keyof GatingConfig, value: boolean) {
+    await apiFetch(`/api/admin/tenants/${tenant.id}/gating`, {
+      method: 'PATCH',
+      body: JSON.stringify({ gatingConfig: { [key]: value } }),
+    });
+    setFeedback(`Updated gating for ${key}`);
+    await loadAdminData();
+  }
+
+  async function handleVoidPass(tenantId: string, passId: string) {
+    await apiFetch(`/api/admin/tenants/${tenantId}/passes/${passId}/void`, {
+      method: 'PATCH',
+    });
+    setFeedback('Entrance pass voided');
+    await loadTenantDetails();
+  }
+
+  if (!platformUser) {
+    return (
+      <div className="min-h-screen bg-stone-50 px-6 py-12">
+        <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="h-6 w-6 text-rose-800" />
+              <h1 className="text-xl font-bold text-stone-900">Platform Admin Login</h1>
+            </div>
+            <Link to="/" className="text-sm font-medium text-rose-800 hover:underline">
+              Home
+            </Link>
+          </div>
+
+          <form onSubmit={handleLogin} className="mt-6 space-y-4">
+            {loginError && (
+              <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                {loginError}
+              </div>
+            )}
+            <div>
+              <label className="block text-sm font-medium text-stone-700">Admin Email</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@shaadilink.in"
+                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-rose-700 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-stone-700">Password</label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-rose-700 focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-lg bg-rose-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+            >
+              {submitting ? 'Signing in...' : 'Sign In to Admin Portal'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  const selectedTenant = tenants.find((t) => t.id === selectedTenantId) ?? null;
+  const overrides = selectedTenant ? JSON.parse(selectedTenant.admin_feature_overrides_json || '{}') : {};
+  const gating = selectedTenant ? JSON.parse(selectedTenant.gating_config_json || '{}') : {};
+  const selectedPlan = selectedTenant ? plans.find((p) => p.id === selectedTenant.plan_id) : null;
+  const planFeatures = selectedPlan ? JSON.parse(selectedPlan.features_json || '{}') : {};
+
+  return (
+    <div className="min-h-screen bg-stone-50">
+      <header className="border-b border-stone-200 bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+          <div className="flex items-center gap-3">
+            <Crown className="h-6 w-6 text-rose-800" />
+            <div>
+              <h1 className="text-lg font-bold text-stone-900">ShaadiLink Admin Console</h1>
+              <p className="text-xs text-stone-500">Signed in as {platformUser.email}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setShowCreate((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-900 px-3.5 py-2 text-sm font-semibold text-white hover:bg-rose-800"
+            >
+              <Plus className="h-4 w-4" />
+              New Wedding Site
+            </button>
+            <button
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl space-y-6 px-6 py-8">
+        {feedback && (
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <CheckCircle2 className="h-4 w-4" />
+            {feedback}
+          </div>
+        )}
+        {error && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        {stats && (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div className="rounded-xl border border-stone-200 bg-white p-4">
+              <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
+                <Building2 className="h-4 w-4 text-rose-700" /> Wedding Sites
+              </div>
+              <div className="mt-1 text-2xl font-bold text-stone-900">{stats.tenantCount}</div>
+            </div>
+            <div className="rounded-xl border border-stone-200 bg-white p-4">
+              <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
+                <Users className="h-4 w-4 text-rose-700" /> Approved Guests
+              </div>
+              <div className="mt-1 text-2xl font-bold text-stone-900">{stats.guestCount}</div>
+            </div>
+            <div className="rounded-xl border border-stone-200 bg-white p-4">
+              <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
+                <Ticket className="h-4 w-4 text-rose-700" /> Total RSVPs
+              </div>
+              <div className="mt-1 text-2xl font-bold text-stone-900">{stats.rsvpCount}</div>
+            </div>
+            <div className="rounded-xl border border-stone-200 bg-white p-4">
+              <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
+                <Utensils className="h-4 w-4 text-rose-700" /> Total Plate Count
+              </div>
+              <div className="mt-1 text-2xl font-bold text-stone-900">{stats.totalPlates}</div>
+            </div>
+          </div>
+        )}
+
+        {showCreate && (
+          <form onSubmit={handleCreateTenant} className="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm space-y-4">
+            <h2 className="text-lg font-bold text-stone-900">Create New Couple Wedding Site</h2>
+            <div className="grid gap-4 md:grid-cols-3">
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Subdomain Slug</label>
+                <input required value={newSlug} onChange={(e) => setNewSlug(e.target.value)} placeholder="riya-kabir" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                <p className="mt-1 text-[11px] text-stone-500">{newSlug || 'slug'}.wedding.com</p>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Wedding Title</label>
+                <input required value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Riya & Kabir — Shubh Vivah" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Subscription Plan</label>
+                <select value={newPlanId} onChange={(e) => setNewPlanId(e.target.value)} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                  {plans.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name} (₹{p.price_inr})</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Groom Name</label>
+                <input required value={newGroomName} onChange={(e) => setNewGroomName(e.target.value)} placeholder="Kabir Malhotra" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Bride Name</label>
+                <input required value={newBrideName} onChange={(e) => setNewBrideName(e.target.value)} placeholder="Riya Kapoor" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Date</label>
+                  <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">City</label>
+                  <input value={newCity} onChange={(e) => setNewCity(e.target.value)} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Groom Login Email</label>
+                <input type="email" required value={newGroomEmail} onChange={(e) => setNewGroomEmail(e.target.value)} placeholder="groom@riya-kabir.in" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Bride Login Email</label>
+                <input type="email" required value={newBrideEmail} onChange={(e) => setNewBrideEmail(e.target.value)} placeholder="bride@riya-kabir.in" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Couple Password</label>
+                <input type="text" required value={newGroomPassword} onChange={(e) => { setNewGroomPassword(e.target.value); setNewBridePassword(e.target.value); }} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setShowCreate(false)} className="rounded-lg border border-stone-300 px-4 py-2 text-sm">Cancel</button>
+              <button type="submit" className="rounded-lg bg-rose-900 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800">Create Wedding Site</button>
+            </div>
+          </form>
+        )}
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="space-y-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500">
+              Couple Wedding Sites ({tenants.length})
+            </h2>
+            {tenants.map((t) => (
+              <div
+                key={t.id}
+                onClick={() => setSelectedTenantId(t.id)}
+                className={`cursor-pointer rounded-xl border p-4 transition ${
+                  selectedTenantId === t.id
+                    ? 'border-rose-700 bg-rose-50/40 shadow-sm'
+                    : 'border-stone-200 bg-white hover:border-stone-300'
+                }`}
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="font-semibold text-stone-900">{t.title}</div>
+                    <div className="text-xs text-stone-500">{t.slug}.wedding.com • {t.city || 'India'}</div>
+                  </div>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    t.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
+                  }`}>
+                    {t.status}
+                  </span>
+                </div>
+                <div className="mt-3 flex items-center justify-between text-xs">
+                  <span className="rounded bg-amber-100 px-2 py-0.5 font-medium text-amber-900">
+                    {t.plan_name}
+                  </span>
+                  <Link
+                    to={`/t/${t.slug}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1 font-medium text-rose-800 hover:underline"
+                  >
+                    Open Site <ExternalLink className="h-3 w-3" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="lg:col-span-2 space-y-6">
+            {selectedTenant ? (
+              <>
+                <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 pb-4">
+                    <div>
+                      <h2 className="text-xl font-bold text-stone-900">{selectedTenant.title}</h2>
+                      <p className="text-sm text-stone-500">
+                        {selectedTenant.groom_name} &amp; {selectedTenant.bride_name} • {selectedTenant.slug}.wedding.com
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <select
+                        aria-label="Subscription Plan"
+                        value={selectedTenant.plan_id}
+                        onChange={(e) => handlePlanChange(selectedTenant.id, e.target.value)}
+                        className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium"
+                      >
+                        {plans.map((p) => (
+                          <option key={p.id} value={p.id}>{p.name} (₹{p.price_inr})</option>
+                        ))}
+                      </select>
+                      <button
+                        onClick={() => handleStatusToggle(selectedTenant)}
+                        className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-50"
+                      >
+                        {selectedTenant.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-stone-800">
+                      <Settings className="h-4 w-4 text-rose-800" />
+                      Admin Feature Overrides (Plan + Overrides)
+                    </h3>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      {ALL_FEATURE_KEYS.map((key) => {
+                        const planVal = Boolean(planFeatures[key]);
+                        const ov = overrides[key];
+                        return (
+                          <div key={key} className="flex items-center justify-between rounded-lg border border-stone-200 px-3 py-2 text-xs">
+                            <div>
+                              <div className="font-medium text-stone-800">{FEATURE_LABELS[key]}</div>
+                              <div className="text-[11px] text-stone-500">
+                                Plan: {planVal ? 'Included' : 'Excluded'}
+                              </div>
+                            </div>
+                            <select
+                              aria-label={`Override ${key}`}
+                              value={ov === true ? 'force_on' : ov === false ? 'force_off' : 'plan'}
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                handleOverrideFeature(
+                                  selectedTenant,
+                                  key,
+                                  v === 'force_on' ? true : v === 'force_off' ? false : null,
+                                );
+                              }}
+                              className="rounded border border-stone-300 px-2 py-1 text-xs"
+                            >
+                              <option value="plan">Follow Plan</option>
+                              <option value="force_on">Force Enable</option>
+                              <option value="force_off">Force Disable</option>
+                            </select>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-stone-800">Section Gating Overrides</h3>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                      {(Object.keys(GATING_LABELS) as (keyof GatingConfig)[]).map((gk) => (
+                        <label key={gk} className="flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-2 text-xs">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(gating[gk])}
+                            onChange={(e) => handleGatingToggle(selectedTenant, gk, e.target.checked)}
+                          />
+                          <span>{GATING_LABELS[gk]}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+                  <h3 className="text-base font-bold text-stone-900">RSVP &amp; Entrance Passes</h3>
+                  {rsvpSummary && (
+                    <div className="grid grid-cols-3 gap-3 text-center">
+                      <div className="rounded-lg bg-stone-50 p-3">
+                        <div className="text-xs text-stone-500">Responses</div>
+                        <div className="text-lg font-bold">{rsvpSummary.total_responses ?? 0}</div>
+                      </div>
+                      <div className="rounded-lg bg-emerald-50 p-3">
+                        <div className="text-xs text-emerald-700">Total Plates</div>
+                        <div className="text-lg font-bold text-emerald-900">{rsvpSummary.total_plates ?? 0}</div>
+                      </div>
+                      <div className="rounded-lg bg-amber-50 p-3">
+                        <div className="text-xs text-amber-800">Access Requests</div>
+                        <div className="text-lg font-bold text-amber-900">{accessRequests.length}</div>
+                      </div>
+                    </div>
+                  )}
+
+                  {passes.length > 0 && (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b text-stone-500">
+                            <th className="py-2">Code</th>
+                            <th className="py-2">Holder</th>
+                            <th className="py-2">Guest</th>
+                            <th className="py-2">Status</th>
+                            <th className="py-2">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {passes.map((p) => (
+                            <tr key={p.id} className="border-b border-stone-100">
+                              <td className="py-2 font-mono">{p.pass_code}</td>
+                              <td className="py-2 font-medium">{p.holder_name}</td>
+                              <td className="py-2">{p.guest_name}</td>
+                              <td className="py-2">{p.status}</td>
+                              <td className="py-2">
+                                {p.status !== 'VOID' && (
+                                  <button
+                                    onClick={() => handleVoidPass(selectedTenant.id, p.id)}
+                                    className="text-red-700 hover:underline"
+                                  >
+                                    Void
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-sm text-stone-500">
+                Select a wedding site to manage.
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

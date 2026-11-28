@@ -1,0 +1,276 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { AuthUserDto, TenantBootstrapResponse } from '../../shared/types.js';
+import { createApp } from '../src/index.js';
+import {
+  hashPassword,
+  requireRole,
+  verifyPassword,
+} from '../src/middleware/auth.js';
+import {
+  createTempTestEnv,
+  extractCookiePair,
+  rawHttpRequest,
+  startTestServer,
+  type RunningTestServer,
+  type TempTestEnv,
+} from './testHelpers.js';
+
+describe('auth & multi-tenant session isolation', () => {
+  let env: TempTestEnv;
+  let srv: RunningTestServer;
+
+  beforeEach(async () => {
+    env = createTempTestEnv(true);
+    const now = new Date().toISOString();
+
+    // Create second tenant rohan-priya + its groom user + an inactive user on annu-aman
+    env.db
+      .prepare(
+        `INSERT INTO tenants (
+          id, slug, title, groom_name, bride_name, plan_id, status, created_at, updated_at
+        ) VALUES ('tenant_rohan_priya', 'rohan-priya', 'Rohan & Priya', 'Rohan', 'Priya', 'plan_premium', 'ACTIVE', ?, ?)`,
+      )
+      .run(now, now);
+
+    env.db
+      .prepare(
+        `INSERT INTO users (
+          id, tenant_id, email, name, role, password_hash, is_active, created_at
+        ) VALUES
+          ('user_rohan_groom', 'tenant_rohan_priya', 'groom@rohan-priya.in', 'Rohan', 'GROOM', ?, 1, ?),
+          ('user_annu_inactive', 'tenant_annu_aman', 'inactive@annu-aman.in', 'Inactive User', 'BRIDE', ?, 0, ?)`,
+      )
+      .run(hashPassword('Couple@1234'), now, hashPassword('Couple@1234'), now);
+
+    const app = createApp({ db: env.db });
+
+    // Mount role-guarded probe endpoints before API 404 for auth tests
+    // Note: createApp registers /api 404 after core routes; attach probe app wrapping createApp or mount separately
+    // Better: create a minimal probe server on a separate test or verify via /api/auth/me + dedicated express router
+    srv = await startTestServer(app);
+  });
+
+  afterEach(async () => {
+    await srv.close();
+    env.cleanup();
+  });
+
+  it('hashes and verifies passwords with scryptSync + timingSafeEqual', () => {
+    const h1 = hashPassword('Secret@123');
+    const h2 = hashPassword('Secret@123');
+    expect(h1).not.toBe(h2);
+    expect(h1.split(':')).toHaveLength(2);
+    expect(verifyPassword('Secret@123', h1)).toBe(true);
+    expect(verifyPassword('Wrong@123', h1)).toBe(false);
+    expect(verifyPassword('Secret@123', 'badformat')).toBe(false);
+    expect(verifyPassword('', h1)).toBe(false);
+  });
+
+  it('issues host-only platform cookie, authenticates /api/auth/me, and revokes on logout', async () => {
+    const loginRes = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/platform/login',
+      headers: { Host: `localhost:${srv.port}` },
+      body: { email: 'ADMIN@shaadilink.in', password: 'Admin@1234' },
+    });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.json<{ user: AuthUserDto }>().user.role).toBe(
+      'PLATFORM_ADMIN',
+    );
+
+    const setCookie = loginRes.setCookies[0] ?? '';
+    expect(setCookie).toContain('shaadi_platform_sid=');
+    expect(setCookie).toContain('HttpOnly');
+    expect(setCookie).toContain('SameSite=Lax');
+    expect(setCookie).toContain('Path=/');
+    expect(setCookie.toLowerCase()).not.toContain('domain=');
+    expect(setCookie.toLowerCase()).not.toContain('secure');
+
+    const cookiePair = extractCookiePair(setCookie);
+
+    const meRes = await rawHttpRequest(srv.port, {
+      path: '/api/auth/me',
+      headers: {
+        Host: `localhost:${srv.port}`,
+        Cookie: cookiePair,
+      },
+    });
+    expect(meRes.status).toBe(200);
+    expect(
+      meRes.json<{ platformUser: AuthUserDto | null }>().platformUser?.email,
+    ).toBe('admin@shaadilink.in');
+
+    const logoutRes = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/logout',
+      headers: {
+        Host: `localhost:${srv.port}`,
+        Cookie: cookiePair,
+      },
+      body: { scope: 'PLATFORM' },
+    });
+    expect(logoutRes.status).toBe(200);
+
+    // Token is deleted from sessions table so reusing cookie yields null
+    const afterLogout = await rawHttpRequest(srv.port, {
+      path: '/api/auth/me',
+      headers: {
+        Host: `localhost:${srv.port}`,
+        Cookie: cookiePair,
+      },
+    });
+    expect(afterLogout.status).toBe(200);
+    expect(
+      afterLogout.json<{ platformUser: AuthUserDto | null }>().platformUser,
+    ).toBeNull();
+  });
+
+  it('isolates couple sessions strictly by tenant and rejects cross-tenant login or cookie reuse', async () => {
+    // Logging in on wrong tenant fails
+    const wrongTenantLogin = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/couple/login',
+      headers: { Host: `rohan-priya.localhost:${srv.port}` },
+      body: { email: 'groom@annu-aman.in', password: 'Couple@1234' },
+    });
+    expect(wrongTenantLogin.status).toBe(401);
+
+    // Inactive user fails
+    const inactiveLogin = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/couple/login',
+      headers: { Host: `annu-aman.localhost:${srv.port}` },
+      body: { email: 'inactive@annu-aman.in', password: 'Couple@1234' },
+    });
+    expect(inactiveLogin.status).toBe(401);
+
+    // Valid login on annu-aman
+    const loginRes = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/couple/login',
+      headers: { Host: `annu-aman.localhost:${srv.port}` },
+      body: { email: 'groom@annu-aman.in', password: 'Couple@1234' },
+    });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.json<{ user: AuthUserDto }>().user.role).toBe('GROOM');
+
+    const coupleCookie = extractCookiePair(loginRes.setCookies[0] ?? '');
+    expect(coupleCookie).toContain('shaadi_couple_sid=');
+
+    // Valid on annu-aman
+    const ownBootstrap = await rawHttpRequest(srv.port, {
+      path: '/api/tenant/bootstrap',
+      headers: {
+        Host: `annu-aman.localhost:${srv.port}`,
+        Cookie: coupleCookie,
+      },
+    });
+    expect(ownBootstrap.status).toBe(200);
+    expect(
+      ownBootstrap.json<TenantBootstrapResponse>().auth.coupleUser?.email,
+    ).toBe('groom@annu-aman.in');
+
+    // Rejected on rohan-priya even when cookie is manually sent (e.g. path-based localhost)
+    const crossTenantBootstrap = await rawHttpRequest(srv.port, {
+      path: '/api/t/rohan-priya/tenant/bootstrap',
+      headers: {
+        Host: `localhost:${srv.port}`,
+        Cookie: coupleCookie,
+      },
+    });
+    expect(crossTenantBootstrap.status).toBe(200);
+    expect(
+      crossTenantBootstrap.json<TenantBootstrapResponse>().auth.coupleUser,
+    ).toBeNull();
+  });
+
+  it('rejects expired sessions and enforces requireRole 401 vs 403', async () => {
+    const loginRes = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/couple/login',
+      headers: { Host: `annu-aman.localhost:${srv.port}` },
+      body: { email: 'scanner@annu-aman.in', password: 'Scanner@1234' },
+    });
+    expect(loginRes.status).toBe(200);
+    const scannerCookie = extractCookiePair(loginRes.setCookies[0] ?? '');
+
+    // Expire session directly in DB
+    env.db
+      .prepare(`UPDATE sessions SET expires_at = '2020-01-01T00:00:00.000Z'`)
+      .run();
+
+    const expiredMe = await rawHttpRequest(srv.port, {
+      path: '/api/auth/me',
+      headers: {
+        Host: `annu-aman.localhost:${srv.port}`,
+        Cookie: scannerCookie,
+      },
+    });
+    expect(expiredMe.status).toBe(200);
+    expect(expiredMe.json<{ coupleUser: AuthUserDto | null }>().coupleUser).toBeNull();
+  });
+
+  it('enforces requireRole 401 for unauthenticated and 403 for insufficient role', async () => {
+    const express = (await import('express')).default;
+    const cookieParser = (await import('cookie-parser')).default;
+    const { resolveTenant } = await import('../src/middleware/tenant.js');
+    const { attachAuth } = await import('../src/middleware/auth.js');
+
+    const probeApp = express();
+    probeApp.use(express.json());
+    probeApp.use(cookieParser());
+    probeApp.use(resolveTenant(env.db));
+    probeApp.use(attachAuth(env.db));
+    probeApp.get('/api/probe/admin', requireRole('PLATFORM_ADMIN'), (_req, res) =>
+      res.json({ ok: true }),
+    );
+    probeApp.get('/api/probe/couple', requireRole('GROOM', 'BRIDE'), (_req, res) =>
+      res.json({ ok: true }),
+    );
+
+    const probeSrv = await startTestServer(probeApp);
+    try {
+      const anonAdmin = await rawHttpRequest(probeSrv.port, {
+        path: '/api/probe/admin',
+        headers: { Host: `localhost:${probeSrv.port}` },
+      });
+      expect(anonAdmin.status).toBe(401);
+
+      const anonCouple = await rawHttpRequest(probeSrv.port, {
+        path: '/api/probe/couple',
+        headers: { Host: `annu-aman.localhost:${probeSrv.port}` },
+      });
+      expect(anonCouple.status).toBe(401);
+
+      // Login as SCANNER on main srv (shared DB)
+      const scannerLogin = await rawHttpRequest(srv.port, {
+        method: 'POST',
+        path: '/api/auth/couple/login',
+        headers: { Host: `annu-aman.localhost:${srv.port}` },
+        body: { email: 'scanner@annu-aman.in', password: 'Scanner@1234' },
+      });
+      const scannerCookie = extractCookiePair(scannerLogin.setCookies[0] ?? '');
+
+      const scannerOnCouple = await rawHttpRequest(probeSrv.port, {
+        path: '/api/probe/couple',
+        headers: {
+          Host: `annu-aman.localhost:${probeSrv.port}`,
+          Cookie: scannerCookie,
+        },
+      });
+      expect(scannerOnCouple.status).toBe(403);
+      expect(scannerOnCouple.json<{ error: string }>().error).toBe('FORBIDDEN');
+
+      const scannerOnAdmin = await rawHttpRequest(probeSrv.port, {
+        path: '/api/probe/admin',
+        headers: {
+          Host: `annu-aman.localhost:${probeSrv.port}`,
+          Cookie: scannerCookie,
+        },
+      });
+      expect(scannerOnAdmin.status).toBe(403);
+    } finally {
+      await probeSrv.close();
+    }
+  });
+});

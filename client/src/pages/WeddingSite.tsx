@@ -1,0 +1,860 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Bell,
+  Calendar,
+  Camera,
+  CheckCircle2,
+  Clock,
+  Crown,
+  Heart,
+  Lock,
+  LogOut,
+  MapPin,
+  QrCode,
+  Radio,
+  Ticket,
+  Upload,
+  Users,
+} from 'lucide-react';
+import type { TenantBootstrapResponse } from '@shared/types';
+import { ApiClientError, apiFetch, toApiPath, toTenantHref } from '../lib/api';
+
+interface CardData {
+  tenant: {
+    id: string;
+    slug: string;
+    title: string;
+    groomName: string;
+    brideName: string;
+    weddingDate: string;
+    city: string;
+    themePreset: string;
+    hashtag: string;
+    blessingText: string;
+    heroSubtitle: string;
+    storyText: string;
+    groomBio: string;
+    brideBio: string;
+  };
+  events: any[];
+  familyMembers: any[];
+  preweddingPhotos: any[];
+  features: {
+    extraFestivals: boolean;
+    familyDetails: boolean;
+    preweddingGallery: boolean;
+    liveUpdates: boolean;
+    mainGallery: boolean;
+    visitorGallery: boolean;
+    rsvpPasses: boolean;
+  };
+}
+
+export function WeddingSite({
+  data,
+  onAuthChange,
+}: {
+  data: TenantBootstrapResponse;
+  onAuthChange: () => Promise<void>;
+}) {
+  const tenant = data.tenant!;
+  const guest = data.auth.guest;
+  const coupleUser = data.auth.coupleUser;
+  const gating = data.gatingConfig!;
+
+  const [card, setCard] = useState<CardData | null>(null);
+  const [cardLocked, setCardLocked] = useState(false);
+
+  // Guest Login & Access Request
+  const [loginName, setLoginName] = useState('');
+  const [loginPhone, setLoginPhone] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [showAccessReq, setShowAccessReq] = useState(false);
+  const [reqNote, setReqNote] = useState('');
+  const [reqSide, setReqSide] = useState<'GROOM' | 'BRIDE' | 'BOTH'>('BOTH');
+  const [reqSuccess, setReqSuccess] = useState<string | null>(null);
+
+  // Live Updates
+  const [liveUpdates, setLiveUpdates] = useState<any[]>([]);
+  const [liveToast, setLiveToast] = useState<any | null>(null);
+  const [liveLocked, setLiveLocked] = useState(false);
+
+  // Galleries
+  const [mainPhotos, setMainPhotos] = useState<any[]>([]);
+  const [mainGalleryLocked, setMainGalleryLocked] = useState(false);
+  const [visitorPhotos, setVisitorPhotos] = useState<any[]>([]);
+  const [visitorGalleryLocked, setVisitorGalleryLocked] = useState(false);
+  const [visitorFile, setVisitorFile] = useState<File | null>(null);
+  const [visitorCaption, setVisitorCaption] = useState('');
+  const [uploadMsg, setUploadMsg] = useState<string | null>(null);
+
+  // RSVP & Passes
+  const [attendingStatus, setAttendingStatus] = useState<'ATTENDING' | 'NOT_ATTENDING'>('ATTENDING');
+  const [partySize, setPartySize] = useState(2);
+  const [mealPref, setMealPref] = useState<'VEG' | 'NON_VEG' | 'JAIN' | 'MIXED'>('VEG');
+  const [attendeeNames, setAttendeeNames] = useState<string[]>(['', '']);
+  const [dietaryNotes, setDietaryNotes] = useState('');
+  const [passes, setPasses] = useState<any[]>([]);
+  const [rsvpMsg, setRsvpMsg] = useState<string | null>(null);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
+
+  const loadCard = useCallback(async () => {
+    try {
+      setCardLocked(false);
+      const res = await apiFetch<CardData>('/api/public/card');
+      setCard(res);
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 401) {
+        setCardLocked(true);
+      }
+    }
+  }, []);
+
+  const loadGatedSections = useCallback(async () => {
+    const f = data.features;
+
+    if (f?.live_updates?.effectiveEnabled) {
+      try {
+        setLiveLocked(false);
+        const lu = await apiFetch<{ liveUpdates: any[] }>('/api/live-updates');
+        setLiveUpdates(lu.liveUpdates);
+      } catch (err) {
+        if (err instanceof ApiClientError && (err.status === 401 || err.status === 403)) {
+          setLiveLocked(true);
+        }
+      }
+    }
+
+    if (f?.main_gallery?.effectiveEnabled) {
+      try {
+        setMainGalleryLocked(false);
+        const mg = await apiFetch<{ photos: any[] }>('/api/gallery/main');
+        setMainPhotos(mg.photos);
+      } catch (err) {
+        if (err instanceof ApiClientError && (err.status === 401 || err.status === 403)) {
+          setMainGalleryLocked(true);
+        }
+      }
+    }
+
+    if (f?.visitor_gallery?.effectiveEnabled) {
+      try {
+        setVisitorGalleryLocked(false);
+        const vg = await apiFetch<{ photos: any[] }>('/api/gallery/visitor');
+        setVisitorPhotos(vg.photos);
+      } catch (err) {
+        if (err instanceof ApiClientError && (err.status === 401 || err.status === 403)) {
+          setVisitorGalleryLocked(true);
+        }
+      }
+    }
+
+    if (f?.rsvp_passes?.effectiveEnabled && guest) {
+      try {
+        const r = await apiFetch<{ rsvp: any; passes: any[] }>('/api/rsvp');
+        if (r.rsvp) {
+          setAttendingStatus(r.rsvp.attending_status);
+          setPartySize(r.rsvp.party_size || 1);
+          setMealPref(r.rsvp.meal_preference);
+          setDietaryNotes(r.rsvp.dietary_notes || '');
+        }
+        setPasses(r.passes || []);
+      } catch {
+        // ignore
+      }
+    }
+  }, [data.features, guest]);
+
+  useEffect(() => {
+    void loadCard();
+    void loadGatedSections();
+  }, [loadCard, loadGatedSections]);
+
+  // SSE subscription for live updates
+  useEffect(() => {
+    if (!data.features?.live_updates?.effectiveEnabled || liveLocked) return;
+    const streamUrl = toApiPath('/api/live-updates/stream');
+    const es = new EventSource(streamUrl, { withCredentials: true });
+    const handleEvent = (ev: MessageEvent) => {
+      try {
+        const payload = JSON.parse(ev.data);
+        if (payload.type === 'connected') return;
+        setLiveUpdates((prev) => [payload, ...prev.filter((x) => x.id !== payload.id)]);
+        setLiveToast(payload);
+      } catch {
+        // ignore
+      }
+    };
+    es.addEventListener('live_update', handleEvent);
+    es.onmessage = handleEvent;
+    return () => {
+      es.close();
+    };
+  }, [data.features?.live_updates?.effectiveEnabled, liveLocked]);
+
+  async function handleGuestLogin(e: FormEvent) {
+    e.preventDefault();
+    setAuthError(null);
+    setReqSuccess(null);
+    try {
+      await apiFetch('/api/guest/login', {
+        method: 'POST',
+        body: JSON.stringify({ fullName: loginName, phone: loginPhone }),
+      });
+      await onAuthChange();
+    } catch (err) {
+      if (err instanceof ApiClientError && err.error === 'GUEST_NOT_FOUND') {
+        setAuthError(err.message);
+        setShowAccessReq(true);
+      } else {
+        setAuthError(err instanceof ApiClientError ? err.message : 'Login failed');
+      }
+    }
+  }
+
+  async function handleAccessRequest(e: FormEvent) {
+    e.preventDefault();
+    setAuthError(null);
+    try {
+      const res = await apiFetch<{ message: string }>('/api/guest/access-request', {
+        method: 'POST',
+        body: JSON.stringify({
+          fullName: loginName,
+          phone: loginPhone,
+          note: reqNote,
+          sideHint: reqSide,
+        }),
+      });
+      setReqSuccess(res.message);
+      setShowAccessReq(false);
+    } catch (err) {
+      setAuthError(err instanceof ApiClientError ? err.message : 'Request failed');
+    }
+  }
+
+  async function handleGuestLogout() {
+    await apiFetch('/api/auth/logout', {
+      method: 'POST',
+      body: JSON.stringify({ scope: 'GUEST' }),
+    });
+    setPasses([]);
+    await onAuthChange();
+  }
+
+  async function handleVisitorUpload(e: FormEvent) {
+    e.preventDefault();
+    if (!visitorFile) return;
+    setUploadMsg(null);
+    const fd = new FormData();
+    fd.append('file', visitorFile);
+    fd.append('caption', visitorCaption);
+    await apiFetch('/api/gallery/visitor/upload', {
+      method: 'POST',
+      body: fd,
+    });
+    setVisitorFile(null);
+    setVisitorCaption('');
+    setUploadMsg('Your wedding photo was shared!');
+    await loadGatedSections();
+  }
+
+  async function handlePartySizeChange(size: number) {
+    setPartySize(size);
+    setAttendeeNames((prev) => {
+      const next = [...prev];
+      while (next.length < size) next.push('');
+      return next.slice(0, size);
+    });
+  }
+
+  async function handleRsvpSubmit(e: FormEvent) {
+    e.preventDefault();
+    setRsvpError(null);
+    setRsvpMsg(null);
+    try {
+      const res = await apiFetch<{ rsvp: any; passes: any[] }>('/api/rsvp', {
+        method: 'POST',
+        body: JSON.stringify({
+          attendingStatus,
+          partySize: attendingStatus === 'NOT_ATTENDING' ? 0 : partySize,
+          mealPreference: mealPref,
+          attendeeNames: attendeeNames.filter((n) => n.trim().length > 0),
+          dietaryNotes,
+        }),
+      });
+      setPasses(res.passes || []);
+      setRsvpMsg(
+        attendingStatus === 'ATTENDING'
+          ? `RSVP confirmed for ${partySize} guest(s)! Your entrance passes are ready below.`
+          : 'Thank you for letting us know.',
+      );
+    } catch (err) {
+      setRsvpError(err instanceof ApiClientError ? err.message : 'RSVP failed');
+    }
+  }
+
+  const groomFamily = card?.familyMembers.filter((f) => f.side === 'GROOM') ?? [];
+  const brideFamily = card?.familyMembers.filter((f) => f.side === 'BRIDE') ?? [];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-amber-50/70 via-stone-50 to-rose-50/40 text-stone-900">
+      {/* Live Notification Toast */}
+      {liveToast && (
+        <div className="fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl border border-amber-300 bg-rose-950 p-4 text-white shadow-xl">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
+              <Radio className="h-4 w-4 animate-pulse" />
+              Live Alert • {liveToast.category}
+            </div>
+            <button onClick={() => setLiveToast(null)} className="text-xs text-amber-200 hover:text-white">
+              Dismiss
+            </button>
+          </div>
+          <div className="mt-1 font-bold">{liveToast.title}</div>
+          <div className="mt-0.5 text-xs text-rose-100">{liveToast.message}</div>
+        </div>
+      )}
+
+      {/* Header */}
+      <header className="sticky top-0 z-30 border-b border-amber-200/80 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3.5">
+          <div className="flex items-center gap-2">
+            <Crown className="h-5 w-5 text-rose-800" />
+            <span className="font-bold text-stone-900">{tenant.title}</span>
+          </div>
+          <nav className="flex flex-wrap items-center gap-3 text-xs font-medium">
+            <a href="#events" className="text-stone-700 hover:text-rose-800">Events</a>
+            {data.features?.family_details?.effectiveEnabled && (
+              <a href="#family" className="text-stone-700 hover:text-rose-800">Families</a>
+            )}
+            {data.features?.live_updates?.effectiveEnabled && (
+              <a href="#live-updates" className="text-stone-700 hover:text-rose-800">Live Updates</a>
+            )}
+            {(data.features?.main_gallery?.effectiveEnabled || data.features?.visitor_gallery?.effectiveEnabled) && (
+              <a href="#galleries" className="text-stone-700 hover:text-rose-800">Galleries</a>
+            )}
+            {data.features?.rsvp_passes?.effectiveEnabled && (
+              <a href="#rsvp" className="text-stone-700 hover:text-rose-800">RSVP &amp; Passes</a>
+            )}
+            {guest ? (
+              <div className="flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-emerald-800">
+                <span>Welcome, {guest.fullName}</span>
+                <button onClick={handleGuestLogout} className="text-rose-800 hover:underline">
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <a href="#guest-login" className="rounded-lg bg-rose-900 px-3 py-1.5 text-white hover:bg-rose-800">
+                Guest Login
+              </a>
+            )}
+            <Link to={toTenantHref('/couple/login')} className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-stone-700 hover:bg-stone-50">
+              {coupleUser ? 'Couple Studio' : 'Couple Login'}
+            </Link>
+            <Link to={toTenantHref('/scanner')} className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-amber-900">
+              Scanner
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl space-y-12 px-6 py-10">
+        {/* If entire card is gated */}
+        {cardLocked && !guest && !coupleUser ? (
+          <section className="rounded-3xl border border-amber-200 bg-white p-10 text-center shadow-sm">
+            <Lock className="mx-auto h-10 w-10 text-rose-800" />
+            <h1 className="mt-3 text-2xl font-bold text-stone-900">{tenant.title}</h1>
+            <p className="mt-2 text-sm text-stone-600">
+              This wedding invitation is private. Please log in with your name and phone number below.
+            </p>
+          </section>
+        ) : (
+          <>
+            {/* HERO INVITATION CARD */}
+            <section className="relative overflow-hidden rounded-3xl border border-amber-300/80 bg-gradient-to-br from-rose-950 via-rose-900 to-amber-900 p-8 md:p-14 text-center text-white shadow-lg">
+              {card?.tenant.blessingText && (
+                <p className="text-xs font-medium uppercase tracking-[0.2em] text-amber-200">
+                  {card.tenant.blessingText}
+                </p>
+              )}
+              <h1 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight">
+                {tenant.groomName} <span className="text-amber-300">&amp;</span> {tenant.brideName}
+              </h1>
+              {card?.tenant.heroSubtitle && (
+                <p className="mt-3 text-base text-amber-100">{card.tenant.heroSubtitle}</p>
+              )}
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-sm font-medium text-amber-100">
+                {tenant.weddingDate && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5">
+                    <Calendar className="h-4 w-4 text-amber-300" />
+                    {tenant.weddingDate}
+                  </span>
+                )}
+                {tenant.city && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5">
+                    <MapPin className="h-4 w-4 text-amber-300" />
+                    {tenant.city}
+                  </span>
+                )}
+                {card?.tenant.hashtag && (
+                  <span className="rounded-full bg-amber-400/20 px-4 py-1.5 text-amber-200">
+                    {card.tenant.hashtag}
+                  </span>
+                )}
+              </div>
+              {card?.tenant.storyText && (
+                <p className="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-rose-100/90">
+                  {card.tenant.storyText}
+                </p>
+              )}
+            </section>
+
+            {/* EVENTS & FESTIVALS */}
+            {card && (
+              <section id="events" className="space-y-5">
+                <div className="text-center">
+                  <h2 className="text-2xl font-bold text-stone-900">Wedding Ceremonies &amp; Schedule</h2>
+                  <p className="text-sm text-stone-500">Timings, venues, dress codes &amp; directions</p>
+                </div>
+                <div className="grid gap-5 md:grid-cols-2">
+                  {card.events.map((evt) => (
+                    <div key={evt.id} className="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm">
+                      <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-rose-800">
+                        {evt.category}
+                      </span>
+                      <h3 className="mt-2 text-lg font-bold text-stone-900">{evt.title}</h3>
+                      <div className="mt-2 flex flex-wrap gap-3 text-xs text-stone-600">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5 text-rose-700" /> {evt.event_date}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5 text-rose-700" /> {evt.start_time} - {evt.end_time}
+                        </span>
+                      </div>
+                      {evt.venue_name && (
+                        <div className="mt-3 text-sm font-medium text-stone-800">{evt.venue_name}</div>
+                      )}
+                      {evt.venue_address && (
+                        <div className="text-xs text-stone-500">{evt.venue_address}</div>
+                      )}
+                      {evt.dress_code && (
+                        <div className="mt-2 text-xs text-amber-800 font-medium">
+                          Dress Code: {evt.dress_code}
+                        </div>
+                      )}
+                      {evt.description && (
+                        <p className="mt-2 text-xs leading-relaxed text-stone-600">{evt.description}</p>
+                      )}
+                      {evt.map_url && (
+                        <a
+                          href={evt.map_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                        >
+                          <MapPin className="h-3.5 w-3.5" /> Open Map Location
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* BOTH FAMILIES */}
+            {card?.features.familyDetails && card.familyMembers.length > 0 && (
+              <section id="family" className="space-y-5">
+                <div className="text-center">
+                  <h2 className="text-2xl font-bold text-stone-900">With Blessings From Both Families</h2>
+                </div>
+                <div className="grid gap-6 md:grid-cols-2">
+                  {[
+                    { title: `Groom's Family (${tenant.groomName})`, list: groomFamily },
+                    { title: `Bride's Family (${tenant.brideName})`, list: brideFamily },
+                  ].map((group) => (
+                    <div key={group.title} className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+                      <h3 className="flex items-center gap-2 text-base font-bold text-rose-900">
+                        <Heart className="h-4 w-4" /> {group.title}
+                      </h3>
+                      <div className="space-y-3">
+                        {group.list.map((fm) => (
+                          <div key={fm.id} className="flex items-center gap-3 rounded-xl bg-stone-50 p-3">
+                            {fm.photoUrl ? (
+                              <img src={fm.photoUrl} alt={fm.name} className="h-12 w-12 rounded-full object-cover" />
+                            ) : (
+                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-100 font-bold text-rose-900">
+                                {fm.name[0]}
+                              </div>
+                            )}
+                            <div>
+                              <div className="font-semibold text-stone-900">{fm.name}</div>
+                              <div className="text-xs font-medium text-rose-800">{fm.designation}</div>
+                              {fm.relation_note && (
+                                <div className="text-xs text-stone-500">{fm.relation_note}</div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* PRE-WEDDING PHOTOS */}
+            {card?.features.preweddingGallery && card.preweddingPhotos.length > 0 && (
+              <section id="prewedding" className="space-y-5">
+                <div className="text-center">
+                  <h2 className="text-2xl font-bold text-stone-900">Pre-Wedding Moments</h2>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+                  {card.preweddingPhotos.map((p) => (
+                    <div key={p.id} className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+                      <img src={p.url} alt={p.caption || 'Pre-wedding'} className="h-56 w-full object-cover" />
+                      {p.caption && <div className="p-3 text-xs text-stone-700">{p.caption}</div>}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
+        {/* GUEST LOGIN & ACCESS REQUEST */}
+        {!guest && (
+          <section id="guest-login" className="rounded-3xl border border-rose-200 bg-white p-8 shadow-sm">
+            <div className="mx-auto max-w-lg">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-rose-800">
+                <Users className="h-4 w-4" /> Guest Verification
+              </div>
+              <h2 className="mt-1 text-xl font-bold text-stone-900">
+                Log In to View Galleries, Live Updates &amp; RSVP Passes
+              </h2>
+              <p className="mt-1 text-sm text-stone-600">
+                Enter your full name and phone number matching the couple&apos;s guest list.
+              </p>
+
+              <form onSubmit={handleGuestLogin} className="mt-5 space-y-3">
+                {authError && (
+                  <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-900">
+                    {authError}
+                  </div>
+                )}
+                {reqSuccess && (
+                  <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-sm text-emerald-800">
+                    {reqSuccess}
+                  </div>
+                )}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input
+                    required
+                    value={loginName}
+                    onChange={(e) => setLoginName(e.target.value)}
+                    placeholder="Full Name (e.g. Vikram Singh)"
+                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  />
+                  <input
+                    required
+                    value={loginPhone}
+                    onChange={(e) => setLoginPhone(e.target.value)}
+                    placeholder="Phone Number (e.g. 9876543210)"
+                    className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="submit" className="rounded-lg bg-rose-900 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-800">
+                    Verify &amp; Enter
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAccessReq((v) => !v)}
+                    className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                  >
+                    Not on list? Request Access
+                  </button>
+                </div>
+              </form>
+
+              {showAccessReq && (
+                <form onSubmit={handleAccessRequest} className="mt-5 rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-3">
+                  <h3 className="text-sm font-bold text-stone-900">Request Access From Couple</h3>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <select value={reqSide} onChange={(e) => setReqSide(e.target.value as any)} className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm">
+                      <option value="BOTH">Friend / Both Sides</option>
+                      <option value="GROOM">Groom&apos;s Side</option>
+                      <option value="BRIDE">Bride&apos;s Side</option>
+                    </select>
+                    <input
+                      value={reqNote}
+                      onChange={(e) => setReqNote(e.target.value)}
+                      placeholder="Short note (e.g. College friend)"
+                      className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <button type="submit" className="rounded-lg bg-amber-800 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700">
+                    Send Access Request to Couple
+                  </button>
+                </form>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* LIVE UPDATES */}
+        {data.features?.live_updates?.effectiveEnabled && (
+          <section id="live-updates" className="rounded-3xl border border-stone-200 bg-white p-8 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900">
+                <Bell className="h-5 w-5 text-rose-800" /> Live Baraat &amp; Dinner Updates
+              </h2>
+              {!liveLocked && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  <Radio className="h-3.5 w-3.5" /> Live Connected
+                </span>
+              )}
+            </div>
+            {liveLocked ? (
+              <div className="rounded-xl bg-stone-50 p-6 text-center text-sm text-stone-600">
+                <Lock className="mx-auto mb-2 h-5 w-5 text-stone-400" />
+                Please log in as an approved guest to view live Baraat &amp; dinner alerts.
+              </div>
+            ) : liveUpdates.length === 0 ? (
+              <p className="text-sm text-stone-500">No live updates posted yet. Stay tuned!</p>
+            ) : (
+              <div className="space-y-3">
+                {liveUpdates.map((lu) => (
+                  <div key={lu.id} className="rounded-xl border border-amber-200 bg-amber-50/40 p-4">
+                    <span className="rounded bg-rose-900 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                      {lu.category}
+                    </span>
+                    <h3 className="mt-1 font-bold text-stone-900">{lu.title}</h3>
+                    <p className="text-sm text-stone-700">{lu.message}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* GALLERIES */}
+        {(data.features?.main_gallery?.effectiveEnabled || data.features?.visitor_gallery?.effectiveEnabled) && (
+          <section id="galleries" className="space-y-8">
+            {data.features?.main_gallery?.effectiveEnabled && (
+              <div className="rounded-3xl border border-stone-200 bg-white p-8 space-y-4">
+                <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900">
+                  <Camera className="h-5 w-5 text-rose-800" /> Official Wedding Gallery
+                </h2>
+                {mainGalleryLocked ? (
+                  <div className="rounded-xl bg-stone-50 p-6 text-center text-sm text-stone-600">
+                    <Lock className="mx-auto mb-2 h-5 w-5 text-stone-400" />
+                    Log in with your name &amp; phone number to view the wedding photo gallery.
+                  </div>
+                ) : mainPhotos.length === 0 ? (
+                  <p className="text-sm text-stone-500">No wedding photos uploaded yet.</p>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+                    {mainPhotos.map((p) => (
+                      <div key={p.id} className="overflow-hidden rounded-xl border border-stone-200">
+                        <img src={p.url} alt={p.caption || 'Wedding'} className="h-48 w-full object-cover" />
+                        {p.caption && <div className="p-2.5 text-xs text-stone-700">{p.caption}</div>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {data.features?.visitor_gallery?.effectiveEnabled && (
+              <div className="rounded-3xl border border-stone-200 bg-white p-8 space-y-5">
+                <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900">
+                  <Upload className="h-5 w-5 text-rose-800" /> Visitor Photo Gallery
+                </h2>
+                {visitorGalleryLocked ? (
+                  <div className="rounded-xl bg-stone-50 p-6 text-center text-sm text-stone-600">
+                    <Lock className="mx-auto mb-2 h-5 w-5 text-stone-400" />
+                    Log in with your name &amp; phone number to view and share visitor photos.
+                  </div>
+                ) : (
+                  <>
+                    {(guest || !gating.visitorUpload) && (
+                      <form onSubmit={handleVisitorUpload} className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
+                        <div className="text-sm font-semibold text-stone-900">Share a Photo You Captured!</div>
+                        {uploadMsg && (
+                          <div className="text-xs font-medium text-emerald-700">{uploadMsg}</div>
+                        )}
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <input
+                            type="file"
+                            required
+                            accept="image/*"
+                            onChange={(e) => setVisitorFile(e.target.files?.[0] ?? null)}
+                            className="text-xs"
+                          />
+                          <input
+                            value={visitorCaption}
+                            onChange={(e) => setVisitorCaption(e.target.value)}
+                            placeholder="Caption (e.g. Baraat dance floor!)"
+                            className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
+                          />
+                        </div>
+                        <button type="submit" className="rounded-lg bg-rose-900 px-4 py-2 text-xs font-semibold text-white">
+                          Upload to Visitor Gallery
+                        </button>
+                      </form>
+                    )}
+
+                    {visitorPhotos.length === 0 ? (
+                      <p className="text-sm text-stone-500">Be the first guest to share a photo!</p>
+                    ) : (
+                      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+                        {visitorPhotos.map((p) => (
+                          <div key={p.id} className="overflow-hidden rounded-xl border border-stone-200">
+                            <img src={p.url} alt={p.caption || 'Visitor'} className="h-48 w-full object-cover" />
+                            <div className="p-2.5 text-xs">
+                              <div className="font-medium text-stone-800">{p.caption || 'Wedding Moment'}</div>
+                              <div className="text-[11px] text-stone-500">Shared by {p.uploaded_by_name}</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* RSVP & ENTRANCE PASSES */}
+        {data.features?.rsvp_passes?.effectiveEnabled && (
+          <section id="rsvp" className="rounded-3xl border border-stone-200 bg-white p-8 space-y-6">
+            <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900">
+              <QrCode className="h-5 w-5 text-rose-800" /> RSVP Plate Count &amp; Scannable Entrance Passes
+            </h2>
+
+            {!guest ? (
+              <div className="rounded-xl bg-stone-50 p-6 text-center text-sm text-stone-600">
+                <Lock className="mx-auto mb-2 h-5 w-5 text-stone-400" />
+                Please log in above with your name and phone number to confirm your RSVP and generate your entrance passes.
+              </div>
+            ) : (
+              <>
+                <form onSubmit={handleRsvpSubmit} className="space-y-4">
+                  {rsvpMsg && (
+                    <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+                      <CheckCircle2 className="h-4 w-4" /> {rsvpMsg}
+                    </div>
+                  )}
+                  {rsvpError && (
+                    <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{rsvpError}</div>
+                  )}
+
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <div>
+                      <label className="block text-xs font-medium text-stone-700">Will you attend?</label>
+                      <select
+                        value={attendingStatus}
+                        onChange={(e) => setAttendingStatus(e.target.value as any)}
+                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      >
+                        <option value="ATTENDING">Joyfully Attending</option>
+                        <option value="NOT_ATTENDING">Unable to Attend</option>
+                      </select>
+                    </div>
+                    {attendingStatus === 'ATTENDING' && (
+                      <>
+                        <div>
+                          <label className="block text-xs font-medium text-stone-700">
+                            Number of People (Plate Count)
+                          </label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={guest.maxPartySize}
+                            value={partySize}
+                            onChange={(e) => handlePartySizeChange(Number(e.target.value))}
+                            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-stone-700">Meal Preference</label>
+                          <select
+                            value={mealPref}
+                            onChange={(e) => setMealPref(e.target.value as any)}
+                            className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                          >
+                            <option value="VEG">Pure Veg</option>
+                            <option value="JAIN">Jain</option>
+                            <option value="NON_VEG">Non-Veg</option>
+                            <option value="MIXED">Mixed</option>
+                          </select>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {attendingStatus === 'ATTENDING' && (
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {Array.from({ length: partySize }).map((_, idx) => (
+                        <input
+                          key={idx}
+                          value={attendeeNames[idx] ?? ''}
+                          onChange={(e) => {
+                            const next = [...attendeeNames];
+                            next[idx] = e.target.value;
+                            setAttendeeNames(next);
+                          }}
+                          placeholder={`Member ${idx + 1} Name`}
+                          className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  <input
+                    value={dietaryNotes}
+                    onChange={(e) => setDietaryNotes(e.target.value)}
+                    placeholder="Dietary notes or special requests (optional)"
+                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  />
+
+                  <button type="submit" className="rounded-lg bg-rose-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-rose-800">
+                    Confirm RSVP &amp; Generate Passes
+                  </button>
+                </form>
+
+                {/* Entrance Passes */}
+                {passes.length > 0 && (
+                  <div className="space-y-3 pt-4 border-t border-stone-100">
+                    <h3 className="flex items-center gap-2 text-base font-bold text-stone-900">
+                      <Ticket className="h-4 w-4 text-rose-800" /> Your Entrance Passes ({passes.length})
+                    </h3>
+                    <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+                      {passes.map((p) => (
+                        <div key={p.id} className="rounded-2xl border border-amber-300 bg-amber-50/40 p-4 text-center">
+                          <div className="text-[11px] font-bold uppercase text-rose-800">
+                            Member #{p.memberIndex} • {p.status}
+                          </div>
+                          <div className="mt-1 font-bold text-stone-900">{p.holderName}</div>
+                          {p.qrDataUrl && (
+                            <img src={p.qrDataUrl} alt={p.passCode} className="mx-auto my-3 h-36 w-36 rounded-lg border bg-white p-1" />
+                          )}
+                          <div className="font-mono text-xs font-semibold text-stone-700">{p.passCode}</div>
+                          <div className="mt-1 select-all font-mono text-[10px] text-stone-400 break-all">
+                            {p.passToken}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}

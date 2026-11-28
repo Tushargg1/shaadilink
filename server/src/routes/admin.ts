@@ -1,0 +1,233 @@
+import crypto from 'node:crypto';
+import { Router } from 'express';
+import type { DatabaseSync } from 'node:sqlite';
+import { z } from 'zod';
+import { isValidTenantSlug } from '../../../shared/normalize.js';
+import { hashPassword } from '../middleware/auth.js';
+import { parsePlanFeatures } from '../services/featureResolver.js';
+
+function requirePlatformAdmin(req: any, res: any, next: any) {
+  if (!req.auth?.platformUser || req.auth.platformUser.role !== 'PLATFORM_ADMIN') {
+    res.status(403).json({ error: 'FORBIDDEN', message: 'Platform admin access required' });
+    return;
+  }
+  next();
+}
+
+const createTenantSchema = z.object({
+  slug: z.string().min(3).max(64),
+  title: z.string().min(1).max(200),
+  groomName: z.string().min(1).max(100),
+  brideName: z.string().min(1).max(100),
+  weddingDate: z.string().optional().default(''),
+  city: z.string().optional().default(''),
+  planId: z.string().min(1),
+  groomEmail: z.string().email(),
+  groomPassword: z.string().min(6),
+  brideEmail: z.string().email(),
+  bridePassword: z.string().min(6),
+  themePreset: z.enum(['ROYAL_MAROON','MARIGOLD_DUSK','KALYANA_MANDAPAM','MIDNIGHT_NIKAH','MINIMALIST_IVORY']).optional().default('ROYAL_MAROON'),
+});
+
+const updateTenantStatusSchema = z.object({
+  status: z.enum(['ACTIVE','SUSPENDED']),
+});
+
+const updateFeatureOverridesSchema = z.object({
+  overrides: z.record(z.string(), z.boolean().nullable()),
+});
+
+const updateGatingConfigSchema = z.object({
+  gatingConfig: z.object({
+    invitationCard: z.boolean().optional(),
+    liveUpdates: z.boolean().optional(),
+    mainGallery: z.boolean().optional(),
+    visitorGallery: z.boolean().optional(),
+    visitorUpload: z.boolean().optional(),
+    rsvpPasses: z.boolean().optional(),
+  }),
+});
+
+const updatePlanSchema = z.object({
+  planId: z.string().min(1),
+});
+
+export function createAdminRouter(db: DatabaseSync): Router {
+  const router = Router();
+  router.use(requirePlatformAdmin);
+
+  // ── Subscription Plans ──────────────────────────────────────────────────────
+  router.get('/plans', (_req, res) => {
+    const rows = db.prepare(`SELECT * FROM subscription_plans ORDER BY price_inr`).all();
+    res.json({ plans: rows });
+  });
+
+  // ── Tenants ─────────────────────────────────────────────────────────────────
+  router.get('/tenants', (_req, res) => {
+    const rows = db.prepare(`
+      SELECT t.*, p.name AS plan_name, p.slug AS plan_slug
+      FROM tenants t
+      JOIN subscription_plans p ON p.id = t.plan_id
+      ORDER BY t.created_at DESC
+    `).all();
+    res.json({ tenants: rows });
+  });
+
+  router.post('/tenants', (req, res) => {
+    const parsed = createTenantSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() });
+      return;
+    }
+    const d = parsed.data;
+
+    if (!isValidTenantSlug(d.slug)) {
+      res.status(400).json({ error: 'INVALID_SLUG', message: 'Slug must be 3-64 lowercase alphanumeric/dash characters' });
+      return;
+    }
+
+    const plan = db.prepare(`SELECT * FROM subscription_plans WHERE id = ? AND is_active = 1`).get(d.planId) as any;
+    if (!plan) {
+      res.status(400).json({ error: 'PLAN_NOT_FOUND' });
+      return;
+    }
+
+    const existing = db.prepare(`SELECT id FROM tenants WHERE slug = ?`).get(d.slug);
+    if (existing) {
+      res.status(409).json({ error: 'SLUG_TAKEN', message: `Slug "${d.slug}" is already in use` });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const tenantId = `tenant_${crypto.randomUUID().replace(/-/g,'')}`;
+    const groomId = `user_${crypto.randomUUID().replace(/-/g,'')}`;
+    const brideId = `user_${crypto.randomUUID().replace(/-/g,'')}`;
+    const scannerId = `user_${crypto.randomUUID().replace(/-/g,'')}`;
+    const planFeatures = parsePlanFeatures(plan.features_json);
+    const defaultGating = { invitationCard:false, liveUpdates:true, mainGallery:true, visitorGallery:true, visitorUpload:true, rsvpPasses:true };
+
+    db.prepare(`
+      INSERT INTO tenants (
+        id, slug, title, groom_name, bride_name, wedding_date, city,
+        theme_preset, reveal_style, music_enabled, music_url,
+        hashtag, blessing_text, hero_subtitle, story_text,
+        groom_bio, groom_photo_media_id, bride_bio, bride_photo_media_id,
+        plan_id, admin_feature_overrides_json, couple_feature_toggles_json,
+        gating_config_json, status, created_at, updated_at
+      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `).run(
+      tenantId, d.slug, d.title, d.groomName, d.brideName,
+      d.weddingDate, d.city, d.themePreset, 'NONE', 0, null,
+      `#${d.groomName.split(' ')[0]}Ki${d.brideName.split(' ')[0]}`, '', '', '',
+      '', null, '', null,
+      d.planId, '{}', JSON.stringify(planFeatures),
+      JSON.stringify(defaultGating), 'ACTIVE', now, now,
+    );
+
+    db.prepare(`INSERT INTO users (id,tenant_id,email,name,role,password_hash,is_active,created_at) VALUES (?,?,?,?,?,?,?,?)`).run(
+      groomId, tenantId, d.groomEmail, d.groomName, 'GROOM', hashPassword(d.groomPassword), 1, now
+    );
+    db.prepare(`INSERT INTO users (id,tenant_id,email,name,role,password_hash,is_active,created_at) VALUES (?,?,?,?,?,?,?,?)`).run(
+      brideId, tenantId, d.brideEmail, d.brideName, 'BRIDE', hashPassword(d.bridePassword), 1, now
+    );
+    db.prepare(`INSERT INTO users (id,tenant_id,email,name,role,password_hash,is_active,created_at) VALUES (?,?,?,?,?,?,?,?)`).run(
+      scannerId, tenantId, `scanner@${d.slug}.in`, 'Scanner', 'SCANNER', hashPassword('Scanner@1234'), 1, now
+    );
+
+    const tenant = db.prepare(`SELECT * FROM tenants WHERE id = ?`).get(tenantId);
+    res.status(201).json({ tenant });
+  });
+
+  router.get('/tenants/:tenantId', (req, res) => {
+    const tenant = db.prepare(`SELECT t.*, p.name AS plan_name FROM tenants t JOIN subscription_plans p ON p.id=t.plan_id WHERE t.id=?`).get(req.params.tenantId);
+    if (!tenant) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    res.json({ tenant });
+  });
+
+  router.patch('/tenants/:tenantId/status', (req, res) => {
+    const parsed = updateTenantStatusSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const result = db.prepare(`UPDATE tenants SET status=?, updated_at=? WHERE id=?`).run(parsed.data.status, new Date().toISOString(), req.params.tenantId);
+    if (result.changes === 0) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    res.json({ ok: true });
+  });
+
+  router.patch('/tenants/:tenantId/plan', (req, res) => {
+    const parsed = updatePlanSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const plan = db.prepare(`SELECT * FROM subscription_plans WHERE id=? AND is_active=1`).get(parsed.data.planId);
+    if (!plan) { res.status(400).json({ error: 'PLAN_NOT_FOUND' }); return; }
+    db.prepare(`UPDATE tenants SET plan_id=?, updated_at=? WHERE id=?`).run(parsed.data.planId, new Date().toISOString(), req.params.tenantId);
+    res.json({ ok: true });
+  });
+
+  router.patch('/tenants/:tenantId/feature-overrides', (req, res) => {
+    const parsed = updateFeatureOverridesSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const tenant = db.prepare(`SELECT admin_feature_overrides_json FROM tenants WHERE id=?`).get(req.params.tenantId) as any;
+    if (!tenant) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    const existing = JSON.parse(tenant.admin_feature_overrides_json || '{}');
+    const merged = { ...existing, ...parsed.data.overrides };
+    db.prepare(`UPDATE tenants SET admin_feature_overrides_json=?, updated_at=? WHERE id=?`).run(JSON.stringify(merged), new Date().toISOString(), req.params.tenantId);
+    res.json({ ok: true, overrides: merged });
+  });
+
+  router.patch('/tenants/:tenantId/gating', (req, res) => {
+    const parsed = updateGatingConfigSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const tenant = db.prepare(`SELECT gating_config_json FROM tenants WHERE id=?`).get(req.params.tenantId) as any;
+    if (!tenant) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    const existing = JSON.parse(tenant.gating_config_json || '{}');
+    const merged = { ...existing, ...parsed.data.gatingConfig };
+    db.prepare(`UPDATE tenants SET gating_config_json=?, updated_at=? WHERE id=?`).run(JSON.stringify(merged), new Date().toISOString(), req.params.tenantId);
+    res.json({ ok: true, gatingConfig: merged });
+  });
+
+  // ── Access Requests (admin view) ─────────────────────────────────────────────
+  router.get('/tenants/:tenantId/access-requests', (req, res) => {
+    const rows = db.prepare(`SELECT * FROM access_requests WHERE tenant_id=? ORDER BY created_at DESC`).all(req.params.tenantId);
+    res.json({ accessRequests: rows });
+  });
+
+  // ── RSVPs & Plate Count ──────────────────────────────────────────────────────
+  router.get('/tenants/:tenantId/rsvp-summary', (req, res) => {
+    const summary = db.prepare(`
+      SELECT 
+        COUNT(*) AS total_responses,
+        SUM(CASE WHEN attending_status='ATTENDING' THEN 1 ELSE 0 END) AS attending_count,
+        SUM(CASE WHEN attending_status='ATTENDING' THEN party_size ELSE 0 END) AS total_plates,
+        SUM(CASE WHEN attending_status='NOT_ATTENDING' THEN 1 ELSE 0 END) AS not_attending_count
+      FROM rsvps WHERE tenant_id=?
+    `).get(req.params.tenantId);
+    res.json({ summary });
+  });
+
+  // ── Passes ──────────────────────────────────────────────────────────────────
+  router.get('/tenants/:tenantId/passes', (req, res) => {
+    const rows = db.prepare(`
+      SELECT ep.*, g.full_name AS guest_name, g.phone_raw
+      FROM entrance_passes ep
+      JOIN guests g ON g.id = ep.guest_id
+      WHERE ep.tenant_id=?
+      ORDER BY ep.created_at DESC
+    `).all(req.params.tenantId);
+    res.json({ passes: rows });
+  });
+
+  router.patch('/tenants/:tenantId/passes/:passId/void', (req, res) => {
+    const result = db.prepare(`UPDATE entrance_passes SET status='VOID' WHERE id=? AND tenant_id=?`).run(req.params.passId, req.params.tenantId);
+    if (result.changes === 0) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    res.json({ ok: true });
+  });
+
+  // ── Stats ────────────────────────────────────────────────────────────────────
+  router.get('/stats', (_req, res) => {
+    const tenantCount = (db.prepare(`SELECT COUNT(*) AS n FROM tenants`).get() as any).n;
+    const guestCount = (db.prepare(`SELECT COUNT(*) AS n FROM guests`).get() as any).n;
+    const rsvpCount = (db.prepare(`SELECT COUNT(*) AS n FROM rsvps`).get() as any).n;
+    const plateCount = (db.prepare(`SELECT COALESCE(SUM(party_size),0) AS n FROM rsvps WHERE attending_status='ATTENDING'`).get() as any).n;
+    res.json({ tenantCount, guestCount, rsvpCount, totalPlates: plateCount });
+  });
+
+  return router;
+}

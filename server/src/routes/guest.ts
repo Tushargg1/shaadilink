@@ -1,0 +1,289 @@
+import crypto from 'node:crypto';
+import path from 'node:path';
+import fs from 'node:fs';
+import { Router } from 'express';
+import multer from 'multer';
+import QRCode from 'qrcode';
+import type { DatabaseSync } from 'node:sqlite';
+import { z } from 'zod';
+import { normalizeName, normalizePhone } from '../../../shared/normalize.js';
+import { getConfig } from '../config.js';
+import { guestCookieName, buildSessionCookieOptions, createSession } from '../middleware/auth.js';
+import { requireFeature, requireSectionAccess } from '../middleware/gating.js';
+
+function getUploadDir() {
+  const cfg = getConfig();
+  const dir = path.join(cfg.DATA_DIR, 'uploads');
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+function createMulter() {
+  const storage = multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, getUploadDir()),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname) || '.jpg';
+      cb(null, `${crypto.randomUUID()}${ext}`);
+    },
+  });
+  return multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
+}
+
+function requireGuest(req: any, res: any, next: any) {
+  if (!req.tenantCtx) { res.status(400).json({ error: 'TENANT_REQUIRED' }); return; }
+  if (!req.auth?.guest) { res.status(401).json({ error: 'GUEST_LOGIN_REQUIRED' }); return; }
+  if (req.auth.guest.status !== 'APPROVED') { res.status(403).json({ error: 'GUEST_NOT_APPROVED' }); return; }
+  next();
+}
+
+const guestLoginSchema = z.object({
+  fullName: z.string().min(1).max(100),
+  phone: z.string().min(6).max(20),
+});
+
+const accessRequestSchema = z.object({
+  fullName: z.string().min(1).max(100),
+  phone: z.string().min(6).max(20),
+  note: z.string().max(500).optional().default(''),
+  sideHint: z.enum(['GROOM', 'BRIDE', 'BOTH']).optional().default('BOTH'),
+});
+
+const rsvpSchema = z.object({
+  attendingStatus: z.enum(['ATTENDING', 'NOT_ATTENDING']),
+  partySize: z.number().int().min(0).max(20),
+  mealPreference: z.enum(['VEG', 'NON_VEG', 'JAIN', 'MIXED']).default('VEG'),
+  attendeeNames: z.array(z.string().min(1)).optional().default([]),
+  dietaryNotes: z.string().max(500).optional().default(''),
+});
+
+const scanPassSchema = z.object({
+  passToken: z.string().min(1),
+});
+
+export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<any>>): Router {
+  const router = Router();
+  const upload = createMulter();
+
+  // ── Guest Login ──────────────────────────────────────────────────────────────
+  router.post('/guest/login', (req, res) => {
+    if (!req.tenantCtx) { res.status(400).json({ error: 'TENANT_REQUIRED' }); return; }
+    const parsed = guestLoginSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }); return; }
+    const tid = req.tenantCtx.tenant.id;
+    const nName = normalizeName(parsed.data.fullName);
+    const nPhone = normalizePhone(parsed.data.phone);
+
+    const guest = db.prepare(`
+      SELECT * FROM guests
+      WHERE tenant_id=? AND normalized_phone=? AND normalized_name=? AND status='APPROVED'
+    `).get(tid, nPhone, nName) as any;
+
+    if (!guest) {
+      res.status(401).json({
+        error: 'GUEST_NOT_FOUND',
+        message: 'Name and phone number not found on the guest list. You can submit an access request.',
+      });
+      return;
+    }
+
+    const { rawToken, ttlMs } = createSession(db, {
+      scope: 'GUEST',
+      tenantId: tid,
+      userId: null,
+      guestId: guest.id,
+      role: 'GUEST',
+    });
+    const cookieName = guestCookieName(req.tenantCtx.tenant.slug);
+    res.cookie(cookieName, rawToken, buildSessionCookieOptions(req, ttlMs));
+    res.json({
+      guest: {
+        id: guest.id,
+        fullName: guest.full_name,
+        side: guest.side,
+        maxPartySize: guest.max_party_size,
+      },
+    });
+  });
+
+  // ── Access Request ───────────────────────────────────────────────────────────
+  router.post('/guest/access-request', (req, res) => {
+    if (!req.tenantCtx) { res.status(400).json({ error: 'TENANT_REQUIRED' }); return; }
+    const parsed = accessRequestSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }); return; }
+    const d = parsed.data;
+    const tid = req.tenantCtx.tenant.id;
+    const nName = normalizeName(d.fullName);
+    const nPhone = normalizePhone(d.phone);
+
+    const existing = db.prepare(`SELECT id FROM guests WHERE tenant_id=? AND normalized_phone=? AND normalized_name=? AND status='APPROVED'`).get(tid, nPhone, nName);
+    if (existing) { res.status(409).json({ error: 'ALREADY_ON_GUEST_LIST', message: 'You are already on the approved guest list! Please log in.' }); return; }
+
+    const pendingReq = db.prepare(`SELECT id FROM access_requests WHERE tenant_id=? AND normalized_phone=? AND normalized_name=? AND status='PENDING'`).get(tid, nPhone, nName);
+    if (pendingReq) { res.status(409).json({ error: 'REQUEST_ALREADY_PENDING', message: 'Your access request is already pending approval.' }); return; }
+
+    const id = `ar_${crypto.randomUUID().replace(/-/g, '')}`;
+    db.prepare(`
+      INSERT INTO access_requests (id,tenant_id,full_name,normalized_name,phone_raw,normalized_phone,note,side_hint,status,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?)
+    `).run(id, tid, d.fullName, nName, d.phone, nPhone, d.note, d.sideHint, 'PENDING', new Date().toISOString());
+    res.status(201).json({ id, message: 'Access request submitted. The couple will review it shortly.' });
+  });
+
+  // ── Live Updates SSE ─────────────────────────────────────────────────────────
+  router.get('/live-updates/stream', requireFeature('live_updates'), requireSectionAccess('liveUpdates'), (req, res) => {
+    if (!req.tenantCtx) { res.status(400).end(); return; }
+    const tid = req.tenantCtx.tenant.id;
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.write(`data: ${JSON.stringify({ type: 'connected', tenantId: tid })}\n\n`);
+
+    if (!sseClients.has(tid)) sseClients.set(tid, new Set());
+    sseClients.get(tid)!.add(res);
+
+    const heartbeat = setInterval(() => { try { res.write(': heartbeat\n\n'); } catch {} }, 25000);
+
+    req.on('close', () => {
+      clearInterval(heartbeat);
+      sseClients.get(tid)?.delete(res);
+    });
+  });
+
+  // ── Live Updates (polling) ───────────────────────────────────────────────────
+  router.get('/live-updates', requireFeature('live_updates'), requireSectionAccess('liveUpdates'), (req, res) => {
+    if (!req.tenantCtx) { res.status(400).json({ error: 'TENANT_REQUIRED' }); return; }
+    const rows = db.prepare(`SELECT * FROM live_updates WHERE tenant_id=? ORDER BY is_pinned DESC, created_at DESC LIMIT 30`).all(req.tenantCtx.tenant.id);
+    res.json({ liveUpdates: rows });
+  });
+
+  // ── Main Gallery (gated) ─────────────────────────────────────────────────────
+  router.get('/gallery/main', requireFeature('main_gallery'), requireSectionAccess('mainGallery'), (req, res) => {
+    const rows = db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket='MAIN_GALLERY' ORDER BY sort_order, created_at DESC`).all(req.tenantCtx!.tenant.id) as any[];
+    res.json({ photos: rows.map((p) => ({ ...p, url: `/uploads/${p.storage_key}` })) });
+  });
+
+  // ── Visitor Gallery (gated) ──────────────────────────────────────────────────
+  router.get('/gallery/visitor', requireFeature('visitor_gallery'), requireSectionAccess('visitorGallery'), (req, res) => {
+    const rows = db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket='VISITOR_GALLERY' ORDER BY created_at DESC`).all(req.tenantCtx!.tenant.id) as any[];
+    res.json({ photos: rows.map((p) => ({ ...p, url: `/uploads/${p.storage_key}` })) });
+  });
+
+  router.post('/gallery/visitor/upload', requireFeature('visitor_gallery'), requireSectionAccess('visitorUpload'), requireGuest, upload.single('file'), (req: any, res) => {
+    if (!req.file) { res.status(400).json({ error: 'NO_FILE' }); return; }
+    const tid = req.tenantCtx!.tenant.id;
+    const guest = req.auth!.guest!;
+    const id = `media_${crypto.randomUUID().replace(/-/g, '')}`;
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO media_assets (id,tenant_id,bucket,storage_key,original_filename,mime_type,size_bytes,caption,event_tag,uploaded_by_role,uploaded_by_guest_id,uploaded_by_name,sort_order,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `).run(id, tid, 'VISITOR_GALLERY', req.file.filename, req.file.originalname, req.file.mimetype, req.file.size, req.body?.caption || '', req.body?.eventTag || '', 'GUEST', guest.id, guest.fullName, 0, now);
+    res.status(201).json({ id, storageKey: req.file.filename, url: `/uploads/${req.file.filename}`, caption: req.body?.caption || '', uploaded_by_name: guest.fullName });
+  });
+
+  // ── RSVP ─────────────────────────────────────────────────────────────────────
+  router.get('/rsvp', requireFeature('rsvp_passes'), requireSectionAccess('rsvpPasses'), requireGuest, async (req, res) => {
+    const tid = req.tenantCtx!.tenant.id;
+    const guestId = req.auth!.guest!.id;
+    const rsvp = db.prepare(`SELECT * FROM rsvps WHERE tenant_id=? AND guest_id=?`).get(tid, guestId) as any;
+    if (!rsvp) { res.json({ rsvp: null, passes: [] }); return; }
+    const rawPasses = db.prepare(`SELECT * FROM entrance_passes WHERE tenant_id=? AND guest_id=? AND status != 'VOID' ORDER BY member_index`).all(tid, guestId) as any[];
+    const passes = await Promise.all(rawPasses.map(async (p) => ({
+      id: p.id,
+      passCode: p.pass_code,
+      passToken: p.pass_token,
+      holderName: p.holder_name,
+      memberIndex: p.member_index,
+      status: p.status,
+      checkedInAt: p.checked_in_at,
+      qrDataUrl: await QRCode.toDataURL(p.pass_token, { width: 280, margin: 2 }),
+    })));
+    res.json({ rsvp, passes });
+  });
+
+  router.post('/rsvp', requireFeature('rsvp_passes'), requireSectionAccess('rsvpPasses'), requireGuest, async (req, res) => {
+    const parsed = rsvpSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }); return; }
+    const d = parsed.data;
+    const tid = req.tenantCtx!.tenant.id;
+    const guest = req.auth!.guest!;
+
+    if (d.attendingStatus === 'ATTENDING' && d.partySize < 1) {
+      res.status(400).json({ error: 'PARTY_SIZE_REQUIRED', message: 'Party size must be at least 1 when attending' });
+      return;
+    }
+
+    const maxSize = (db.prepare(`SELECT max_party_size FROM guests WHERE id=?`).get(guest.id) as any)?.max_party_size ?? 10;
+    if (d.partySize > maxSize) {
+      res.status(400).json({ error: 'PARTY_SIZE_EXCEEDS_LIMIT', message: `Maximum allowed party size is ${maxSize}` });
+      return;
+    }
+
+    const effectiveSize = d.attendingStatus === 'NOT_ATTENDING' ? 0 : d.partySize;
+    const now = new Date().toISOString();
+    const rsvpId = `rsvp_${crypto.randomUUID().replace(/-/g, '')}`;
+
+    db.prepare(`
+      INSERT INTO rsvps (id,tenant_id,guest_id,attending_status,party_size,meal_preference,attendee_names_json,dietary_notes,updated_at,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(tenant_id,guest_id) DO UPDATE SET
+        attending_status=excluded.attending_status,
+        party_size=excluded.party_size,
+        meal_preference=excluded.meal_preference,
+        attendee_names_json=excluded.attendee_names_json,
+        dietary_notes=excluded.dietary_notes,
+        updated_at=excluded.updated_at
+    `).run(rsvpId, tid, guest.id, d.attendingStatus, effectiveSize, d.mealPreference, JSON.stringify(d.attendeeNames), d.dietaryNotes, now, now);
+
+    const actualRsvp = db.prepare(`SELECT * FROM rsvps WHERE tenant_id=? AND guest_id=?`).get(tid, guest.id) as any;
+
+    db.prepare(`UPDATE entrance_passes SET status='VOID' WHERE tenant_id=? AND guest_id=?`).run(tid, guest.id);
+
+    const passes: any[] = [];
+    if (d.attendingStatus === 'ATTENDING') {
+      for (let i = 1; i <= effectiveSize; i++) {
+        const passId = `pass_${crypto.randomUUID().replace(/-/g, '')}`;
+        const passToken = crypto.randomBytes(24).toString('base64url');
+        const passCode = `SL-${tid.slice(-6).toUpperCase()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+        const holderName = d.attendeeNames[i - 1]?.trim() || (i === 1 ? guest.fullName : `Guest ${i}`);
+
+        db.prepare(`
+          INSERT INTO entrance_passes (id,tenant_id,rsvp_id,guest_id,pass_code,pass_token,member_index,holder_name,status,created_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?)
+        `).run(passId, tid, actualRsvp.id, guest.id, passCode, passToken, i, holderName, 'VALID', now);
+
+        const qrDataUrl = await QRCode.toDataURL(passToken, { width: 280, margin: 2 });
+        passes.push({ id: passId, passCode, passToken, holderName, memberIndex: i, status: 'VALID', qrDataUrl });
+      }
+    }
+
+    res.json({ rsvp: actualRsvp, passes });
+  });
+
+  // ── Pass Check-In (Scanner) ──────────────────────────────────────────────────
+  router.post('/passes/scan', requireFeature('rsvp_passes'), (req, res) => {
+    if (!req.tenantCtx) { res.status(400).json({ error: 'TENANT_REQUIRED' }); return; }
+    const user = req.auth?.coupleUser;
+    if (!user || !['GROOM', 'BRIDE', 'SCANNER'].includes(user.role)) {
+      res.status(403).json({ error: 'SCANNER_REQUIRED', message: 'Couple or scanner login required' });
+      return;
+    }
+    const parsed = scanPassSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const tid = req.tenantCtx.tenant.id;
+    const tokenOrCode = parsed.data.passToken.trim();
+    const pass = db.prepare(`SELECT * FROM entrance_passes WHERE tenant_id=? AND (pass_token=? OR UPPER(pass_code)=UPPER(?))`).get(tid, tokenOrCode, tokenOrCode) as any;
+    if (!pass) { res.status(404).json({ error: 'INVALID_PASS', message: 'No pass found with this code' }); return; }
+    if (pass.status === 'CHECKED_IN') { res.status(409).json({ error: 'ALREADY_CHECKED_IN', message: `${pass.holder_name} already checked in at ${pass.checked_in_at}`, pass }); return; }
+    if (pass.status === 'VOID') { res.status(409).json({ error: 'PASS_VOIDED', message: 'This pass has been voided', pass }); return; }
+    const now = new Date().toISOString();
+    db.prepare(`UPDATE entrance_passes SET status='CHECKED_IN', checked_in_at=?, checked_in_by_user_id=? WHERE id=?`).run(now, user.id, pass.id);
+    const updatedPass = db.prepare(`SELECT * FROM entrance_passes WHERE id=?`).get(pass.id);
+    res.json({ ok: true, message: `Welcome, ${pass.holder_name}!`, pass: updatedPass });
+  });
+
+  return router;
+}
