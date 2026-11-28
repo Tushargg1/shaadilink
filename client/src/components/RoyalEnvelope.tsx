@@ -35,7 +35,7 @@ export function RoyalEnvelope({
           /* CLOSED ROYAL ENVELOPE */
           <div
             onClick={onOpen}
-            className="group cursor-pointer relative overflow-hidden rounded-3xl border-2 border-amber-400 bg-gradient-to-br from-[#4A0E17] via-[#5C111C] to-[#2E070D] p-8 sm:p-12 text-center text-white shadow-2xl transition-transform hover:scale-[1.01]"
+            className="group cursor-pointer relative overflow-hidden rounded-3xl border-2 border-amber-400 bg-gradient-to-br from-[#4A0E17]/65 via-[#5C111C]/50 to-[#2E070D]/65 backdrop-blur-md p-8 sm:p-12 text-center text-white shadow-[0_8px_32px_rgba(0,0,0,0.6)] transition-transform hover:scale-[1.01]"
           >
             {/* Background Ornate Mandala Corner Decors */}
             <div className="pointer-events-none absolute -top-12 -left-12 h-36 w-36 rounded-full border-4 border-amber-300/20 bg-amber-400/5 blur-[1px]" />
@@ -104,7 +104,7 @@ export function RoyalEnvelope({
           </div>
         ) : (
           /* OPENED ROYAL CARD PRESENTATION */
-          <div className="relative overflow-hidden rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-rose-950 via-rose-900 to-amber-950 p-8 sm:p-14 text-center text-white shadow-2xl transition-all duration-700 animate-in fade-in zoom-in-95">
+          <div className="relative overflow-hidden rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-rose-950/70 via-rose-900/55 to-amber-950/70 backdrop-blur-md p-8 sm:p-14 text-center text-white shadow-2xl transition-all duration-700 animate-in fade-in zoom-in-95">
             {/* Top decorative flap bar */}
             <div className="flex items-center justify-between border-b border-amber-400/40 pb-4 text-xs text-amber-300">
               <span className="flex items-center gap-1.5 font-semibold uppercase tracking-wider">

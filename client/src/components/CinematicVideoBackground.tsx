@@ -122,8 +122,22 @@ export function CinematicVideoBackground({
     };
   }, []);
 
+  // Ensure video autoplays and loops seamlessly
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.defaultMuted = true;
+      videoRef.current.muted = true;
+      const playPromise = videoRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Autoplay was prevented, will start on first user tap
+        });
+      }
+    }
+  }, [selectedVideo, isVideoEnabled]);
+
   return (
-    <div className="relative w-full overflow-hidden rounded-3xl border-2 border-amber-400/80 bg-[#2E070D] shadow-2xl">
+    <div className="relative w-full overflow-hidden rounded-3xl border-2 border-amber-400/80 bg-black shadow-2xl">
       {/* 1. HTML5 Cinematic Background Video */}
       {isVideoEnabled && selectedVideo && (
         <video
@@ -134,9 +148,7 @@ export function CinematicVideoBackground({
           muted
           playsInline
           onLoadedData={() => setVideoLoaded(true)}
-          className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
-            videoLoaded ? 'opacity-65' : 'opacity-0'
-          }`}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-85 transition-opacity duration-700"
         >
           <source src={selectedVideo} type="video/mp4" />
         </video>
@@ -145,11 +157,11 @@ export function CinematicVideoBackground({
       {/* 2. Procedural Golden Sparkles Canvas (Always adds warm bokeh particles) */}
       <canvas
         ref={canvasRef}
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-60 mix-blend-screen"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-40 mix-blend-screen"
       />
 
-      {/* 3. Dark Royal Velvet Gradient Overlay (Ensures gold text and envelope pop out) */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2E070D]/70 via-[#4A0E17]/50 to-[#1A0307]/80" />
+      {/* 3. Dark Royal Velvet Gradient Overlay (Ensures gold text and envelope pop out while keeping video visible) */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-rose-950/20 to-black/60" />
 
       {/* 4. Ornate Gold Corner Borders */}
       <div className="pointer-events-none absolute top-3 left-3 h-12 w-12 border-t-2 border-l-2 border-amber-300/60 rounded-tl-lg" />
