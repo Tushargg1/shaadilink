@@ -6,6 +6,7 @@ export interface VideoPreset {
   name: string;
   icon: string;
   url: string;
+  type: 'video' | 'image';
   description: string;
 }
 
@@ -15,13 +16,31 @@ export const VIDEO_PRESETS: VideoPreset[] = [
     name: 'Courtyard Diya Lamps',
     icon: '🪔',
     url: '/videos/diya-courtyard.mp4',
+    type: 'video',
     description: 'Flickering royal diya oil lamps in palace courtyard',
+  },
+  {
+    id: 'beach-coastal',
+    name: 'Beach Coastal Theme',
+    icon: '🏖️',
+    url: '/themes/coastal/hero.mp4',
+    type: 'video',
+    description: 'Breezy sunset waves & coastal wedding ambiance (Vivaah Invites)',
+  },
+  {
+    id: 'balaji-temple',
+    name: 'Tirupati Balaji Theme',
+    icon: '🛕',
+    url: '/themes/balaji/temple.webp',
+    type: 'image',
+    description: 'Sacred Tirumala Balaji gopuram & gold arches (Vivaah Invites)',
   },
   {
     id: 'golden-bokeh',
     name: 'Golden Embers & Bokeh',
     icon: '✨',
     url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+    type: 'video',
     description: 'Shimmering golden lights and luxury bokeh particles',
   },
   {
@@ -29,6 +48,7 @@ export const VIDEO_PRESETS: VideoPreset[] = [
     name: 'Heritage Palace Glow',
     icon: '🕯️',
     url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+    type: 'video',
     description: 'Heritage palace glow with traditional warm candlelight',
   },
   {
@@ -36,6 +56,7 @@ export const VIDEO_PRESETS: VideoPreset[] = [
     name: 'Petal Shower Motion',
     icon: '🌸',
     url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
+    type: 'video',
     description: 'Festive red & marigold celebratory shower',
   },
 ];
@@ -49,9 +70,22 @@ export function CinematicVideoBackground({
   customVideoUrl,
   defaultPresetId = 'diya-courtyard',
 }: CinematicVideoBackgroundProps) {
-  const [selectedVideo, setSelectedVideo] = useState<string>(
-    customVideoUrl || VIDEO_PRESETS.find((p) => p.id === defaultPresetId)?.url || VIDEO_PRESETS[0].url
-  );
+  const [selectedPreset, setSelectedPreset] = useState<VideoPreset>(() => {
+    return (
+      VIDEO_PRESETS.find((p) => p.id === defaultPresetId) ||
+      (customVideoUrl
+        ? {
+            id: 'custom',
+            name: 'Custom Video',
+            icon: '🎬',
+            url: customVideoUrl,
+            type: 'video',
+            description: 'Custom video background',
+          }
+        : VIDEO_PRESETS[0])
+    );
+  });
+
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
   const [showControls, setShowControls] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -68,7 +102,7 @@ export function CinematicVideoBackground({
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const particles = Array.from({ length: 50 }, () => ({
+    const particles = Array.from({ length: 45 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       radius: Math.random() * 2.5 + 0.8,
@@ -121,35 +155,40 @@ export function CinematicVideoBackground({
 
   // Ensure video autoplays and loops seamlessly
   useEffect(() => {
-    if (videoRef.current) {
+    if (selectedPreset.type === 'video' && videoRef.current) {
       videoRef.current.defaultMuted = true;
       videoRef.current.muted = true;
       const playPromise = videoRef.current.play();
       if (playPromise !== undefined) {
         playPromise.catch(() => {
-          // Autoplay was prevented by browser policy
+          // Autoplay was prevented
         });
       }
     }
-  }, [selectedVideo, isVideoEnabled]);
+  }, [selectedPreset, isVideoEnabled]);
 
   return (
     <>
-      {/* FIXED FULL-PAGE BACKGROUND VIDEO (FROM TOP TO BOTTOM ACROSS ENTIRE WEBSITE) */}
+      {/* FIXED FULL-PAGE BACKGROUND (FROM TOP TO BOTTOM ACROSS ENTIRE WEBSITE) */}
       <div className="fixed inset-0 h-full w-full overflow-hidden pointer-events-none -z-10 bg-black">
-        {isVideoEnabled && selectedVideo && (
+        {isVideoEnabled && selectedPreset.type === 'video' ? (
           <video
             ref={videoRef}
-            key={selectedVideo}
+            key={selectedPreset.url}
             autoPlay
             loop
             muted
             playsInline
             className="absolute inset-0 h-full w-full object-cover opacity-85 transition-opacity duration-700"
           >
-            <source src={selectedVideo} type="video/mp4" />
+            <source src={selectedPreset.url} type="video/mp4" />
           </video>
-        )}
+        ) : isVideoEnabled && selectedPreset.type === 'image' ? (
+          <div
+            className="absolute inset-0 h-full w-full bg-cover bg-center opacity-80 transition-opacity duration-700"
+            style={{ backgroundImage: `url(${selectedPreset.url})` }}
+          />
+        ) : null}
 
         {/* Ambient Golden Bokeh Embers */}
         <canvas
@@ -161,43 +200,43 @@ export function CinematicVideoBackground({
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75" />
       </div>
 
-      {/* Floating Video Switcher Pill */}
+      {/* Floating Theme / Video Switcher Pill */}
       <div className="fixed top-20 right-4 z-40">
         <button
           onClick={() => setShowControls((v) => !v)}
           type="button"
-          title="Customize Cinematic Video Theme"
-          className="flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-black/70 px-3 py-1.5 text-xs font-semibold text-amber-200 shadow-xl backdrop-blur-md hover:bg-black/90 transition-all hover:scale-105"
+          title="Switch Template & Background Video"
+          className="flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-black/75 px-3 py-1.5 text-xs font-semibold text-amber-200 shadow-xl backdrop-blur-md hover:bg-black/90 transition-all hover:scale-105"
         >
           <Film className="h-3.5 w-3.5 text-amber-300" />
-          <span>Theme Video</span>
+          <span>{selectedPreset.name}</span>
           <Sliders className="h-3.5 w-3.5 text-amber-300/80" />
         </button>
 
         {showControls && (
-          <div className="absolute top-10 right-0 z-50 w-60 rounded-2xl border border-amber-400/80 bg-stone-950/95 p-3.5 text-white shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95">
+          <div className="absolute top-10 right-0 z-50 w-64 rounded-2xl border border-amber-400/80 bg-stone-950/95 p-3.5 text-white shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95">
             <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-              Cinematic Backdrop
+              Wedding Templates
             </div>
             <div className="mt-2.5 space-y-2">
               {VIDEO_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
                   onClick={() => {
-                    setSelectedVideo(preset.url);
+                    setSelectedPreset(preset);
                     setIsVideoEnabled(true);
                   }}
                   type="button"
                   className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition-colors ${
-                    selectedVideo === preset.url && isVideoEnabled
+                    selectedPreset.id === preset.id && isVideoEnabled
                       ? 'bg-amber-400/20 text-amber-200 font-bold border border-amber-400/50'
                       : 'text-stone-300 hover:bg-white/10'
                   }`}
                 >
-                  <span className="text-base">{preset.icon}</span>
+                  <span className="text-lg">{preset.icon}</span>
                   <div>
-                    <div className="font-medium text-xs">{preset.name}</div>
-                    <div className="text-[10px] text-stone-400">{preset.description}</div>
+                    <div className="font-semibold text-xs text-white">{preset.name}</div>
+                    <div className="text-[10px] text-stone-400 line-clamp-1">{preset.description}</div>
                   </div>
                 </button>
               ))}
@@ -207,7 +246,7 @@ export function CinematicVideoBackground({
                 type="button"
                 className="mt-2 flex w-full items-center justify-between border-t border-white/10 pt-2 text-xs text-amber-200 hover:text-white"
               >
-                <span>Video Backdrop:</span>
+                <span>Background Video/Theme:</span>
                 <span className="font-bold uppercase text-xs">
                   {isVideoEnabled ? 'ON' : 'OFF'}
                 </span>
