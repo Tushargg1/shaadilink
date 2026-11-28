@@ -10,6 +10,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
+import { TemplateShowcase } from '../components/TemplateShowcase';
 
 export function PlatformLanding() {
   return (
@@ -23,6 +24,13 @@ export function PlatformLanding() {
             </span>
           </div>
           <nav className="flex items-center gap-3 text-sm font-medium">
+            <a
+              href="#templates"
+              className="flex items-center gap-1 rounded-lg px-3 py-2 text-rose-900 font-bold bg-rose-50 hover:bg-rose-100 transition-colors"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-rose-800" />
+              Templates (10)
+            </a>
             <Link
               to="/t/annu-aman"
               className="rounded-lg px-3.5 py-2 text-stone-700 hover:bg-amber-100/70"
@@ -59,9 +67,16 @@ export function PlatformLanding() {
             and scannable QR entrance passes.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href="#templates"
+              className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-900 to-amber-900 px-6 py-3 text-sm font-bold text-white shadow-md hover:opacity-95 transition-all hover:scale-105"
+            >
+              <Sparkles className="h-4 w-4 text-amber-300" />
+              <span>Explore 10 Wedding Templates</span>
+            </a>
             <Link
               to="/t/annu-aman"
-              className="rounded-xl bg-rose-900 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-rose-800"
+              className="rounded-xl border border-stone-300 bg-white px-6 py-3 text-sm font-semibold text-stone-800 hover:bg-stone-50"
             >
               Preview Annu &amp; Aman&apos;s Wedding
             </Link>
@@ -79,6 +94,9 @@ export function PlatformLanding() {
             </Link>
           </div>
         </section>
+
+        {/* Dedicated Interactive Template Showcase */}
+        <TemplateShowcase />
 
         {/* Features Grid */}
         <section>
