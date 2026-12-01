@@ -36,6 +36,8 @@ import { MissingPieceThemeView } from '../components/MissingPieceThemeView';
 import { MISSING_PIECE_MAP } from '../lib/missingPieceCatalog';
 import { ZareqiaThemeView } from '../components/ZareqiaThemeView';
 import { ZAREQIA_MAP } from '../lib/zareqiaCatalog';
+import { AikaBookThemeView } from '../components/AikaBookThemeView';
+import { AIKA_BOOK_MAP } from '../lib/aikaCatalog';
 
 interface CardData {
   tenant: {
@@ -412,6 +414,21 @@ export function WeddingSite({
         city={tenant.city}
         blessingText={card?.tenant.blessingText}
         heroSubtitle={card?.tenant.heroSubtitle}
+        events={card?.events}
+        familyMembers={card?.familyMembers}
+      />
+    );
+  }
+
+  if (AIKA_BOOK_MAP[activePresetId]) {
+    return (
+      <AikaBookThemeView
+        presetId={activePresetId}
+        groomName={tenant.groomName}
+        brideName={tenant.brideName}
+        weddingDate={tenant.weddingDate}
+        city={tenant.city}
+        blessingText={card?.tenant.blessingText}
         events={card?.events}
         familyMembers={card?.familyMembers}
       />

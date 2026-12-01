@@ -10,6 +10,7 @@ import {
 import { THE_DIGITAL_YES_ITEMS } from '../lib/theDigitalYesCatalog';
 import { MISSING_PIECE_ITEMS } from '../lib/missingPieceCatalog';
 import { ZAREQIA_ITEMS } from '../lib/zareqiaCatalog';
+import { AIKA_BOOK_ITEMS } from '../lib/aikaCatalog';
 
 export interface TemplateItem {
   slug: string;
@@ -27,7 +28,8 @@ export interface TemplateItem {
     | 'tdy-3d-baby'
     | 'webgency'
     | 'missingpiece'
-    | 'zareqia';
+    | 'zareqia'
+    | 'aika-book';
   categoryLabel: string;
   icon: string;
   screen1: string;
@@ -596,6 +598,17 @@ export const TEMPLATES_DATA: TemplateItem[] = [
       'Full Wedding Schedule',
     ],
   })),
+  ...AIKA_BOOK_ITEMS.map((item) => ({
+    slug: item.slug,
+    name: item.name,
+    category: 'aika-book' as const,
+    categoryLabel: 'Interactive 3D Book · Preset',
+    icon: item.floral,
+    screen1: item.poster,
+    screen2: item.poster,
+    desc: item.desc,
+    features: ['3D Velvet Book Opening', 'Pull-Tassel Scroll Reveal', '3D Swipeable Event Cards', 'Falling Petals & Map'],
+  })),
 ];
 
 export function TemplateShowcase() {
@@ -611,6 +624,7 @@ export function TemplateShowcase() {
     | 'webgency'
     | 'missingpiece'
     | 'zareqia'
+    | 'aika-book'
   >('all');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
@@ -765,6 +779,17 @@ export function TemplateShowcase() {
               }`}
             >
               👑 Zareqia Royal (24)
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('aika-book')}
+              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
+                filter === 'aika-book'
+                  ? 'bg-rose-900 text-white shadow-md scale-105'
+                  : 'text-stone-700 hover:text-stone-950'
+              }`}
+            >
+              📖 3D Book Invites (20)
             </button>
           </div>
         </div>
