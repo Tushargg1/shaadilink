@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//invitations agency//template 21//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:madison-tyler-20270612@invitations-agency
+DTSTAMP:20261029T120000Z
+DTSTART:20270612T153000
+DTEND:20270612T230000
+SUMMARY:Madison & Tyler wedding
+LOCATION:Magnolia Hill Estate\, 1840 Magnolia Lane\, Savannah\, Georgia
+DESCRIPTION:Guests arrive at 3:30 pm\, ceremony at 4:00 pm. Kindly reply by May 1.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Madison & Tyler wedding is tomorrow
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT3H
+ACTION:DISPLAY
+DESCRIPTION:Madison & Tyler wedding starts in 3 hours
+END:VALARM
+END:VEVENT
+END:VCALENDAR

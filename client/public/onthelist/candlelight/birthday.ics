@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//invitations agency//template 28//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:evelyn-30-20271120@invitations-agency
+DTSTAMP:20261102T120000Z
+DTSTART:20271120T193000
+DTEND:20271121T010000
+SUMMARY:Evelyn turns thirty
+LOCATION:The Vault at Marlowe House\, 18 Charlton Street\, New York
+DESCRIPTION:Champagne at 7:30 pm\, dinner at 8:15. Red\, wine or black.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Evelyn birthday dinner is tomorrow
+END:VALARM
+END:VEVENT
+END:VCALENDAR

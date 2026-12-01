@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en" class="is-intro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aurelia &amp; Sebastian, 12.06.2027 · The Ruby Hour</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Aurelia and Sebastian are getting married. Saturday, 12 June 2027, The Hartwell Ballroom, Chicago.">
+<meta name="theme-color" content="#1a0207">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta property="og:title" content="Aurelia &amp; Sebastian are getting married">
+<meta property="og:description" content="Saturday, 12 June 2027 · The Hartwell Ballroom, Chicago">
+<meta property="og:image" content="https://invitations-agency.netlify.app/template-24/media/og.jpg">
+<meta property="og:url" content="https://invitations-agency.netlify.app/template-24/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="media/film-ruby-first.jpg?v=2" as="image">
+<link rel="preload" href="fonts/Corinthia-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/CormorantGaramond-normal-2.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Corinthia";src:url(fonts/Corinthia-normal-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Gilda";src:url(fonts/GildaDisplay-normal-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Cormorant";src:url(fonts/CormorantGaramond-normal-2.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Cormorant";src:url(fonts/CormorantGaramond-italic-1.woff2) format("woff2");font-style:italic;font-weight:300 700;font-display:swap}
+@font-face{font-family:"Albert";src:url(fonts/AlbertSans-normal-400-600.woff2) format("woff2");font-weight:400 600;font-display:swap}
+
+:root{
+  --night:#1a0207; --cherry:#2c050c; --velvet:#4a0915; --ruby:#8f1426; --garnet:#b3263a;
+  --gold:#d9b47c; --gold2:#f3dcae; --pearl:#f7eee6; --ink:#3b0710;
+  --script:"Corinthia","Snell Roundhand",cursive; --disp:"Gilda","Didot",serif; --serif:"Cormorant","Garamond",serif; --sans:"Albert",system-ui,sans-serif;
+  --pad:22px; --col:400px; --ease:cubic-bezier(.2,.7,.2,1); --spring:cubic-bezier(.3,1.45,.5,1);
+  /* бумага: ровный тёплый лист с едва заметным зерном */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .28 0 0 0 0 .22 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper:var(--grain) 0 0/220px,linear-gradient(170deg,#fdf9f4,#f3eae0);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--night);overflow-x:hidden;overflow-x:clip}
+body{margin:0;background:var(--night);color:var(--pearl);font:400 18px/1.6 var(--serif);overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
+html.is-intro,html.is-intro body{overflow:hidden;height:100%}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+a{color:inherit}
+a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font:inherit!important}
+p{margin:0}
+
+/* ===== 0 · Заставка: стена блесток. Гость дует в телефон или нажимает, блестки осыпаются, занавес открывает пару ===== */
+.intro{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#120104;color:var(--pearl);-webkit-tap-highlight-color:transparent;cursor:pointer}
+.intro.is-go{cursor:default}
+.intro__blur{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.45) saturate(1.2)}
+.intro__box{position:absolute;inset:0;overflow:hidden}
+.intro__v,.intro__still,.intro__last{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.intro__last{opacity:0;transition:opacity .4s}
+.intro__seq{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.intro.is-seq .intro__seq{opacity:1}
+.intro.is-still .intro__last{opacity:1}
+/* стоп кадр плавно уступает место видео */
+.intro__still{transition:opacity .4s ease}
+.intro.is-playing .intro__still{opacity:0}
+@media (min-aspect-ratio:3/4){
+  .intro__box{left:50%;right:auto;width:56.25vh;transform:translateX(-50%);box-shadow:0 0 80px 30px rgba(18,1,4,.9)}
+}
+.intro__veil{position:absolute;inset:0;pointer-events:none;transition:opacity .8s;background:radial-gradient(90% 26% at 50% 12%,rgba(18,1,4,.72),transparent 70%),radial-gradient(100% 32% at 50% 84%,rgba(18,1,4,.8),transparent 72%)}
+.intro.is-go .intro__veil{opacity:0}
+.intro__top,.intro__hint{position:absolute;left:0;right:0;text-align:center;pointer-events:none;padding:0 18px;transition:opacity .6s ease,transform .9s var(--ease)}
+.intro__top{top:calc(9svh + env(safe-area-inset-top))}
+.intro__for{font:italic 400 21px/1.3 var(--serif);text-shadow:0 2px 14px rgba(20,0,4,.9)}
+.intro__mono{display:block;margin:14px auto 0;font:400 13px/1 var(--disp);letter-spacing:.5em;padding-left:.5em;color:var(--gold2)}
+.intro__hint{bottom:calc(92px + env(safe-area-inset-bottom))}
+.intro__blow{font:400 clamp(54px,15.5vw,92px)/.86 var(--script);color:#fff7ef;text-shadow:0 0 18px rgba(255,190,160,.5),0 4px 30px rgba(30,0,6,.9)}
+.intro__or{margin-top:12px;font:italic 400 18px/1.4 var(--serif);text-shadow:0 2px 12px rgba(20,0,4,.95);opacity:.92}
+.meter{width:min(160px,42vw);height:2px;margin:16px auto 0;border-radius:2px;background:rgba(255,240,230,.2);overflow:hidden;opacity:0;transition:opacity .4s}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#fff3dc);transform-origin:0 50%;transform:scaleX(var(--blow,0))}
+.intro.is-mic .meter{opacity:1}
+.mic{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;border-radius:999px;white-space:nowrap;
+  border:1px solid rgba(243,220,174,.55);background:rgba(26,2,7,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff4ea;font:500 13px/1 var(--sans);letter-spacing:.03em;cursor:pointer;transition:opacity .5s}
+.mic svg{width:16px;height:16px;flex:none}
+.mic[hidden]{display:none}
+.intro.is-mic .mic,.intro.is-go .mic{opacity:0;pointer-events:none}
+.intro.is-go .intro__top,.intro.is-go .intro__hint{opacity:0;pointer-events:none}
+.intro.is-go .intro__top{transform:translateY(-16px)}
+.intro.is-go .intro__hint{transform:translateY(16px)}
+/* имена появляются, как только занавес начинает раскрываться */
+.intro__shade{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.6s ease;
+  background:linear-gradient(180deg,rgba(18,1,4,.82) 0%,rgba(18,1,4,.42) 32%,transparent 52%,transparent 80%,rgba(18,1,4,.6) 100%)}
+.hero{position:absolute;left:0;right:0;top:calc(6.5svh + env(safe-area-inset-top));text-align:center;padding:0 16px;pointer-events:none}
+.hero__tog{font:italic 400 18px/1.4 var(--serif);opacity:0;transform:translateY(10px)}
+.hero__names{margin:12px 0 0;font:400 clamp(70px,21vw,124px)/.8 var(--script);font-weight:400;color:#fff6ee;text-shadow:0 0 24px rgba(255,170,150,.35),0 6px 30px rgba(20,0,4,.7)}
+.hero__names span{display:block}
+.hero__n{clip-path:inset(-30% 100% -40% 0);transition:clip-path 2s cubic-bezier(.45,.05,.3,1)}
+.hero__amp{margin:4px 0 2px;font:italic 500 .5em/1 var(--serif);color:var(--gold2);opacity:0;transform:scale(.6);transition:opacity .9s,transform 1.2s var(--spring)}
+.hero__inv{margin-top:14px;font:italic 400 18px/1.4 var(--serif);opacity:0;transform:translateY(10px)}
+.hero__date{margin-top:20px;opacity:0;font:400 20px/1 var(--disp);letter-spacing:.32em;padding-left:.32em;color:var(--gold2)}
+.hero__place{margin-top:8px;opacity:0;font:italic 400 17px/1.4 var(--serif)}
+.intro.is-names .intro__shade{opacity:1}
+.intro.is-names .hero__tog{opacity:.92;transform:none;transition:opacity 1s ease .1s,transform 1s var(--ease) .1s}
+.intro.is-names .hero__n{clip-path:inset(-30% -8% -40% -8%)}
+.intro.is-names .hero__n--1{transition-delay:.4s}
+.intro.is-names .hero__amp{opacity:1;transform:none;transition-delay:1.5s}
+.intro.is-names .hero__n--2{transition-delay:1.7s}
+.intro.is-names .hero__inv{opacity:.92;transform:none;transition:opacity 1s ease 3s,transform 1s var(--ease) 3s}
+.intro.is-names .hero__date,.intro.is-names .hero__place{opacity:.95;transition:opacity 1.2s ease 3.5s}
+
+/* ===== секции и плавные стыки ===== */
+.sec{position:relative;padding:104px 0 112px}
+.wrap{max-width:calc(var(--col) + 2 * var(--pad));margin:0 auto;padding:0 var(--pad);text-align:center;position:relative;z-index:2}
+.s-silk{background:#4a0915 url(media/silk.jpg) center/cover;color:var(--pearl)}
+.s-velvet{background:#2c050c url(media/velvet.jpg) 0 0/420px;background-blend-mode:multiply;color:var(--pearl)}
+.s-night{background:var(--night);color:var(--pearl)}
+.s-pearl{background:#f4e9e1 url(media/emboss.jpg) center/640px;color:var(--ink)}
+.s-pearl::before{content:"";position:absolute;inset:0;background:rgba(247,238,230,.74);pointer-events:none}
+/* тёмные блоки перетекают друг в друга: сверху и снизу ткань уходит в ночь */
+.s-silk::after,.s-velvet::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(var(--night),transparent 110px,transparent calc(100% - 110px),var(--night)),radial-gradient(120% 70% at 50% 45%,transparent 35%,rgba(18,1,4,.5))}
+/* светлые блоки окаймлены настоящим кружевом */
+.lace{position:absolute;left:0;right:0;height:64px;z-index:3;pointer-events:none;background:url(media/lace-trim.webp) center top/auto 64px repeat-x;filter:drop-shadow(0 3px 4px rgba(20,0,4,.35))}
+.lace--top{top:-50px;transform:scaleY(-1)}
+.lace--bot{bottom:-50px}
+
+.t{margin:0;font:400 clamp(60px,17vw,84px)/.9 var(--script);font-weight:400}
+.rv.t{clip-path:inset(-30% 100% -50% 0);transition:clip-path 1.9s cubic-bezier(.45,.05,.3,1)}
+.rv.t.is-in{clip-path:inset(-30% -10% -50% -10%)}
+.sub{margin-top:10px;font:italic 400 18px/1.45 var(--serif);opacity:.85}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform 1.1s var(--ease)}
+.rv.t{opacity:1;transform:none}
+.rv.is-in{opacity:1;transform:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;border-radius:999px;border:1px solid currentColor;background:none;
+  font:500 13px/1 var(--sans);letter-spacing:.08em;text-decoration:none;cursor:pointer;transition:background .3s,color .3s,transform .2s}
+.btn:active{transform:scale(.97)}
+.btn--gold{border:0;color:#2a0409;background:linear-gradient(135deg,#f6e2bb 0%,#d6ae73 45%,#f3dcae 70%,#b88b52 100%);box-shadow:0 10px 24px -12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn--wide{width:100%}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* ===== 2 · Письмо выходит из бордового кружевного конверта ===== */
+.letter{padding:70px 0 96px;overflow:clip}
+.env{position:relative;width:min(330px,84vw);aspect-ratio:896/997;margin:0 auto}
+.env__back,.env__front{position:absolute;inset:0;background:url(media/envelope-bordeaux.webp) center/100% 100% no-repeat;pointer-events:none}
+.env__back{z-index:1;filter:drop-shadow(0 26px 30px rgba(10,0,2,.6))}
+.env__front{z-index:3;clip-path:polygon(0 39.5%,4% 40%,46% 59.5%,50% 61.5%,54% 59.5%,96% 38.5%,100% 38%,100% 100%,0 100%)}
+.note{position:absolute;z-index:2;left:13%;right:13%;top:12%;padding:40px 18px 26px;background:var(--paper);color:var(--ink);text-align:center;
+  box-shadow:0 18px 30px -18px rgba(10,0,2,.7);transform:translateY(var(--rise,0px));clip-path:inset(-200px -40px var(--cut,0px) -40px);transition:transform 2.4s cubic-bezier(.55,0,.15,1)}
+.note::before{content:"";position:absolute;inset:7px;border:1px solid rgba(143,20,38,.2);pointer-events:none}
+.note h2{margin:0;font:400 46px/.95 var(--script);font-weight:400;color:var(--ruby)}
+.letter__txt{margin-top:14px;font:400 17px/1.58 var(--serif)}
+.letter__sig{margin-top:14px;font:400 38px/1 var(--script);color:var(--ruby)}
+.note__pin{position:absolute;left:3px;top:1px;width:50px;transform:rotate(-14deg);-webkit-mask:linear-gradient(117deg,#000 72%,transparent 72.5%);mask:linear-gradient(117deg,#000 72%,transparent 72.5%);filter:drop-shadow(2px 4px 3px rgba(40,0,8,.35))}
+.note__hole{position:absolute;left:38px;top:22px;width:4px;height:2px;border-radius:50%;background:rgba(59,7,16,.35);transform:rotate(-30deg)}
+
+/* ===== 3 · Календарь: перекидной, несколько месяцев до нашего ===== */
+.dsec{height:calc(100svh + var(--n,4) * 22svh + 14svh + 70px);padding:0 0 70px}
+.dstage{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) var(--pad) 20px;overflow:hidden;z-index:2}
+.dstage .t{font-size:clamp(56px,15vw,78px)}
+.dstage .sub{margin-top:4px}
+.desk{position:relative;z-index:0;width:min(74vw,290px,40svh);aspect-ratio:5/6;margin-top:max(40px,5svh);perspective:1100px;perspective-origin:50% -20%}
+.desk__board{position:absolute;inset:-10px -10px -14px;border-radius:6px;background:#3a0711 url(media/velvet.jpg) center/300px;background-blend-mode:multiply;box-shadow:0 30px 50px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(217,180,124,.35)}
+.pg{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;transform:rotateX(calc(var(--a,0) * 1deg));will-change:transform}
+.pg__f,.pg__b{position:absolute;inset:0;opacity:var(--o,1);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:2px 2px 4px 4px}
+.pg__f{background:var(--paper);color:var(--ink);padding:16% 9% 7%;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.pg__f::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,0,8,var(--sh,0)),transparent 70%);pointer-events:none;border-radius:inherit}
+.pg__b{transform:rotateX(180deg);background:#e6dbcf}
+.pg__m{font:400 clamp(30px,10vw,40px)/1 var(--disp);letter-spacing:.06em}
+.pg__y{margin-top:6px;font:500 10.5px/1 var(--sans);letter-spacing:.42em;padding-left:.42em;color:var(--ruby)}
+.pg__g{display:grid;grid-template-columns:repeat(7,1fr);width:100%;margin-top:10%;gap:1px 0;font:500 clamp(12px,3.4vw,14px)/1 var(--serif)}
+.pg__g b{font:500 8.5px/1 var(--sans);letter-spacing:.08em;opacity:.5;padding-bottom:7px}
+.pg__g span{position:relative;display:grid;place-items:center;height:clamp(22px,6.2vw,28px)}
+.pg__g .is-we{color:var(--ruby)}
+.pg__g .day{font-weight:700;color:var(--ruby)}
+.ring{position:absolute;left:50%;top:50%;width:200%;height:170%;transform:translate(-46%,-46%) rotate(-6deg);overflow:visible;pointer-events:none}
+.ring path{fill:none;stroke:#b3263a;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s cubic-bezier(.6,0,.2,1)}
+.desk.is-landed .ring path{stroke-dashoffset:0}
+.desk__head{position:absolute;left:-10px;right:-10px;top:-24px;height:38px;z-index:60;border-radius:5px 5px 2px 2px;background:#3a0711 url(media/velvet.jpg) center/300px;background-blend-mode:multiply;
+  box-shadow:0 6px 10px -4px rgba(0,0,0,.6),inset 0 0 0 1px rgba(217,180,124,.4);display:grid;place-items:center;font:400 12px/1 var(--disp);letter-spacing:.5em;padding-left:.5em;color:var(--gold2)}
+.desk__head::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:1px;background:rgba(217,180,124,.35)}
+/* жемчужная нить лежит на углу календаря */
+.desk__pearls{position:absolute;left:-44px;bottom:-74px;width:104px;z-index:-1;transform:rotate(-14deg);filter:drop-shadow(0 6px 6px rgba(0,0,0,.5));pointer-events:none}
+.dinfo{margin-top:max(76px,8svh);text-align:center;opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform 1s var(--ease)}
+.dstage.is-landed .dinfo{opacity:1;transform:none}
+.dinfo__d{font:italic 400 19px/1.45 var(--serif)}
+.dinfo__d b{display:block;font:400 24px/1.2 var(--disp);font-style:normal;letter-spacing:.06em;color:var(--gold2);margin-bottom:4px}
+.dinfo .btn{margin-top:18px}
+
+/* ===== 4 · Вечер ===== */
+.eve{position:relative;margin:46px auto 0;max-width:340px;text-align:left;--pl:0}
+.eve__line{position:absolute;left:84px;top:8px;bottom:8px;width:1px;background:rgba(59,7,16,.15)}
+.eve__line i{position:absolute;inset:0;background:linear-gradient(var(--gold),var(--ruby));transform-origin:top;transform:scaleY(var(--pl))}
+.eve ol{margin:0;padding:0;list-style:none}
+.eve li{display:grid;grid-template-columns:84px 1fr;align-items:start;padding:14px 0 18px}
+.eve time{font:400 26px/1 var(--disp);color:var(--ruby);padding-top:6px}
+.eve time small{display:block;margin-top:5px;font:500 9.5px/1 var(--sans);letter-spacing:.3em;opacity:.6;color:var(--ink)}
+.eve__tx{padding-left:26px;opacity:.28;transform:translateX(8px);transition:opacity .6s,transform .8s var(--ease)}
+.eve li.is-lit .eve__tx{opacity:1;transform:none}
+.eve__tx b{display:block;font:400 42px/.95 var(--script);font-weight:400}
+.eve__tx span{display:block;margin-top:2px;font:400 17px/1.45 var(--serif)}
+
+/* ===== 5 · Место ===== */
+.arch{position:relative;width:min(78vw,290px);aspect-ratio:3/4;margin:38px auto 0}
+.arch__in{position:absolute;inset:0;border-radius:999px 999px 4px 4px;overflow:hidden}
+.arch__in img{width:100%;height:100%;object-fit:cover;transform:scale(1.14);transition:transform 2.6s var(--ease)}
+.arch.is-in .arch__in img{transform:scale(1)}
+.arch::before{content:"";position:absolute;inset:-12px;border:1px solid rgba(217,180,124,.6);border-radius:999px 999px 8px 8px}
+.v-name{margin-top:40px;font:400 30px/1.15 var(--disp);letter-spacing:.04em;color:var(--gold2)}
+.v-addr{margin-top:10px;font:italic 400 18px/1.5 var(--serif);opacity:.88}
+.v-acts{display:flex;flex-direction:column;gap:10px;margin:26px auto 0;max-width:300px}
+.v-map{position:relative;margin-top:26px;border-radius:12px;overflow:hidden;aspect-ratio:4/3;border:1px solid rgba(217,180,124,.35);background:#24030a}
+.map{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(1) sepia(.4) hue-rotate(-30deg) saturate(1.5) brightness(.8) contrast(1.05);opacity:0;transition:opacity .8s}
+.map.is-ready{opacity:.9}
+.v-how{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px;text-align:left}
+.v-how b{display:block;font:400 34px/1 var(--script);font-weight:400;color:var(--gold2)}
+.v-how p{margin-top:4px;font:400 16px/1.45 var(--serif);opacity:.88}
+
+/* ===== 6 · Дресс-код: ткани вечера и палитра атласом ===== */
+.fab{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:34px}
+.fab figure{margin:0;position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:3px;box-shadow:0 18px 30px -20px rgba(0,0,0,.9)}
+.fab figure::after{content:"";position:absolute;inset:6px;border:1px solid rgba(243,220,174,.35);pointer-events:none}
+.fab img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 2.4s var(--ease)}
+.fab.is-in img{transform:none}
+.fab figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 8px 12px;font:400 34px/1 var(--script);color:#fff6ee;background:linear-gradient(transparent,rgba(26,2,7,.7))}
+.fab figure:nth-child(4) figcaption{background:linear-gradient(transparent,rgba(26,2,7,.5))}
+.pal{display:flex;justify-content:center;gap:12px;margin:34px 0 0;padding:0;list-style:none}
+.pal li{display:flex;flex-direction:column;align-items:center;gap:9px;width:58px}
+.pal button{position:relative;width:52px;height:52px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--c);overflow:hidden;
+  box-shadow:0 8px 16px -8px rgba(0,0,0,.8),0 0 0 1px rgba(243,220,174,.4);transition:transform .4s var(--spring)}
+/* настоящий атлас поверх цвета: складки и блики ткани */
+.pal button::before{content:"";position:absolute;inset:0;background:url(media/silk.jpg) center/180%;filter:grayscale(1) contrast(1.5) brightness(1.9);mix-blend-mode:soft-light;opacity:.95}
+.pal button[aria-pressed="true"]{transform:scale(1.14);box-shadow:0 8px 16px -8px rgba(0,0,0,.8),0 0 0 2px var(--night),0 0 0 3px var(--gold2)}
+.pal span{font:italic 400 15px/1.1 var(--serif);opacity:.85}
+.dc{margin:34px 0 0;text-align:left;display:flex;flex-direction:column;gap:16px}
+.dc div{padding-top:16px;border-top:1px solid rgba(217,180,124,.25)}
+.dc dt{font:400 30px/1 var(--script);color:var(--gold2)}
+.dc dd{margin:4px 0 0;font:400 17px/1.5 var(--serif)}
+
+/* ===== 7 · Пожелания: листы бумаги на жемчужной булавке ===== */
+.wish{display:flex;flex-direction:column;gap:30px;margin-top:40px}
+.wcard{position:relative;padding:34px 26px 30px;background:var(--paper);color:var(--ink);box-shadow:0 22px 36px -24px rgba(59,7,16,.55),0 1px 2px rgba(59,7,16,.08);border-radius:2px}
+.wcard::before{content:"";position:absolute;inset:8px;border:1px solid rgba(143,20,38,.18);pointer-events:none}
+.wcard h3{margin:0;font:400 44px/1 var(--script);font-weight:400;color:var(--ruby)}
+.wcard p{margin-top:10px;font:400 17.5px/1.55 var(--serif)}
+
+/* ===== 8 · Анкета ===== */
+.rsvp{position:relative;margin-top:10px;padding:44px 22px 30px;background:var(--paper);color:var(--ink);text-align:left;box-shadow:0 30px 50px -30px rgba(0,0,0,.9)}
+.rsvp::before{content:"";position:absolute;inset:8px;border:1px solid rgba(143,20,38,.2);pointer-events:none}
+.rsvp>.t,.rsvp>.sub{text-align:center}
+.rsvp .t{font-size:58px;color:var(--ruby)}
+form{margin-top:24px}
+.f{margin:0 0 22px;padding:0;border:0;min-width:0}
+.f label,.f legend{display:block;padding:0;margin-bottom:8px;font:500 16.5px/1.4 var(--serif)}
+.f small{display:block;margin-top:6px;font:italic 400 15px/1.4 var(--serif);opacity:.7}
+.in{width:100%;border:0;border-bottom:1px solid rgba(59,7,16,.35);background:transparent;padding:10px 2px;font:400 18px/1.3 var(--serif);color:var(--ink);border-radius:0;transition:border-color .3s}
+.in:focus{outline:none;border-bottom-color:var(--ruby)}
+textarea.in{min-height:84px;resize:vertical;border:1px solid rgba(59,7,16,.28);border-radius:3px;padding:10px}
+.choice{display:flex;flex-direction:column;gap:11px}
+.choice--two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.choice label{display:flex;align-items:center;gap:11px;margin:0;font:400 17.5px/1.3 var(--serif);cursor:pointer}
+.choice input{appearance:none;-webkit-appearance:none;flex:none;width:19px;height:19px;margin:0;border:1px solid rgba(59,7,16,.55);border-radius:50%;display:grid;place-items:center;transition:background .2s}
+.choice input[type=checkbox]{border-radius:3px}
+.choice input::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--pearl);transform:scale(0);transition:transform .3s var(--spring)}
+.choice input[type=checkbox]::after{border-radius:1px}
+.choice input:checked{background:var(--ruby);border-color:var(--ruby)}
+.choice input:checked::after{transform:scale(1)}
+.err{margin-top:6px;font:400 15px/1.4 var(--serif);color:#a3152b}
+.only-yes{display:none}
+.rsvp[data-come="yes"] .only-yes{display:block;animation:in .6s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.rsvp .btn--wide{color:var(--pearl);background:var(--ruby);border-color:var(--ruby)}
+.done{display:none;text-align:center;margin-top:16px}
+.rsvp.is-sent form{display:none}
+.rsvp.is-sent .done{display:block;animation:in .7s var(--ease)}
+.done .p{font:400 18px/1.55 var(--serif)}
+.done .btns{margin-top:14px}
+.done .btn{color:var(--ink)}
+.ticket{margin:22px auto 16px;max-width:300px;background:#2c050c url(media/velvet.jpg) center/300px;background-blend-mode:multiply;color:var(--pearl);border-radius:10px;padding:22px 18px;position:relative;text-align:center}
+.ticket::before{content:"";position:absolute;inset:6px;border:1px solid rgba(217,180,124,.5);border-radius:6px;pointer-events:none}
+.ticket__h{font:italic 400 16px/1 var(--serif);color:var(--gold2)}
+.ticket__name{display:block;margin-top:8px;font:400 46px/1 var(--script)}
+.ticket__plus{display:block;margin-top:4px;font:italic 400 16px/1.4 var(--serif);opacity:.85}
+.ticket__grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
+.ticket__grid .w{grid-column:span 2}
+.ticket__grid dt{font:italic 400 14px/1 var(--serif);opacity:.7}
+.ticket__grid dd{margin:5px 0 0;font:400 17px/1.3 var(--disp)}
+
+/* ===== 9 · Вопросы ===== */
+.faq{text-align:left;margin-top:28px}
+.faq details{border-top:1px solid rgba(217,180,124,.28)}
+.faq details:last-child{border-bottom:1px solid rgba(217,180,124,.28)}
+.faq summary{list-style:none;cursor:pointer;padding:18px 34px 18px 0;position:relative;font:500 19px/1.4 var(--serif)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;border-right:1px solid var(--gold);border-bottom:1px solid var(--gold);transform:translateY(-70%) rotate(45deg);transition:transform .3s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+.faq details p{padding:0 0 18px;font:400 17.5px/1.55 var(--serif);opacity:.88;animation:in .5s var(--ease)}
+
+/* ===== 10 · До встречи: сцена с бархатным занавесом ===== */
+.closing{min-height:100svh;padding:110px 0 120px;display:flex;align-items:center;background:#1a0207 url(media/stage.jpg) center 30%/cover}
+.closing::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--night),rgba(26,2,7,.35) 30%,rgba(26,2,7,.45) 70%,var(--night))}
+.closing .wrap{width:100%}
+.cd{display:flex;justify-content:center;gap:4px;margin-top:26px}
+.cd div{min-width:76px}
+.cd b{display:block;font:400 46px/1 var(--disp);font-weight:400;font-variant-numeric:tabular-nums;color:var(--gold2)}
+.cd span{display:block;margin-top:8px;font:italic 400 16px/1 var(--serif);opacity:.8}
+.cd i{font:400 32px/1 var(--disp);opacity:.35;padding-top:5px;font-style:normal}
+.love{margin-top:44px}
+.love p{font:italic 400 19px/1.4 var(--serif);opacity:.85}
+.love .s{margin-top:4px;font:400 66px/.9 var(--script);opacity:1;font-style:normal}
+.love .s em{display:block;margin:4px 0;font:italic 500 .45em/1 var(--serif);color:var(--gold2)}
+
+.made{display:block;text-align:center;font:400 12px/1.6 var(--sans);letter-spacing:.06em;color:rgba(247,238,230,.6);padding:24px var(--pad) calc(96px + env(safe-area-inset-bottom));background:var(--night)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));transform:translateY(130%);transition:transform .45s var(--ease);display:flex;justify-content:center;pointer-events:none}
+.dock.is-on{transform:none}
+.dock .btn{width:100%;max-width:400px;pointer-events:auto}
+
+@media (prefers-reduced-motion:reduce){
+  .rv{opacity:1!important;transform:none!important;clip-path:none!important}
+  .note{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- 0 · Заставка: стена из блесток. Гость дует в телефон (или нажимает), блестки осыпаются, открывается занавес, пара танцует -->
+<header class="intro" id="intro" role="button" tabindex="0" aria-label="A wall of red glitter. Blow on your phone or tap to open the invitation from Aurelia and Sebastian" data-block="intro" data-block-name="0 · Заставка: блестки">
+  <img class="intro__blur" src="media/film-ruby-first.jpg?v=2" alt="" aria-hidden="true">
+  <div class="intro__box">
+    <video class="intro__v" id="film" poster="media/film-ruby-first.jpg?v=2" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="Red glitter falls away, the velvet curtain opens and Aurelia and Sebastian dance in a beam of light"></video>
+    <img class="intro__still" src="media/film-ruby-first.jpg?v=2" alt="" aria-hidden="true">
+    <canvas class="intro__seq" id="anim" aria-hidden="true"></canvas>
+    <img class="intro__last" src="media/film-ruby-last.jpg" alt="" aria-hidden="true">
+  </div>
+  <div class="intro__shade" aria-hidden="true"></div>
+  <div class="intro__veil" aria-hidden="true"></div>
+
+  <div class="intro__top">
+    <p class="intro__for" id="introFor">An invitation is hiding under the glitter</p>
+    <span class="intro__mono">A &amp; S</span>
+  </div>
+  <div class="intro__hint">
+    <p class="intro__blow" id="introBlow">Blow on the glitter</p>
+    <p class="intro__or" id="introOr">or simply tap</p>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+  </div>
+  <button class="mic" id="mic" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <span id="micT">Tap here, then blow</span>
+  </button>
+
+  <div class="hero" aria-live="polite">
+    <p class="hero__tog" id="heroFor">Together with their families</p>
+    <h1 class="hero__names"><span class="hero__n hero__n--1">Aurelia</span><span class="hero__amp">&amp;</span><span class="hero__n hero__n--2">Sebastian</span></h1>
+    <p class="hero__inv">invite you to celebrate their wedding</p>
+    <p class="hero__date">12 06 2027</p>
+    <p class="hero__place">The Hartwell Ballroom, Chicago</p>
+  </div>
+</header>
+
+<main id="page">
+
+  <!-- 2 · Письмо: бордовый кружевной конверт, при прокрутке письмо поднимается из кармана -->
+  <section class="sec s-silk letter" id="letter" data-block="letter" data-block-name="2 · Письмо из конверта">
+    <div class="wrap">
+      <div class="env" id="env">
+        <div class="env__back"></div>
+        <article class="note" id="note">
+          <img class="note__pin" src="media/pearl-pin.webp" alt="" aria-hidden="true"><span class="note__hole" aria-hidden="true"></span>
+          <h2 id="dear">Dear family and friends</h2>
+          <p class="letter__txt">We have waited for this evening for a long time and we would love to spend it with the people we hold closest. Please join us for a night of music, candlelight and dancing as we promise each other forever.</p>
+          <p class="letter__sig">Aurelia &amp; Sebastian</p>
+        </article>
+        <div class="env__front"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Календарь: настольный перекидной, прокрутка листает месяцы до июня, дата обводится -->
+  <section class="sec s-velvet dsec" id="date" data-block="calendar" data-block-name="3 · Перекидной календарь">
+    <div class="dstage" id="dstage">
+      <h2 class="t rv">Save the date</h2>
+      <p class="sub rv">Turn the pages to our day</p>
+      <div class="desk" id="desk" role="img" aria-label="Calendar for June 2027 with Saturday the twelfth circled">
+        <div class="desk__board"></div>
+        <div id="pages"></div>
+        <div class="desk__head" aria-hidden="true">A &amp; S</div>
+        <img class="desk__pearls" src="media/pearls-strand.webp" alt="" aria-hidden="true">
+      </div>
+      <div class="dinfo">
+        <p class="dinfo__d"><b>Saturday, 12 June 2027</b>welcome drinks at half past five</p>
+        <button class="btn btn--gold" id="calAdd" type="button">Add to my calendar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Вечер -->
+  <section class="sec s-pearl" data-block="plan" data-block-name="4 · Программа вечера">
+    <span class="lace lace--top" aria-hidden="true"></span>
+    <div class="wrap">
+      <h2 class="t rv" style="color:var(--ruby)">The evening</h2>
+      <p class="sub rv">How the night will unfold</p>
+      <div class="eve" id="eve">
+        <span class="eve__line" aria-hidden="true"><i></i></span>
+        <ol>
+          <li><time>5:30<small>PM</small></time><div class="eve__tx"><b>Welcome</b><span>Champagne and a string quartet in the foyer</span></div></li>
+          <li><time>6:00<small>PM</small></time><div class="eve__tx"><b>Ceremony</b><span>Our vows beneath the crystal chandelier</span></div></li>
+          <li><time>7:00<small>PM</small></time><div class="eve__tx"><b>Dinner</b><span>Seven courses by candlelight</span></div></li>
+          <li><time>9:00<small>PM</small></time><div class="eve__tx"><b>First dance</b><span>Then the floor belongs to everyone</span></div></li>
+          <li><time>11:30<small>PM</small></time><div class="eve__tx"><b>Sparklers</b><span>A golden farewell on the terrace</span></div></li>
+        </ol>
+      </div>
+    </div>
+    <span class="lace lace--bot" aria-hidden="true"></span>
+  </section>
+
+  <!-- 5 · Место -->
+  <section class="sec s-night" data-block="venue" data-block-name="5 · Место">
+    <div class="wrap">
+      <h2 class="t rv">Where</h2>
+      <figure class="arch rv"><div class="arch__in"><img src="media/table-red.jpg" alt="A long candlelit dinner table" loading="lazy"></div></figure>
+      <p class="v-name rv">The Hartwell Ballroom</p>
+      <p class="v-addr rv">88 Lakeshore Drive, Chicago, Illinois</p>
+      <div class="v-acts rv">
+        <a class="btn btn--gold" id="route" href="https://www.google.com/maps/search/?api=1&amp;query=Chicago" target="_blank" rel="noopener">Get directions</a>
+      </div>
+      <div class="v-map rv"><iframe class="map" id="map" title="Map: The Hartwell Ballroom" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe></div>
+      <div class="v-how rv">
+        <div><b>By car</b><p>Valet parking at the main entrance all evening.</p></div>
+        <div><b>Stay</b><p>Rooms are held for our guests at the Hartwell Hotel upstairs.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Дресс-код: два образа в арке, палитра атласом -->
+  <section class="sec s-silk" data-block="dress" data-block-name="6 · Дресс-код">
+    <div class="wrap">
+      <h2 class="t rv">Dress code</h2>
+      <p class="sub rv" id="swName">Black tie, in fabrics that catch the candlelight</p>
+      <div class="fab rv">
+        <figure><img src="media/silk.jpg" alt="Bordeaux satin" loading="lazy"><figcaption>Satin</figcaption></figure>
+        <figure><img src="media/velvet.jpg" alt="Red velvet" loading="lazy"><figcaption>Velvet</figcaption></figure>
+        <figure><img src="media/fabric-sequins.jpg" alt="Ruby sequins" loading="lazy"><figcaption>Sequins</figcaption></figure>
+        <figure><img src="media/fabric-pearls.jpg" alt="Ivory silk trimmed with pearls" loading="lazy"><figcaption>Pearls</figcaption></figure>
+      </div>
+      <ul class="pal rv" id="sw" aria-label="Our colours">
+        <li><button type="button" style="--c:#16060b" aria-pressed="false" data-n="Midnight" aria-label="Midnight"></button><span>Midnight</span></li>
+        <li><button type="button" style="--c:#5a0814" aria-pressed="false" data-n="Bordeaux" aria-label="Bordeaux"></button><span>Bordeaux</span></li>
+        <li><button type="button" style="--c:#a3172d" aria-pressed="false" data-n="Ruby" aria-label="Ruby"></button><span>Ruby</span></li>
+        <li><button type="button" style="--c:#cfa56d" aria-pressed="false" data-n="Champagne" aria-label="Champagne"></button><span>Champagne</span></li>
+        <li><button type="button" style="--c:#e2bdb5" aria-pressed="false" data-n="Blush" aria-label="Blush"></button><span>Blush</span></li>
+      </ul>
+      <dl class="dc rv">
+        <div><dt>For her</dt><dd>Floor length gowns in satin, velvet or sequins. Pearls are welcome.</dd></div>
+        <div><dt>For him</dt><dd>A tuxedo or a dark suit with a bow tie.</dd></div>
+        <div><dt>Kindly avoid</dt><dd>White and ivory, saved for the bride.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 7 · Пожелания -->
+  <section class="sec s-pearl" data-block="details" data-block-name="7 · Пожелания">
+    <span class="lace lace--top" aria-hidden="true"></span>
+    <div class="wrap">
+      <h2 class="t rv" style="color:var(--ruby)">A few wishes</h2>
+      <div class="wish">
+        <article class="wcard rv"><h3>Gifts</h3><p>Your presence is our favourite gift. If you would like to add something, a contribution to our honeymoon in Lake Como will make us very happy.</p></article>
+        <article class="wcard rv"><h3>An evening for grown ups</h3><p>We love your little ones, yet this night is planned for adults only.</p></article>
+        <article class="wcard rv"><h3>Unplugged vows</h3><p>Please keep your phones away during the ceremony. Our photographer will share every picture with you.</p></article>
+      </div>
+    </div>
+    <span class="lace lace--bot" aria-hidden="true"></span>
+  </section>
+
+  <!-- 8 · Анкета гостя -->
+  <section class="sec s-velvet" id="rsvp" data-block="rsvp" data-block-name="8 · Анкета гостя">
+    <div class="wrap">
+      <div class="rsvp" id="rsvpBox">
+        <h2 class="t">Will you join us?</h2>
+        <p class="sub">Kindly reply by the first of May</p>
+        <form id="form" novalidate>
+          <div class="f">
+            <label for="gName">Your full name</label>
+            <input class="in" id="gName" name="name" autocomplete="name" required aria-describedby="gNameErr">
+            <p class="err" id="gNameErr" hidden>Please write your name so we know who replied</p>
+          </div>
+          <fieldset class="f">
+            <legend>Will you come?</legend>
+            <div class="choice">
+              <label><input type="radio" name="come" value="yes"> Yes, with pleasure</label>
+              <label><input type="radio" name="come" value="no"> Sadly, I can’t come</label>
+              <label><input type="radio" name="come" value="later"> I’ll reply a little later</label>
+            </div>
+            <p class="err" id="comeErr" hidden>Please choose one option</p>
+          </fieldset>
+          <div class="only-yes">
+            <div class="f">
+              <label for="plus">Coming with me</label>
+              <input class="in" id="plus" name="plus" placeholder="Partner’s full name" autocomplete="off">
+              <small>Leave empty if you are coming alone</small>
+            </div>
+            <fieldset class="f">
+              <legend>Your main course</legend>
+              <div class="choice choice--two">
+                <label><input type="radio" name="menu" value="Beef"> Beef</label>
+                <label><input type="radio" name="menu" value="Fish"> Fish</label>
+                <label><input type="radio" name="menu" value="Vegetarian"> Vegetarian</label>
+                <label><input type="radio" name="menu" value="Vegan"> Vegan</label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="food">Allergies or dietary needs</label>
+              <input class="in" id="food" name="food" placeholder="For example, no nuts">
+            </div>
+            <fieldset class="f">
+              <legend>What would you like to drink?</legend>
+              <div class="choice choice--two">
+                <label><input type="checkbox" name="drink" value="Champagne"> Champagne</label>
+                <label><input type="checkbox" name="drink" value="Red wine"> Red wine</label>
+                <label><input type="checkbox" name="drink" value="White wine"> White wine</label>
+                <label><input type="checkbox" name="drink" value="Cocktails"> Cocktails</label>
+                <label><input type="checkbox" name="drink" value="Spirits"> Spirits</label>
+                <label><input type="checkbox" name="drink" value="No alcohol"> No alcohol</label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="song">A song that will get you dancing</label>
+              <input class="in" id="song" name="song" placeholder="Artist and song">
+            </div>
+          </div>
+          <div class="f">
+            <label for="msg">A note for the couple</label>
+            <textarea class="in" id="msg" name="msg"></textarea>
+          </div>
+          <button class="btn btn--wide" type="submit">Send my reply</button>
+        </form>
+        <div class="done" id="done" role="status" tabindex="-1">
+          <p class="p" id="doneP">We will send you a reminder a week before the wedding.</p>
+          <div class="ticket" id="ticket" hidden>
+            <span class="ticket__h">Admit</span>
+            <span class="ticket__name" id="tkName"></span>
+            <span class="ticket__plus" id="tkPlus"></span>
+            <dl class="ticket__grid">
+              <div><dt>Date</dt><dd>12.06.2027</dd></div>
+              <div><dt>Time</dt><dd>5:30 pm</dd></div>
+              <div class="w"><dt>Place</dt><dd>The Hartwell Ballroom</dd></div>
+            </dl>
+          </div>
+          <div class="btns"><button class="btn" id="again" type="button">Change my reply</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · Вопросы -->
+  <section class="sec s-night" data-block="faq" data-block-name="9 · Вопросы">
+    <div class="wrap">
+      <h2 class="t rv">Questions</h2>
+      <div class="faq rv">
+        <details><summary>Can I join for part of the evening?</summary><p>Of course. Mention the time you will arrive in your reply and we will keep your seat.</p></details>
+        <details><summary>Where can I stay?</summary><p>Rooms are held for our guests at the Hartwell Hotel upstairs. Write to our planner and she will book one for you.</p></details>
+        <details><summary>Is there a coat check?</summary><p>Yes, at the entrance to the ballroom all evening.</p></details>
+        <details><summary>Who can I call on the day?</summary><p>Our planner: <a href="tel:+10000000000">+1 000 000 0000</a>. She will look after you all evening.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · До встречи: таймер на фоне сцены с занавесом -->
+  <section class="sec closing" data-block="end" data-block-name="10 · До встречи">
+    <div class="wrap">
+      <h2 class="t rv">Until we meet</h2>
+      <div class="cd rv" role="timer" aria-label="Time until the wedding">
+        <div><b data-cd="d">0</b><span>days</span></div><i aria-hidden="true">:</i>
+        <div><b data-cd="h">0</b><span>hours</span></div><i aria-hidden="true">:</i>
+        <div><b data-cd="m">0</b><span>minutes</span></div>
+      </div>
+      <div class="love rv"><p>With love,</p><p class="s">Aurelia<em>&amp;</em>Sebastian</p></div>
+    </div>
+  </section>
+
+</main>
+<small class="made">Made with <a href="#" id="madeLink">invitations agency</a>. Want one like this?</small>
+
+<div class="dock" id="dock"><a class="btn btn--gold" href="#rsvp">Reply to the invitation</a></div>
+
+<script>
+/* Данные пары: менеджер меняет только этот объект */
+var EVENT={
+  start:'2027-06-12T17:30:00', end:'2027-06-13T00:30:00',   // местное время площадки
+  title:'Aurelia & Sebastian wedding',
+  place:'The Hartwell Ballroom, 88 Lakeshore Drive, Chicago, Illinois',
+  map:'41.8916,-87.6079',   // демо-точка в Чикаго
+  namesAt:2.2               // секунда ролика, когда занавес начинает раскрываться и появляются имена
+};
+
+(function(){
+  var H=document.documentElement, q=new URLSearchParams(location.search);
+  var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var clamp=function(v){return Math.max(0,Math.min(1,v));};
+  function buzz(ms){ try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){} }
+
+  /* именное приглашение: ?g=Olivia */
+  var guest=(q.get('g')||'').trim().slice(0,60);
+  if(guest){
+    document.getElementById('introFor').textContent=guest+', your invitation is under the glitter';
+    document.getElementById('heroFor').textContent='Dear '+guest+',';
+    document.getElementById('dear').textContent='Dear '+guest;
+    document.getElementById('gName').value=guest;
+  }
+
+  /* ===== 0 · заставка ===== */
+  var intro=document.getElementById('intro'), film=document.getElementById('film'), meter=document.getElementById('meter'), cv=document.getElementById('anim');
+  var micBtn=document.getElementById('mic'), micT=document.getElementById('micT'), opened=false, named=false, blow=0, vidReady=false, mode='', autoOK=null;
+  var VID='media/film-ruby2.mp4';
+  film.muted=true; film.defaultMuted=true; film.setAttribute('muted',''); film.src=VID; try{film.load();}catch(e){}
+  film.addEventListener('canplaythrough',function(){ if(!vidReady){ vidReady=true; plan(); } });
+  /* прогрев: сразу запускаем и останавливаем видео без звука. Так iPhone скачивает его заранее,
+     а мы узнаём, разрешит ли телефон запуск без касания (в энергосбережении не разрешает) */
+  try{ var wp=film.play(); if(wp&&wp.then)wp.then(function(){ autoOK=true; if(!opened){ film.pause(); try{film.currentTime=0;}catch(e){} } vidReady=true; plan(); },
+    function(e){ if(e&&e.name==='NotAllowedError'){ autoOK=false; prepDecode(); vidReady=true; plan(); } }); }catch(e){}
+
+  /* ===== запасной показ для выдоха без касания: ролик раскодирует видеодекодер телефона,
+     кадры рисуются на canvas в полном качестве. Это не запуск видео, поэтому энергосбережение его не блокирует ===== */
+  var DEC=null;
+  function prepDecode(){ if(DEC||!window.VideoDecoder||!window.fetch)return DEC;
+    DEC=Promise.all([fetch(VID).then(function(r){ return r.arrayBuffer(); }),fetch('media/film-ruby2.json').then(function(r){ return r.json(); })])
+      .then(function(x){ var m=x[1], d=atob(m.desc), desc=new Uint8Array(d.length); for(var i=0;i<d.length;i++)desc[i]=d.charCodeAt(i);
+        var cfg={codec:m.codec,codedWidth:m.w,codedHeight:m.h,description:desc};
+        return VideoDecoder.isConfigSupported(cfg).then(function(r){ if(!r.supported)throw 0; return {buf:new Uint8Array(x[0]),m:m,cfg:cfg}; }); });
+    DEC.catch(function(){}); return DEC; }
+  function playDecoded(){ if(mode==='dec'||named)return; mode='dec'; try{film.pause();}catch(e){} DBG.play+=' >dec';
+    var p=prepDecode(); if(!p){ stillEnd(); return; }
+    p.then(function(D){ if(named)return;
+      var r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1), W=cv.width=Math.round(r.width*dpr), Hc=cv.height=Math.round(r.height*dpr), g=cv.getContext('2d');
+      var sc=Math.max(W/D.m.w,Hc/D.m.h), dw=D.m.w*sc, dh=D.m.h*sc, dx=(W-dw)/2, dy=(Hc-dh)/2;
+      var F=D.m.f, q=[], i=0, t0=0, last=F[F.length-1][2], shown=false, done=false;
+      var dec=new VideoDecoder({output:function(fr){ q.push(fr); },error:function(){ if(!done){ done=true; stillEnd(); } }});
+      dec.configure(D.cfg);
+      function feed(){ while(i<F.length&&q.length+dec.decodeQueueSize<12){ var f=F[i++]; dec.decode(new EncodedVideoChunk({type:f[3]?'key':'delta',timestamp:f[2],data:D.buf.subarray(f[0],f[0]+f[1])})); } if(i>=F.length)dec.flush().catch(function(){}); }
+      feed();
+      (function step(now){ if(done)return;
+        if(!t0&&q.length){ t0=now; intro.classList.add('is-seq','is-playing'); DBG.anim='decoding'; }
+        if(t0){ var t=(now-t0)*1000, fr=null;
+          while(q.length&&q[0].timestamp<=t){ if(fr)fr.close(); fr=q.shift(); }
+          if(fr){ g.drawImage(fr,dx,dy,dw,dh); fr.close(); }
+          if(t>=EVENT.namesAt*1e6)showNames();
+          if(t>last+40000&&i>=F.length&&!q.length){ done=true; intro.classList.add('is-still'); showNames(); try{dec.close();}catch(e){} return; } }
+        feed(); requestAnimationFrame(step); })(performance.now());
+    },function(){ stillEnd(); });
+    setTimeout(function(){ if(!named&&!intro.classList.contains('is-seq'))stillEnd(); },9000);
+  }
+
+  function setBlow(v){ blow=v; meter.style.setProperty('--blow',v.toFixed(3)); }
+  /* открыть: касание всегда запускает видео; выдох и автозапуск запускают видео, если телефон разрешает, иначе раскодированный показ */
+  function open(byTap){ if(opened)return; opened=true; clearTimeout(autoT); buzz([20,30,40]); stopMic(); setBlow(0);
+    intro.classList.add('is-go'); intro.removeAttribute('role'); intro.removeAttribute('tabindex'); intro.setAttribute('aria-label','Aurelia and Sebastian');
+    if(!byTap&&autoOK===false){ playDecoded(); return; }
+    mode='video'; try{film.currentTime=0;}catch(e){}
+    var fail=function(e){ DBG.play='rejected '+(e&&e.name); if(byTap)stillEnd(); else playDecoded(); };
+    try{ var p=film.play(); if(p&&p.then)p.then(function(){ DBG.play='ok'; },fail); }catch(e){ fail(e); }
+    /* видео так и не двинулось: без касания переходим на раскодированный показ, после касания показываем финальный кадр */
+    setTimeout(function(){ if(mode==='video'&&!named&&film.currentTime<.05){ if(byTap)return; try{film.pause();}catch(e){} playDecoded(); } },4000);
+    setTimeout(function(){ if(mode==='video'&&!named&&film.currentTime<.3)stillEnd(); },10000);
+  }
+  function stillEnd(){ if(named)return; try{film.pause();}catch(e){} intro.classList.add('is-still','is-playing'); showNames(); }
+  function showNames(){ if(named)return; named=true; intro.classList.add('is-names'); H.classList.remove('is-intro'); dockSync(); }
+  film.addEventListener('playing',function(){ if(mode==='video')intro.classList.add('is-playing'); });
+  film.addEventListener('timeupdate',function(){ if(mode==='video'&&film.currentTime>=EVENT.namesAt)showNames(); });
+  film.addEventListener('ended',function(){ if(mode==='video')showNames(); });
+  film.addEventListener('error',function(){ if(opened&&mode==='video')playDecoded(); });
+  function tapOpen(e){ if(opened||e.target.closest('.mic'))return; open(true); }
+  intro.addEventListener('click',tapOpen); intro.addEventListener('touchend',tapOpen);
+  intro.addEventListener('keydown',function(e){ if(!opened&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); open(true); } });
+
+  /* ===== микрофон: страница сразу просит доступ, одного лёгкого выдоха хватает =====
+     Без микрофона гость нажимает, или через 3 секунды после загрузки видео всё открывается само.
+     Пока браузер показывает окно с вопросом про микрофон, ничего само не открывается. */
+  var AC=window.AudioContext||window.webkitAudioContext, actx=null, an=null, stream=null, buf=null, micOn=false, micWait=false, needTap=false, calib=[], floor=.01, last=0, autoT=0;
+  var canMic=!!(AC&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!still;
+  function plan(){ if(opened||micWait||!vidReady)return; clearTimeout(autoT); autoT=setTimeout(function(){ open(false); },micOn?8000:needTap?6000:3000); }
+  function stopMic(){ micOn=false; try{ stream&&stream.getTracks().forEach(function(t){t.stop();}); }catch(e){} try{ actx&&actx.close(); }catch(e){} stream=null; actx=null; }
+  function noMic(){ micWait=false; if(opened)return; micBtn.hidden=true; document.getElementById('introBlow').textContent='Touch the glitter'; document.getElementById('introOr').textContent='and watch it fall away'; plan(); }
+  function begin(){ if(micOn||opened)return; micOn=true; micWait=false; needTap=false; intro.classList.add('is-mic'); document.getElementById('introOr').textContent='one gentle breath is enough'; last=performance.now(); requestAnimationFrame(sense); plan(); }
+  function startMic(){
+    if(!canMic){ noMic(); return; }
+    if(!actx){ try{ actx=new AC(); }catch(e){ noMic(); return; } }
+    if(actx.state!=='running'){ try{ actx.resume(); }catch(e){} }
+    var ready=function(){ if(!actx)return; if(actx.state==='running'){ begin(); return; }
+      actx.resume().then(function(){ if(actx&&actx.state==='running')begin(); },function(){});
+      /* iPhone не даёт слушать без касания: одна кнопка, потом можно дуть */
+      setTimeout(function(){ if(!micOn&&!opened){ micWait=false; needTap=true; micBtn.hidden=false; micT.textContent='Tap here, then blow'; plan(); } },700); };
+    if(stream){ ready(); return; }
+    micWait=true;
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(s){
+      if(opened||!actx){ s.getTracks().forEach(function(t){t.stop();}); return; }
+      DBG.gum='ok'; stream=s; var src=actx.createMediaStreamSource(s); an=actx.createAnalyser(); an.fftSize=1024; an.smoothingTimeConstant=.3; src.connect(an); buf=new Uint8Array(an.fftSize);
+      ready();
+    }).catch(function(e){ DBG.gum='denied '+(e&&e.name); noMic(); });
+  }
+  micBtn.hidden=true;
+  micBtn.addEventListener('click',function(e){ e.stopPropagation(); clearTimeout(autoT); startMic(); });
+  var fb=null, base=null, nb=0;
+  function sense(now){ if(!micOn||opened||!an)return;
+    var dt=Math.min(.1,(now-last)/1000); last=now;
+    an.getByteTimeDomainData(buf); var s=0; for(var i=0;i<buf.length;i++){ var v=(buf[i]-128)/128; s+=v*v; } var rms=Math.sqrt(s/buf.length);
+    if(!fb){ fb=new Float32Array(an.frequencyBinCount); base=new Float32Array(fb.length); }
+    an.getFloatFrequencyData(fb); var B=Math.min(fb.length,Math.round(4500/(actx.sampleRate/2)*fb.length)), sc=0;
+    for(var k=1;k<B;k++){ var db=Math.max(-140,isFinite(fb[k])?fb[k]:-140); if(nb<12)base[k]=(base[k]*nb+db)/(nb+1); else sc+=Math.max(0,db-base[k]); }
+    /* первые доли секунды слушаем тишину комнаты */
+    if(nb<12){ nb++; calib.push(rms); floor=calib.slice().sort(function(a,b){return a-b;})[calib.length>>1]; requestAnimationFrame(sense); return; }
+    sc/=Math.max(1,B-1);
+    var thr=Math.max(.012,floor*2.2), on=sc>7||rms>thr; DBG.rms=rms; DBG.thr=thr; DBG.sc=sc;
+    /* тишина медленно подстраивается, пока гость не дует */
+    if(sc<3)for(k=1;k<B;k++){ var d2=Math.max(-140,isFinite(fb[k])?fb[k]:-140); base[k]=base[k]*.97+d2*.03; }
+    setBlow(clamp(blow+(on?dt/.15:-dt*.8)));
+    if(blow>=1)open(false); else requestAnimationFrame(sense);
+  }
+  /* микрофон просим сразу при открытии страницы */
+  startMic();
+  /* видео так и не сообщило о готовности: всё равно планируем автозапуск */
+  setTimeout(function(){ if(!vidReady){ vidReady=true; plan(); } },6000);
+
+  /* ===== диагностика для проверки на телефоне: ?debug=1 ===== */
+  var DBG={play:'',anim:'',err:'',rms:0,thr:0,gum:'',sc:0};
+  window.addEventListener('error',function(e){ DBG.err=String(e.message).slice(0,60); });
+  if(q.get('debug')){ var dbg=document.createElement('pre'); dbg.style.cssText='position:fixed;left:6px;right:6px;top:6px;z-index:999;margin:0;padding:6px 8px;background:rgba(0,0,0,.78);color:#9f9;font:11px/1.35 monospace;white-space:pre-wrap;pointer-events:none';
+    document.body.appendChild(dbg);
+    setInterval(function(){ dbg.textContent='mic: '+(canMic?'yes':'no')+' gum='+DBG.gum+' ctx='+(actx?actx.state:'none')+' on='+micOn+' wait='+micWait+' tap='+needTap+
+      '\nlevel '+DBG.rms.toFixed(3)+' / thr '+DBG.thr.toFixed(3)+'  spec '+DBG.sc.toFixed(1)+'/7  blow '+blow.toFixed(2)+
+      '\nauto='+autoOK+' dec='+(!!window.VideoDecoder)+' video ready='+vidReady+' paused='+film.paused+' t='+film.currentTime.toFixed(2)+' play='+DBG.play+
+      '\nanim '+DBG.anim+' mode='+mode+' opened='+opened+' names='+named+(DBG.err?'\nerr '+DBG.err:'')+'\n'+navigator.userAgent.slice(0,110); },200); }
+
+  /* ===== появление при прокрутке ===== */
+  var rv=[].slice.call(document.querySelectorAll('.rv'));
+  if(still||!('IntersectionObserver' in window)){ rv.forEach(function(el){el.classList.add('is-in');}); }
+  else{ var rio=new IntersectionObserver(function(es){es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('is-in'); rio.unobserve(e.target);} });},{rootMargin:'0px 0px -10% 0px'});
+    rv.forEach(function(el){rio.observe(el);}); }
+
+  /* ===== 2 · письмо поднимается из конверта ===== */
+  var env=document.getElementById('env'), note=document.getElementById('note'), risen=false;
+  /* сверху оставляем место под поднятое письмо; низ письма всегда в кармане за передними клапанами */
+  function envLayout(){ var eh=env.offsetHeight, nh=note.offsetHeight, top=eh*.12, lift=Math.max(0,top+nh-eh*.56);
+    env.style.marginTop=Math.max(0,lift-top+40)+'px';
+    note.style.setProperty('--rise',(risen?-lift:0)+'px'); if(!risen)note.style.setProperty('--cut',Math.max(0,top+nh-eh+16)+'px'); }
+  /* пока письмо едет, нижний край обрезаем по краю конверта */
+  function rise(){ if(risen)return; risen=true; envLayout(); var t0=performance.now();
+    (function loop(n){ var er=env.getBoundingClientRect(), nr=note.getBoundingClientRect(); note.style.setProperty('--cut',Math.max(0,nr.bottom-er.bottom+16)+'px'); if(n-t0<2800)requestAnimationFrame(loop); })(t0); }
+  envLayout(); addEventListener('resize',envLayout); if(document.fonts)document.fonts.ready.then(envLayout);
+  if(still||!('IntersectionObserver' in window))rise();
+  else new IntersectionObserver(function(es,o){ if(es[0].isIntersecting){ rise(); o.disconnect(); } },{threshold:.6}).observe(env);
+
+  /* ===== 3 · перекидной календарь: четыре листа до июня, чтобы прокрутка была короткой ===== */
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var W0=new Date(EVENT.start), wy=W0.getFullYear(), wm=W0.getMonth(), wd=W0.getDate(), list=[];
+  for(var k=4;k>=0;k--){ var dd=new Date(wy,wm-k,1); list.push([dd.getFullYear(),dd.getMonth()]); }
+  function grid(y,m){ var h='<b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b>', lead=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate();
+    for(var i=0;i<lead;i++)h+='<span></span>';
+    for(var d=1;d<=n;d++){ var wkd=(lead+d-1)%7, me=(y===wy&&m===wm&&d===wd);
+      h+='<span class="'+(me?'day':(wkd>4?'is-we':''))+'">'+d+(me?'<svg class="ring" viewBox="0 0 100 80"><path pathLength="1" d="M60 10C38 4 12 14 10 38s22 36 46 34 38-16 34-36S66 2 40 12"/></svg>':'')+'</span>'; }
+    return h; }
+  var pagesEl=document.getElementById('pages'), N=list.length;
+  pagesEl.innerHTML=list.map(function(it,i){ return '<div class="pg" style="z-index:'+(50-i)+'"><div class="pg__f"><p class="pg__m">'+MONTHS[it[1]]+'</p><p class="pg__y">'+it[0]+'</p><div class="pg__g">'+grid(it[0],it[1])+'</div></div><div class="pg__b"></div></div>'; }).join('');
+  var pgs=[].slice.call(pagesEl.children), dsec=document.getElementById('date'), dstage=document.getElementById('dstage'), desk=document.getElementById('desk'), landed=false;
+  dsec.style.setProperty('--n',N-1);
+  function ease(x){ return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; }
+  function calTick(){
+    var r=dsec.getBoundingClientRect(), span=r.height-innerHeight, p=still?1:clamp(-r.top/Math.max(1,span));
+    var flips=N-1, f=clamp(p/.8)*flips;
+    pgs.forEach(function(pg,i){ if(i>=flips)return;
+      var l=ease(clamp(f-i)); pg.style.setProperty('--a',(-l*178).toFixed(2)); pg.style.setProperty('--o',l>.42?Math.max(0,1-(l-.42)/.2).toFixed(3):1); pg.style.visibility=l>.62?'hidden':'';
+      var nx=pgs[i+1]; if(nx)nx.firstChild.style.setProperty('--sh',(Math.sin(l*Math.PI)*.3).toFixed(3)); });
+    var L=p>.84;
+    if(L!==landed){ landed=L; desk.classList.toggle('is-landed',L); dstage.classList.toggle('is-landed',L); if(L)buzz(20); }
+  }
+  addEventListener('scroll',function(){requestAnimationFrame(calTick);},{passive:true}); addEventListener('resize',calTick); calTick();
+
+  /* ===== 4 · вечер: нить прорисовывается по прокрутке ===== */
+  var eve=document.getElementById('eve'), lis=[].slice.call(eve.querySelectorAll('li')), plSm=0, plT=0, plRaf=0;
+  function eveDraw(){ plSm+=(plT-plSm)*.1; if(Math.abs(plT-plSm)<.001)plSm=plT; eve.style.setProperty('--pl',plSm.toFixed(4));
+    lis.forEach(function(li,k){ li.classList.toggle('is-lit',plSm>=(k+.2)/lis.length-.05); });
+    plRaf=plSm!==plT?requestAnimationFrame(eveDraw):0; }
+  function eveTick(){ if(still)plT=1; else{ var r=eve.getBoundingClientRect(); plT=clamp((innerHeight*.65-r.top)/r.height); } if(!plRaf)plRaf=requestAnimationFrame(eveDraw); }
+  addEventListener('scroll',eveTick,{passive:true}); eveTick();
+
+  /* ===== 6 · дресс-код: нажатие на цвет ===== */
+  var swName=document.getElementById('swName'), swBase=swName.textContent;
+  document.getElementById('sw').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b)return;
+    var on=b.getAttribute('aria-pressed')!=='true';
+    this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed',on?'true':'false'); swName.textContent=on?b.dataset.n+' is one of our colours':swBase; buzz(10); });
+
+  /* ===== карта, маршрут, календарь ===== */
+  var mq=encodeURIComponent(EVENT.map||EVENT.place), mapEl=document.getElementById('map');
+  mapEl.addEventListener('load',function(){ if(mapEl.src.indexOf('google')>-1)mapEl.classList.add('is-ready'); });
+  function loadMap(){ if(mapEl.dataset.on)return; mapEl.dataset.on=1; mapEl.src='https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s'+mq+'!6i13'; }
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es,o){ if(es[0].isIntersecting){loadMap(); o.disconnect();} },{rootMargin:'1200px 0px'}).observe(mapEl); else loadMap();
+  document.getElementById('route').href='https://www.google.com/maps/dir/?api=1&destination='+mq;
+  var isApple=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent), gd=function(d){return d.replace(/[-:]/g,'').slice(0,15);};
+  var gUrl='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(EVENT.title)+'&dates='+gd(EVENT.start)+'/'+gd(EVENT.end)+
+    '&location='+encodeURIComponent(EVENT.place)+'&details='+encodeURIComponent('Our wedding invitation: '+location.href.split(/[?#]/)[0]);
+  document.getElementById('calAdd').addEventListener('click',function(){ if(isApple)location.href='wedding.ics'; else window.open(gUrl,'_blank','noopener'); });
+
+  /* ===== таймер ===== */
+  var tEv=new Date(EVENT.start).getTime(), cells={};
+  document.querySelectorAll('[data-cd]').forEach(function(b){cells[b.dataset.cd]=b;});
+  function cdTick(){ var s=Math.max(0,Math.floor((tEv-Date.now())/1000)); cells.d.textContent=Math.floor(s/86400); cells.h.textContent=Math.floor(s%86400/3600); cells.m.textContent=Math.floor(s%3600/60); }
+  cdTick(); setInterval(cdTick,15000);
+
+  /* ===== анкета ===== */
+  var box=document.getElementById('rsvpBox'), form=document.getElementById('form');
+  function field(id,bad){document.getElementById(id+'Err').hidden=!bad;}
+  form.addEventListener('change',function(e){ if(e.target.name==='come'){ box.dataset.come=e.target.value; field('come',false); } });
+  form.name.addEventListener('input',function(){ if(form.name.value.trim()){ field('gName',false); form.name.setAttribute('aria-invalid','false'); } });
+  form.addEventListener('submit',function(e){ e.preventDefault();
+    var name=form.name.value.trim(), come=(form.querySelector('[name=come]:checked')||{}).value;
+    form.name.setAttribute('aria-invalid',name?'false':'true'); field('gName',!name); field('come',!come);
+    if(!name){form.name.focus();return;} if(!come){form.querySelector('[name=come]').focus();return;}
+    var data={name:name,come:come,at:new Date().toISOString()};
+    new FormData(form).forEach(function(v,k){ if(k==='name'||k==='come'||!v)return; data[k]=data[k]?[].concat(data[k],v):v; });
+    /* ДЕМО: ответ сохраняется в браузере. В боевом шаблоне уходит в таблицу ответов пары */
+    try{localStorage.setItem('inv-rsvp-24',JSON.stringify(data));}catch(x){}
+    box.querySelector('.t').textContent=come==='yes'?'See you there':come==='no'?'We will miss you':'We will wait for you';
+    document.getElementById('doneP').textContent=come==='no'?'Thank you for letting us know. We will raise a glass to you.':'We will send you a reminder a week before the wedding.';
+    var tk=document.getElementById('ticket'), yes=come==='yes'; tk.hidden=!yes;
+    if(yes){ document.getElementById('tkName').textContent=name; document.getElementById('tkPlus').textContent=data.plus?'with '+data.plus:''; buzz([20,40,20]); }
+    box.classList.add('is-sent'); dockSync(); document.getElementById('done').focus(); });
+  document.getElementById('again').addEventListener('click',function(){ box.classList.remove('is-sent'); box.querySelector('.t').textContent='Will you join us?'; dockSync(); form.name.focus(); });
+
+  /* ===== плавающая кнопка ответа: прячется над календарём и анкетой ===== */
+  var dock=document.getElementById('dock'), rsvp=document.getElementById('rsvp'), rsvpVis=false;
+  function dockSync(){ var past=intro.getBoundingClientRect().bottom<innerHeight*.3, dr=dsec.getBoundingClientRect(), lr=document.getElementById('letter').getBoundingClientRect(), inDate=(dr.top<innerHeight&&dr.bottom>0)||(lr.top<innerHeight&&lr.bottom>0);
+    dock.classList.toggle('is-on',named&&past&&!rsvpVis&&!inDate&&!box.classList.contains('is-sent')); }
+  addEventListener('scroll',function(){requestAnimationFrame(dockSync);},{passive:true});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){ rsvpVis=es[0].isIntersecting; dockSync(); }).observe(rsvp);
+})();
+</script>
+</body>
+</html>

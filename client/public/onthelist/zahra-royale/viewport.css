@@ -1,0 +1,34 @@
+/* The movie can fit a short screen without permanently shrinking the website. */
+html.invitation-viewport #opening{display:block;place-items:normal;align-items:normal;justify-items:normal;overflow:hidden}
+html.invitation-viewport #opening>.film{position:absolute!important;top:0;left:50%;width:var(--invitation-frame-width)!important;max-width:none!important;min-width:0;max-height:none!important;height:auto!important;aspect-ratio:9/16;margin:0!important;transform:translateX(-50%) scale(var(--invitation-frame-scale,1))!important;box-sizing:border-box}
+html.invitation-viewport .hero-film,html.invitation-viewport .story-hero .hero-film{position:relative;width:var(--invitation-frame-width)!important;max-width:none!important;min-width:0;height:auto!important;aspect-ratio:9/16;margin:0 auto!important;transform:scale(var(--invitation-frame-scale,1))!important;transform-origin:top center;box-sizing:border-box}
+html.invitation-viewport .hero-card-wrap,html.invitation-viewport .story-hero .hero-card-wrap{width:min(100vw,540px)!important;height:auto!important;aspect-ratio:auto!important;margin:0 auto!important;transform:none!important;filter:none!important;max-height:none!important}
+html.invitation-viewport .film video{display:block;width:100%!important;height:100%!important;object-fit:contain!important;object-position:50% 50%;transform:none!important}
+html.invitation-revealing #opening>.film,html.invitation-revealing .hero-film{transition:transform .6s cubic-bezier(.25,.1,.25,1)!important;will-change:transform}
+html.invitation-viewport #opening>.tap-hint{left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){html.invitation-revealing #opening>.film,html.invitation-revealing .hero-film{transition:none!important}}
+/* The movie has already written the hero text; do not redraw it during handoff. */
+html.invitation-viewport .hero .ink-word{opacity:1!important;clip-path:none!important;transform:none!important;animation:none!important}
+
+html.invitation-viewport #opening>.film{transform-origin:top center}
+html.invitation-viewport #opening[hidden]{display:none!important}
+html.invitation-revealing #opening{transition:opacity .6s ease,visibility 0s .6s!important}
+/* Off-screen ornament animation must not compete with the movie decoder. */
+body.intro-playing main *,body.intro-playing main *::before,body.intro-playing main *::after{animation-play-state:paused!important}
+
+/* Palace layout uses the same frame under a different class name. */
+html.invitation-viewport #opening>.scene-stage{position:absolute;top:0;left:50%;width:var(--invitation-frame-width)!important;max-width:none!important;aspect-ratio:9/16;margin:0!important;transform:translateX(-50%) scale(var(--invitation-frame-scale,1));transform-origin:top center}
+html.invitation-viewport main>.scene-hero>.scene-stage{width:var(--invitation-frame-width)!important;max-width:none!important;aspect-ratio:9/16;margin:0 auto!important;transform:scale(var(--invitation-frame-scale,1));transform-origin:top center}
+html.invitation-revealing #opening>.scene-stage,html.invitation-revealing main>.scene-hero>.scene-stage{transition:transform .6s cubic-bezier(.25,.1,.25,1);will-change:transform}
+@media(prefers-reduced-motion:reduce){html.invitation-revealing #opening>.scene-stage,html.invitation-revealing main>.scene-hero>.scene-stage{transition:none}}
+
+/* A full-screen scene and a separately fitted artwork: no cropped card. */
+html.invitation-viewport .invitation-screen-scene{position:relative;isolation:isolate;width:100%;height:100svh;height:100dvh;overflow:hidden;background:var(--paper,#f4eee7)}
+html.invitation-viewport .invitation-screen-scene::before{content:"";position:absolute;inset:-25px;z-index:-1;background-image:linear-gradient(#fff4,#fff4),var(--invitation-scene-image);background-position:center;background-size:cover;filter:blur(20px);opacity:.7;pointer-events:none}
+html.invitation-viewport .invitation-screen-scene>.hero-film,html.invitation-viewport main>.scene-hero>.invitation-screen-scene>.scene-stage{position:absolute!important;top:0;left:50%;width:var(--invitation-frame-width)!important;max-width:none!important;margin:0!important;transform:translateX(-50%) scale(var(--invitation-frame-scale,1))!important;transform-origin:top center}
+html.invitation-viewport #opening{height:100svh;height:100dvh;bottom:auto}
+html.invitation-viewport #opening::before{content:"";position:absolute;inset:-25px;background-image:linear-gradient(#fff4,#fff4),var(--invitation-scene-image)!important;background-position:center;background-size:cover;filter:blur(20px);opacity:.7;pointer-events:none}
+html.invitation-revealing #opening{position:absolute}
+body.intro-playing.invitation-reading{overflow:auto}
+
+html.invitation-viewport #opening>.film,html.invitation-viewport #opening>.scene-stage,html.invitation-viewport .invitation-screen-scene>.hero-film,html.invitation-viewport main>.scene-hero>.invitation-screen-scene>.scene-stage{top:var(--invitation-frame-top,0px)!important}

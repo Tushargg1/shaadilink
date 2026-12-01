@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//invitations agency//template 25//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:lucia-xv-20270612@invitations-agency
+DTSTAMP:20261030T120000Z
+DTSTART:20270612T180000
+DTEND:20270613T030000
+SUMMARY:Mis XV años · Lucía Valentina
+LOCATION:Hacienda Los Rosales\, Carretera de Utrera km 4\, Sevilla
+DESCRIPTION:Misa a las 18:00 en la Iglesia de Santa Ana. Recepción a las 20:00. Confirma antes del 15 de mayo.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Mañana son los XV años de Lucía
+END:VALARM
+END:VEVENT
+END:VCALENDAR

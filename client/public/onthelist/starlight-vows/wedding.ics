@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//invitations agency//template 27//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vivienne-julian-20271231@invitations-agency
+DTSTAMP:20261102T120000Z
+DTSTART:20271231T190000
+DTEND:20280101T030000
+SUMMARY:Vivienne & Julian wedding
+LOCATION:Belvedere House\, 12 Harbor Lane\, Gold Coast\, Long Island\, New York
+DESCRIPTION:Champagne at 7 pm\, ceremony at 7:30 pm. Black tie\, roaring twenties. Kindly reply by 1 November.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Vivienne & Julian wedding is tomorrow
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT3H
+ACTION:DISPLAY
+DESCRIPTION:Vivienne & Julian wedding starts in 3 hours
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sofia's birthday, 20.11.2027 · template 10 · Soirée</title>
+<meta name="description" content="Sofia invites you to her birthday celebration on 20 November 2027 at Palazzo Velluto, Milan.">
+<meta property="og:title" content="Sofia's birthday celebration">
+<meta property="og:description" content="20.11.2027, Palazzo Velluto, Milan. An evening to remember.">
+<meta property="og:image" content="media/film-first.jpg?v=1006c">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#33060c">
+<link rel="preload" as="image" href="media/film-first.jpg?v=1006c">
+<!--
+  Template 10 · «Sofia's Soirée»: день рождения в бархате и золоте. Ballet (имя и подписи от руки), Instrument Serif (заголовки и текст),
+  Instrument Sans (мелкие подписи). Фото блоков взяты кадрами из ролика, бархат из template-8.
+  ?g=Olga именное приглашение, данные праздника в EVENT.
+-->
+<style>
+@font-face {
+  font-family: 'Ballet';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/Ballet-normal-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 600;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(fonts/InstrumentSans-normal-400-600.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/InstrumentSerif-italic-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/InstrumentSerif-normal-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+.f{margin:0 0 22px;border:0;padding:0;min-width:0}
+.f>label,.f legend{display:block;padding:0;margin-bottom:8px}
+.f small{display:block;margin-top:6px;opacity:.65}
+.in{width:100%;min-height:46px;border:0;border-radius:0;background:transparent;padding:6px 0;color:inherit}
+textarea.in{min-height:84px;resize:vertical}
+.in:focus{outline:none}
+.choice{display:grid;gap:8px}
+.choice label{position:relative;display:flex;align-items:center;cursor:pointer}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice--two{grid-template-columns:1fr 1fr}
+.step{display:inline-flex;align-items:center}
+.step button{width:46px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;color:inherit}
+.step output{min-width:36px;text-align:center}
+.kids{display:grid;gap:4px;margin-top:6px}
+.only-yes{display:none}
+.rsvp[data-come="yes"] .only-yes{display:block}
+.err{margin:6px 0 0}
+.done{display:none;text-align:center}
+.rsvp.is-sent form,.rsvp.is-sent .sub{display:none}
+.rsvp.is-sent .done{display:block}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.noise-overlay{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:110;pointer-events:none;image-rendering:pixelated}
+.cover{position:fixed;inset:0;z-index:50;transition:opacity .7s ease,visibility .7s}
+.cover.is-gone{opacity:0;visibility:hidden}
+.cover__tap{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cover.is-waiting .cover__hint{animation:breathe 1.1s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.3}}
+.first{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;container-type:size}
+.first__bg{position:absolute;inset:0;background:center/cover no-repeat}
+.first__v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+.first.is-playing .first__v{opacity:1}
+.first.is-still .first__v{display:none}
+.stage{position:absolute;left:50%;top:50%;width:max(100cqw,56.25cqh);aspect-ratio:9/16;transform:translate(-50%,-50%);container-type:inline-size;pointer-events:none}
+.first__for{display:none}
+.music{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:30;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.music svg{width:22px;height:22px}
+.music[aria-pressed="false"] .on,.music[aria-pressed="true"] .off{display:none}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 18px calc(12px + env(safe-area-inset-bottom));transform:translateY(130%);transition:transform .4s}
+.dock.is-on{transform:none}
+/* ==========================================================================
+   Template 10 · «Sofia's Soirée»: приглашение на день рождения в цветах ролика: бархатный бордо, золото канделябров,
+   слоновая кость карточки на подносе. Имя Ballet, заголовки Instrument Serif, подписи Instrument Sans.
+   Без градиентов, рамок и обводок. Фактуры настоящие, из кадров ролика: бархат занавеса, розы, золото клоша, бумага карточки.
+   Огонёк один на весь шаблон: плоское векторное пламя из трёх слоёв, каждый колышется в своём ритме.
+   ========================================================================== */
+:root{--bg:#3f0810;--deep:#2e050b;--tx:#f3e6d3;--tx2:rgba(243,230,211,.74);--gold:#d4ad66;
+  --card:#f6eee1;--ink:#3b0a10;--ink2:rgba(59,10,16,.66);
+  --s:"Ballet",cursive;--h:"Instrument Serif",Georgia,serif;--f:"Instrument Sans","Helvetica Neue",sans-serif;--col:26rem;--pad:clamp(20px,6vw,30px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;font-synthesis:none}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--h);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%}button{font:inherit;color:inherit}a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.rv{opacity:0;transform:translateY(16px);transition:opacity 1.1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.rv.is-in{opacity:1;transform:none}
+/* бархат занавеса из ролика: бесшовная плитка, складки идут сверху вниз через всю страницу */
+.velvet{position:relative;background:var(--bg) url(media/velvet.jpg) 0 0/100% auto repeat-y;isolation:isolate}
+.velvet::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(46,5,11,.58);pointer-events:none}
+.wrap{max-width:var(--col);margin:0 auto;padding:0 var(--pad);text-align:center}
+.sec{position:relative;padding:clamp(80px,22vw,120px) 0}
+.sec-h{margin:0 0 22px;font-family:var(--h);font-weight:400;font-size:clamp(44px,12.6vw,58px);line-height:1;letter-spacing:-.015em}
+.sec-h em{display:block;margin-bottom:.35em;font-family:var(--h);font-style:italic;font-size:.4em;letter-spacing:0;color:var(--gold)}
+.hint{margin:22px 0 0;font-family:var(--f);font-size:12px;letter-spacing:.04em;color:var(--gold)}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--gold);color:var(--deep);
+  font-family:var(--f);font-weight:500;font-size:14px;letter-spacing:.02em;text-decoration:none;cursor:pointer}
+.b--soft{background:rgba(243,230,211,.12);color:var(--tx)}
+
+/* ---------- огонёк: три плоских слоя пламени, колышутся вразнобой ---------- */
+.fl{position:absolute;left:50%;bottom:100%;width:12px;height:20px;margin-left:-6px;pointer-events:none;transition:opacity .6s ease,transform .7s cubic-bezier(.5,0,.3,1)}
+.fl svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,186,92,.55))}
+.fl path{transform-box:fill-box;transform-origin:50% 100%}
+.fl .f1{fill:#e2902f;animation:sway1 2.3s ease-in-out infinite}
+.fl .f2{fill:#f5c45c;animation:sway2 1.7s ease-in-out infinite}
+.fl .f3{fill:#fff3d6;animation:sway3 1.3s ease-in-out infinite}
+@keyframes sway1{0%,100%{transform:skewX(0) scaleY(1)}25%{transform:skewX(-6deg) scaleY(1.05)}60%{transform:skewX(5deg) scaleY(.94)}}
+@keyframes sway2{0%,100%{transform:skewX(2deg) scaleY(1)}40%{transform:skewX(-7deg) scaleY(1.08)}75%{transform:skewX(4deg) scaleY(.95)}}
+@keyframes sway3{0%,100%{transform:scale(1)}50%{transform:scale(.88,1.1)}}
+/* погасший огонёк: пламя втягивается вниз, остаётся тонкая струйка дыма */
+.is-out>.fl{opacity:0;transform:scale(.15,.05) translateY(40%)}
+.wisp{position:absolute;left:50%;bottom:100%;width:6px;height:20px;margin-left:-3px;opacity:0;pointer-events:none}
+.wisp svg{display:block;width:100%;height:100%;overflow:visible}
+.wisp path{fill:none;stroke:rgba(243,230,211,.5);stroke-width:1;stroke-linecap:round;stroke-dasharray:30;stroke-dashoffset:30}
+.is-out>.wisp{animation:wisp 1.8s ease-out forwards}
+.is-out>.wisp path{animation:wispDraw 1.8s ease-out forwards}
+@keyframes wisp{0%{opacity:.9;transform:translateY(0)}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes wispDraw{to{stroke-dashoffset:0}}
+
+/* ---------- заставка: замочная скважина (первый кадр ролика) ---------- */
+.cover__text{position:absolute;left:0;right:0;top:calc(4.5vh + env(safe-area-inset-top));text-align:center;pointer-events:none;color:var(--tx);transition:opacity .4s}
+.cover__to{margin:0;font-family:var(--s);font-size:clamp(34px,9.6vw,44px);line-height:1.3}
+.cover__hint{position:fixed;left:0;right:0;bottom:calc(6vh + env(safe-area-inset-bottom));margin:0;font-family:var(--f);font-size:13px;letter-spacing:.03em;color:var(--gold)}
+.cover__skip{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));border:0;background:none;padding:12px;font-family:var(--f);font-size:13px;color:var(--tx2);cursor:pointer}
+
+/* ---------- первый экран: в конце ролика баннер «Welcome to Sofia's birthday», дата на его драпировке ---------- */
+.first{background:var(--deep);color:var(--tx)}
+.first__bg{background-color:var(--deep);background-image:url(media/film-first.jpg?v=1006c)}
+.first.is-still .first__bg{background-image:url(media/film-last.jpg?v=1006c)}
+.h{position:absolute;left:27%;right:27%;top:61.5%;text-align:center}
+.first__tag{margin:0;font-family:var(--h);font-style:italic;font-size:3.6cqw;color:var(--tx)}
+.h__date{margin:.8cqw 0 0;font-family:var(--h);font-size:4.3cqw;line-height:1.12;color:var(--tx)}
+.h__place{margin:1cqw 0 0;font-family:var(--f);font-size:2.3cqw;letter-spacing:.06em;color:var(--gold)}
+.h>*{opacity:0;transform:translateY(6px);transition:opacity 1.6s ease,transform 1.8s cubic-bezier(.2,.7,.2,1)}
+html.is-opened .h>*{opacity:1;transform:none}
+html.is-opened .h__date{transition-delay:.4s}html.is-opened .h__place{transition-delay:.8s}
+.h__reply{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;max-width:var(--col);margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:54px;
+  border-radius:999px;background:var(--gold);color:var(--deep);font-family:var(--f);font-weight:500;font-size:14px;text-decoration:none;opacity:0;pointer-events:none;transition:opacity 1s ease 1.8s}
+html.is-opened .h__reply{opacity:1;pointer-events:auto}
+
+/* ---------- 2 · Кадры вечера расходятся и открывают письмо ---------- */
+.gal{height:260vh;padding:0}
+.gal__pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+.letter{position:relative;z-index:1;max-width:23rem;padding:0 var(--pad);text-align:center;opacity:calc(var(--p,0) * 1.6 - .25)}
+.letter__dear{margin:0;font-family:var(--s);font-size:clamp(36px,10.6vw,46px);line-height:1.35}
+.letter p.letter__t{margin:12px 0 0;font-size:clamp(20px,5.6vw,23px);line-height:1.5}
+.letter__sig{margin:18px 0 0;font-family:var(--s);font-size:40px;line-height:1.3;color:var(--gold)}
+.strip{position:absolute;top:0;z-index:2;width:44vw;max-width:230px;margin:0;transform-origin:50% 0;will-change:transform}
+.strip::before{content:"";position:absolute;left:50%;top:-100vh;height:100vh;width:1px;background:var(--gold)}
+.strip__p{padding:8px 8px 26px;background:var(--card) url(media/paper.jpg) 0 0/420px;background-blend-mode:multiply;box-shadow:0 30px 40px -20px rgba(20,0,4,.75)}
+.strip__p img{display:block;width:100%;aspect-ratio:3/4.4;object-fit:cover}
+.strip__p figcaption{margin-top:9px;font-family:var(--f);font-size:11px;letter-spacing:.03em;color:var(--ink2);text-align:center}
+.strip--l{left:-4vw;top:16vh;transform:translateX(calc(var(--p,0) * -78vw)) rotate(calc(-2deg - var(--p,0) * 9deg))}
+.strip--c{left:50%;top:9vh;width:52vw;max-width:260px;margin-left:min(-26vw,-130px);transform:translateY(calc(var(--p,0) * -118vh))}
+.strip--r{right:-4vw;top:22vh;transform:translateX(calc(var(--p,0) * 78vw)) rotate(calc(2.5deg + var(--p,0) * 9deg))}
+.gal__hint{position:absolute;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom));z-index:3;margin:0;font-family:var(--f);font-size:12px;color:var(--gold);text-align:center;opacity:calc(1 - var(--p,0) * 4)}
+
+/* ---------- 3 · Календарь огоньков: гаснут все дни, кроме дня праздника ---------- */
+.cal{height:230vh;padding:0}
+.cal__pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.cal__m{margin:0 0 6px;font-family:var(--h);font-style:italic;font-size:22px;color:var(--gold)}
+.cal__w,.cal__g{display:grid;grid-template-columns:repeat(7,1fr);max-width:22rem;margin:0 auto}
+.cal__w span{padding-bottom:10px;font-family:var(--f);font-size:11px;letter-spacing:.04em;color:var(--tx2)}
+.cal__g{row-gap:clamp(26px,7.2vw,34px);padding-top:20px}
+.cd{position:relative;display:block;margin:0 auto;width:34px;padding-top:2px;font-family:var(--h);font-size:20px;line-height:1.3;transition:color 1.2s ease}
+.cd .fl,.cd .wisp{bottom:calc(100% - 1px)}
+.cd .fl{width:9px;height:15px;margin-left:-4.5px}
+.cd.is-out{color:rgba(243,230,211,.36)}
+.cd--x{visibility:hidden}
+.cd--day{cursor:pointer;border:0;background:none;padding:2px 0 0;font-size:22px;color:var(--tx)}
+.cd--day .fl{transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.cal.is-only .cd--day .fl{transform:scale(2.4)}
+.cal.is-only .cd--day{color:var(--gold)}
+.cal__cap{margin:40px auto 0;max-width:20rem;opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease}
+.cal.is-only .cal__cap{opacity:1;transform:none}
+.cal__big{margin:0;font-family:var(--h);font-style:italic;font-size:clamp(30px,8.4vw,36px);line-height:1.2;color:var(--gold)}
+.cal__cap p{margin:8px 0 0}
+
+/* ---------- 4 · Программа: золотая нить спускается по вечеру, огонёк идёт по ней ---------- */
+.eve .wrap{text-align:left}
+.eve__g{display:grid;grid-template-columns:28px 1fr;gap:0 20px;margin-top:30px}
+.eve__track{position:relative}
+.eve__track::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;background:rgba(212,173,102,.28)}
+.eve__fill{position:absolute;left:50%;top:0;width:1px;margin-left:-.5px;height:calc(var(--k,0) * 100%);background:var(--gold)}
+.eve__track .fl{bottom:auto;top:calc(var(--k,0) * 100%);width:14px;height:24px;margin-left:-7px;transform:translateY(-100%);transition:none}
+.eve__l{list-style:none;margin:0;padding:0}
+.eve__i{padding:22px 0 26px;opacity:.32;transition:opacity .9s ease}
+.eve__i.is-lit{opacity:1}
+.eve__i time{display:block;font-family:var(--h);font-style:italic;font-size:21px;line-height:1.3;color:var(--gold)}
+.eve__i b{display:block;margin-top:4px;font-family:var(--h);font-weight:400;font-size:clamp(32px,9vw,40px);line-height:1.05}
+.eve__i p{margin:6px 0 0;font-size:17px;color:var(--tx2)}
+
+/* ---------- 5 · Место: полотно с фото разворачивается сверху ---------- */
+.venue__f{position:relative;margin:34px auto 0;max-width:20rem}
+.venue__f::before{content:"";position:absolute;left:50%;top:-60px;height:60px;width:1px;background:var(--gold)}
+.venue__f img{display:block;width:100%;aspect-ratio:3/3.8;object-fit:cover;clip-path:inset(0 0 calc((1 - var(--u,0)) * 100%) 0);box-shadow:0 30px 40px -20px rgba(20,0,4,.75)}
+.venue__a{margin:28px 0 0;font-size:20px}
+.venue__a span{display:block;font-family:var(--f);font-size:13px;color:var(--gold);margin-top:6px}
+.map{display:block;width:100%;height:260px;margin:26px 0 0;border:0;border-radius:18px;filter:sepia(.4) saturate(.8) hue-rotate(-12deg) brightness(.92)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.acts .b{padding:0 10px}
+
+/* ---------- 6 · Дресс-код: образы на золотых нитях и образцы настоящих тканей из ролика ---------- */
+.dress__ph{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:36px 0 0}
+.dress__ph figure{margin:0;position:relative;transform-origin:50% -40px;animation:hang 7s ease-in-out infinite}
+.dress__ph figure:nth-child(2){animation-delay:-3.4s;margin-top:40px}
+.dress__ph figure::before{content:"";position:absolute;left:50%;top:-40px;height:40px;width:1px;background:var(--gold)}
+.dress__ph img{display:block;width:100%;aspect-ratio:3/4.4;object-fit:cover;box-shadow:0 26px 34px -20px rgba(20,0,4,.75)}
+.dress__ph figcaption{margin-top:10px;font-style:italic;font-size:16px}
+@keyframes hang{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:60px 0 0;padding:0;list-style:none}
+.sw{display:block;width:100%;border:0;background:none;padding:0;cursor:pointer;text-align:center}
+.sw img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 14px 18px -10px rgba(20,0,4,.8);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.sw span{display:block;margin-top:10px;font-family:var(--f);font-size:12px;color:var(--tx2);transition:color .4s}
+.sw.is-on img{transform:translateY(-8px) scale(1.08)}
+.sw.is-on span{color:var(--gold)}
+.dress__no{margin:30px auto 0;max-width:21rem;font-size:18px}
+
+/* ---------- 7 · Карточки важного: листаются вбок, та, что по центру, поднята ---------- */
+.labels{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:40px var(--pad) 30px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.labels::-webkit-scrollbar{display:none}
+.lab{position:relative;flex:0 0 78%;max-width:20rem;scroll-snap-align:center;padding:26px 22px 28px;background:var(--card) url(media/paper.jpg) 0 0/520px;background-blend-mode:multiply;color:var(--ink);text-align:left;
+  box-shadow:0 22px 34px -18px rgba(20,0,4,.8);opacity:.5;transform:scale(.94) translateY(8px);transition:opacity .7s ease,transform .7s ease}
+.lab.is-lit{opacity:1;transform:none}
+.lab__n{margin:0;font-family:var(--f);font-size:12px;color:var(--ink2)}
+.lab h3{margin:10px 0 0;font-family:var(--h);font-weight:400;font-size:32px;line-height:1.05}
+.lab__m{margin:6px 0 0;font-style:italic;font-size:16px;color:var(--ink2)}
+.lab p.lab__t{margin:14px 0 0;font-size:17px}
+.lab a{text-decoration:none;border-bottom:1px solid rgba(59,10,16,.35)}
+.labels__dots{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.labels__dots i{width:18px;height:2px;background:rgba(243,230,211,.25);transition:background .4s}
+.labels__dots i.is-on{background:var(--gold)}
+
+/* ---------- 8 · Анкета: карточка гостя пишется по мере ввода ---------- */
+.rsvp{position:relative;text-align:left}
+.rsvp .t{margin:0;text-align:center;font-family:var(--h);font-weight:400;font-size:clamp(44px,12.6vw,58px);line-height:1}
+.rsvp .kick{margin:0 0 10px;text-align:center;font-style:italic;font-size:19px;color:var(--gold)}
+.rsvp .sub{margin:10px 0 0;text-align:center;font-style:italic;color:var(--tx2)}
+.tray{position:relative;margin:34px auto 40px;max-width:300px}
+.pc{position:relative;margin:0 auto;max-width:260px;padding:24px 16px 26px;background:var(--card) url(media/paper.jpg) 0 0/480px;background-blend-mode:multiply;color:var(--ink);text-align:center;
+  box-shadow:0 26px 24px -18px rgba(20,0,4,.8);transform:rotate(-1.5deg)}
+.pc__k{margin:0;font-family:var(--f);font-size:12px;color:var(--ink2)}
+.pc__n{margin:8px 0 0;min-height:1.35em;font-family:var(--s);font-size:clamp(30px,8.6vw,38px);line-height:1.35;overflow-wrap:anywhere}
+.pc__n:empty::before{content:"Your name";opacity:.3}
+.pc__m{margin:4px 0 0;font-style:italic;font-size:15px;color:var(--ink2)}
+.rsvp.is-sent .tray{display:none}
+.f>label,.f legend{font-family:var(--f);font-size:13px;color:var(--gold)}
+.in{border-bottom:1px solid rgba(243,230,211,.3);font-family:var(--h);font-size:21px}
+.in:focus{border-bottom-color:var(--gold)}
+.in::placeholder{color:rgba(243,230,211,.35)}
+.choice label{gap:12px;min-height:46px;padding:0 16px;border-radius:999px;background:rgba(243,230,211,.09);font-size:18px;transition:background .3s,color .3s}
+.choice label:has(input:checked){background:var(--gold);color:var(--deep)}
+.step{border-radius:999px;background:rgba(243,230,211,.09)}
+.step output{font-family:var(--h);font-size:22px}
+.err{font-style:italic;font-size:15px;color:#f2b2a4}
+.rsvp .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:999px;background:var(--gold);color:var(--deep);font-family:var(--f);font-weight:500;font-size:15px;cursor:pointer;margin-top:8px}
+.rsvp .btn:not(.btn--fill){background:rgba(243,230,211,.12);color:var(--tx)}
+.done{padding-top:20px}
+.done .p{font-style:italic;font-size:18px;color:var(--tx2)}
+.ticket{position:relative;margin:30px auto 18px;max-width:300px;padding:28px 18px 34px;background:var(--card) url(media/paper.jpg) 0 0/480px;background-blend-mode:multiply;color:var(--ink);text-align:center;box-shadow:0 30px 30px -20px rgba(20,0,4,.8)}
+.ticket__k{margin:0;font-family:var(--f);font-size:12px;color:var(--ink2)}
+.ticket__name{margin:8px 0 0;font-family:var(--s);font-size:40px;line-height:1.35;overflow-wrap:anywhere}
+.ticket__plus{margin:0;font-style:italic}
+.ticket__meta{margin:16px 0 0;font-family:var(--f);font-size:12px;color:var(--ink2)}
+/* сургуч с буквой S: плоский воск с вдавленным краем, ложится на билет после ответа */
+.ticket__seal{position:absolute;right:-16px;bottom:-24px;width:84px;height:84px;display:grid;place-items:center;border-radius:47% 53% 50% 50%/52% 48% 52% 48%;background:#7c1a1f;
+  box-shadow:inset 0 0 0 8px #6a141a,inset 0 0 0 9px rgba(255,190,180,.18),0 10px 14px -6px rgba(30,0,4,.6);
+  font-family:var(--s);font-size:40px;line-height:1;color:rgba(255,215,205,.6);transform:scale(2.6) rotate(-30deg);opacity:0;transition:transform .55s cubic-bezier(.5,0,.6,1.4) .4s,opacity .2s .4s}
+.ticket.is-sealed .ticket__seal{transform:scale(1) rotate(-12deg);opacity:1}
+
+/* ---------- 9 · Вопросы ---------- */
+.faq .wrap{text-align:left}
+.faq details{border-top:1px solid rgba(243,230,211,.16)}
+.faq details:last-child{border-bottom:1px solid rgba(243,230,211,.16)}
+.faq summary{position:relative;list-style:none;cursor:pointer;padding:20px 40px 20px 0;font-family:var(--h);font-size:24px;line-height:1.2}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:8px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(45deg);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(225deg);margin-top:-2px}
+.faq details p{margin:0 0 20px;font-style:italic;font-size:18px;color:var(--tx2)}
+
+/* ---------- 10 · Финал ---------- */
+.end{padding-bottom:60px}
+.end__until{margin:0;font-family:var(--h);font-style:italic;font-size:22px;color:var(--gold)}
+.end__n{margin:6px 0 0;font-family:var(--s);font-size:clamp(54px,16vw,72px);line-height:1.3}
+.end__d{margin:12px 0 0;font-size:19px}
+
+.made{display:block;padding:24px var(--pad) calc(100px + env(safe-area-inset-bottom));text-align:center;font-family:var(--f);font-size:12px;color:var(--tx2);background:var(--deep)}
+.music{color:var(--tx)}
+.dock{background:rgba(46,5,11,.9)}
+.dock .b{display:flex;width:100%;max-width:var(--col);margin:0 auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv,.h>*{opacity:1;transform:none}.letter{opacity:1}.cal__cap{opacity:1;transform:none}}
+
+@supports not (width:1cqw){
+  :root{--u:calc(max(100vw,56.25vh) / 100)}
+  .first__tag{font-size:calc(var(--u) * 3.6)}
+  .h__date{margin:.calc(var(--u) * 8) 0 0;font-size:calc(var(--u) * 4.3)}
+  .h__place{margin:calc(var(--u) * 1) 0 0;font-size:calc(var(--u) * 2.3)}
+}
+</style>
+</head>
+<body>
+
+<canvas class="noise-overlay" id="noise" data-alpha="10" aria-hidden="true"></canvas>
+<!-- 0 · Заставка: замочная скважина в бархате (первый кадр ролика). Нажатие: клош, карточка SOFIA, лестница с баннером -->
+<div class="cover" id="cover" data-block="cover" data-block-name="0 · Заставка">
+  <button class="cover__tap" id="open" type="button" aria-label="Open the invitation"></button>
+  <div class="cover__text"><p class="cover__to" id="coverTo">A secret for you</p><p class="cover__hint">Touch to look through the keyhole</p></div>
+  <button class="cover__skip" id="skip" type="button">Skip</button>
+</div>
+<button class="music" id="music" type="button" aria-pressed="false" aria-label="Music">
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></svg>
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+</button>
+<audio id="audio" loop preload="none"></audio>
+<canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+<!-- 1 · Первый экран: баннер «Welcome to Sofia's birthday celebration» из ролика, дата и место на его драпировке -->
+<header class="first" id="top" data-block="first" data-block-name="1 · Первый экран">
+  <div class="first__bg" id="firstBg" aria-hidden="true"><video class="first__v" id="coverV" poster="media/film-first.jpg?v=1006c" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture></video></div>
+  <div class="stage">
+    <p class="first__for" id="forGuest" hidden></p>
+    <div class="h">
+      <p class="first__tag">You are invited</p>
+      <p class="h__date">Saturday,<br>20 November 2027</p>
+      <p class="h__place">Palazzo Velluto, Milan</p>
+    </div>
+  </div>
+  <h1 class="vh">Sofia's birthday celebration</h1>
+  <a class="h__reply" href="#rsvp">Reply to the invitation</a>
+</header>
+
+<main class="velvet">
+  <!-- 2 · Кадры вечера на золотых нитях расходятся по скроллу и открывают письмо -->
+  <section class="sec gal" id="gal" data-block="letter" data-block-name="2 · Кадры и письмо">
+    <div class="gal__pin">
+      <div class="letter">
+        <p class="letter__dear" id="dear">Dear friends</p>
+        <p class="letter__t">this year I would like to celebrate my birthday the way I have always dreamed of: velvet, candlelight and the people I love in one room.</p>
+        <p class="letter__t">The table is set and your card is already on the tray.</p>
+        <p class="letter__sig">Sofia</p>
+      </div>
+      <figure class="strip strip--l"><div class="strip__p"><img src="media/cloche.jpg" alt="" loading="lazy"><figcaption>Under the cloche</figcaption></div></figure>
+      <figure class="strip strip--r"><div class="strip__p"><img src="media/stairs.jpg" alt="" loading="lazy"><figcaption>The grand staircase</figcaption></div></figure>
+      <figure class="strip strip--c"><div class="strip__p"><img src="media/card.jpg" alt="A card with the name Sofia on a golden tray" loading="lazy"><figcaption>Your invitation</figcaption></div></figure>
+      <p class="gal__hint">Scroll, and the pictures will part</p>
+    </div>
+  </section>
+
+  <!-- 3 · Календарь свечей: по скроллу гаснут все дни, остаётся 20-е -->
+  <section class="sec cal" id="cal" data-block="date" data-block-name="3 · Календарь свечей">
+    <div class="cal__pin">
+      <div class="wrap">
+        <p class="cal__m">November 2027</p>
+        <div class="cal__w" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+        <div class="cal__g"><span class="cd" data-r="16">1<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="13">2<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="11">3<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="19">4<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="23">5<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="17">6<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="14">7<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="9">8<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="22">9<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="8">10<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="18">11<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="4">12<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="6">13<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="15">14<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="7">15<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="12">16<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="0">17<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="10">18<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="2">19<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><button class="cd cd--day" id="day25" type="button" aria-label="20 November, Sofia&#39;s birthday. Add to calendar">20<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span></button><span class="cd" data-r="1">21<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="20">22<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="26">23<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="5">24<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="27">25<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="24">26<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="25">27<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="21">28<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="3">29<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd" data-r="28">30<span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span><span class="wisp" aria-hidden="true"><svg viewBox="0 0 6 20"><path d="M3 20C1 16 5 13 3 9S1 3 3 0"/></svg></span></span><span class="cd cd--x" aria-hidden="true">0</span><span class="cd cd--x" aria-hidden="true">0</span><span class="cd cd--x" aria-hidden="true">0</span><span class="cd cd--x" aria-hidden="true">0</span><span class="cd cd--x" aria-hidden="true">0</span></div>
+        <div class="cal__cap"><p class="cal__big">the one still glowing</p><p>Saturday, the twentieth of November. Touch its flame to save the date in your calendar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Программа: свеча тает по ходу вечера, пункты загораются по очереди -->
+  <section class="sec eve" id="eve" data-block="plan" data-block-name="4 · Программа">
+    <div class="wrap">
+      <h2 class="sec-h rv"><em>the evening</em>Slowly, by candlelight</h2>
+      <div class="eve__g">
+        <div class="eve__track" id="evTrack" aria-hidden="true"><span class="eve__fill"></span><span class="fl" aria-hidden="true"><svg viewBox="0 0 20 32"><path class="f1" d="M10 1C13 8 18 13 18 20.5C18 26.8 14.4 31 10 31S2 26.8 2 20.5C2 14.5 7 10.5 10 1Z"/><path class="f2" d="M10 9.5C12.2 14.2 15 17.4 15 22.2C15 26.6 12.8 29.6 10 29.6S5 26.6 5 22.2C5 18.4 8 15.2 10 9.5Z"/><path class="f3" d="M10 17.5C11.2 20.2 12.6 22.2 12.6 24.8C12.6 27.1 11.5 28.6 10 28.6S7.4 27.1 7.4 24.8C7.4 22.6 8.9 20.6 10 17.5Z"/></svg></span></div>
+        <ol class="eve__l"><li class="eve__i"><time>Seven o’clock</time><b>Welcome</b><p>Champagne at the foot of the grand staircase.</p></li><li class="eve__i"><time>Half past seven</time><b>A toast</b><p>A few words, a raised glass, and the doors of the hall open.</p></li><li class="eve__i"><time>Eight</time><b>Dinner</b><p>A long velvet table, silver cloches and every candle lit.</p></li><li class="eve__i"><time>Half past nine</time><b>The cake</b><p>The candles are blown out, and a wish is made.</p></li><li class="eve__i"><time>Ten</time><b>Dancing</b><p>Under the chandeliers until the music stops.</p></li><li class="eve__i"><time>One in the morning</time><b>Goodnight</b><p>Cars wait at the entrance.</p></li></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Место: полотно с фото разворачивается сверху по скроллу -->
+  <section class="sec venue" id="venue" data-block="venue" data-block-name="5 · Место">
+    <div class="wrap">
+      <h2 class="sec-h rv"><em>the place</em>Palazzo Velluto</h2>
+      <figure class="venue__f" id="venueF"><img src="media/stairs.jpg" alt="The grand staircase at Palazzo Velluto" loading="lazy"></figure>
+      <p class="venue__a rv">3 Via del Teatro, Milan<span>Doors open at seven</span></p>
+      <iframe class="map rv" id="map" title="Map: Palazzo Velluto" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe>
+      <div class="acts rv"><a class="b" id="route" href="https://www.google.com/maps/search/?api=1&amp;query=Via%20del%20Teatro%20Milan" target="_blank" rel="noopener">Directions</a><button class="b b--soft" data-cal type="button">Add to calendar</button></div>
+    </div>
+  </section>
+
+  <!-- 6 · Дресс-код: образы на золотых нитях, свечи оттенков зажигаются нажатием -->
+  <section class="sec dress" data-block="dress" data-block-name="6 · Дресс-код">
+    <div class="wrap">
+      <h2 class="sec-h rv"><em>what to wear</em>Velvet, roses and gold</h2>
+      <div class="dress__ph rv">
+        <figure><img src="media/dress-1-red.jpg" alt="For her: a long evening dress" loading="lazy"><figcaption>For her, long and deep</figcaption></figure>
+        <figure><img src="media/dress-2-red.jpg" alt="For him: a dark tailored suit" loading="lazy"><figcaption>For him, a dark suit</figcaption></figure>
+      </div>
+      <ul class="swatches rv" aria-label="Colours: bordeaux, garnet, gold, champagne"><li><button class="sw" type="button" aria-pressed="false"><img src="media/sw-bordeaux.jpg" alt="Bordeaux, like the velvet in the film" loading="lazy"><span>Bordeaux</span></button></li><li><button class="sw" type="button" aria-pressed="false"><img src="media/sw-garnet.jpg" alt="Garnet, like the roses in the film" loading="lazy"><span>Garnet</span></button></li><li><button class="sw" type="button" aria-pressed="false"><img src="media/sw-gold.jpg" alt="Gold, like the gold in the film" loading="lazy"><span>Gold</span></button></li><li><button class="sw" type="button" aria-pressed="false"><img src="media/sw-champagne.jpg" alt="Champagne, like the paper in the film" loading="lazy"><span>Champagne</span></button></li></ul>
+      <p class="hint rv">Velvet, roses, gold and paper, taken from the film itself</p>
+      <p class="dress__no rv">Black tie, in the colours of the evening. Velvet and silk are more than welcome.</p>
+    </div>
+  </section>
+
+  <!-- 7 · Важное: карточки листаются вбок, та, что по центру, освещена -->
+  <section class="sec details" data-block="details" data-block-name="7 · Важное">
+    <div class="wrap"><h2 class="sec-h rv"><em>good to know</em>A few small things</h2></div>
+    <div class="labels" id="labels"><article class="lab"><p class="lab__n">No. 1</p><h3>Gifts</h3><p class="lab__m">Your presence</p><p class="lab__t">Being there is the gift. If you wish, Sofia is saving for a trip to Venice, and a card in the golden box would make her very happy.</p></article><article class="lab"><p class="lab__n">No. 2</p><h3>A plus one</h3><p class="lab__m">Kindly by name</p><p class="lab__t">Your invitation is for you. If you would like to bring someone, write their name in your reply.</p></article><article class="lab"><p class="lab__n">No. 3</p><h3>Photographs</h3><p class="lab__m">Phones in pockets</p><p class="lab__t">A photographer will be with us all evening and will share every picture the following week.</p></article><article class="lab"><p class="lab__n">No. 4</p><h3>Any questions</h3><p class="lab__m">Anastasia, the host</p><p class="lab__t">Call or message her on <a href="tel:+10000000000">+1 000 000 0000</a>, any day before the party.</p></article></div>
+    <div class="labels__dots" id="labDots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></div>
+    <div class="wrap"><p class="hint">Swipe to see the next card</p></div>
+  </section>
+
+  <section class="sec reply" id="rsvp" data-block="rsvp" data-block-name="8 · Анкета">
+    <div class="wrap">
+      <div class="rsvp" id="rsvpBox">
+        <p class="kick">Kindly reply by the first of October</p>
+        <h2 class="t">Will you come?</h2>
+        <p class="sub">Your card is already waiting on a golden tray</p>
+        <div class="tray" aria-hidden="true"><div class="pc"><p class="pc__k">Sofia invites</p><p class="pc__n" id="pcName"></p><p class="pc__m" id="pcPlus">to a birthday celebration</p></div></div>
+        <form id="form" novalidate>
+          <div class="f">
+            <label for="gName">Your full name</label>
+            <input class="in" id="gName" name="name" autocomplete="name" required aria-describedby="gNameErr">
+            <p class="err" id="gNameErr" hidden>Please write your name so we know who replied</p>
+          </div>
+          <fieldset class="f">
+            <legend>Will you come?</legend>
+            <div class="choice">
+              <label><input type="radio" name="come" value="yes"> Yes, I will be there</label>
+              <label><input type="radio" name="come" value="no"> Sadly, I can’t come</label>
+              <label><input type="radio" name="come" value="later"> I’ll reply a bit later</label>
+            </div>
+            <p class="err" id="comeErr" hidden>Please choose one option</p>
+          </fieldset>
+          <div class="only-yes">
+            <fieldset class="f">
+              <legend>Which parts will you join?</legend>
+              <div class="choice choice--multi">
+                <label><input type="checkbox" name="parts" value="Welcome" checked> Welcome drinks, 7 pm</label>
+                <label><input type="checkbox" name="parts" value="Dinner" checked> Dinner</label>
+                <label><input type="checkbox" name="parts" value="Party" checked> Dancing</label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="plus">Coming with me</label>
+              <input class="in" id="plus" name="plus" placeholder="Partner’s full name" autocomplete="off">
+              <small>Leave empty if you are coming alone</small>
+            </div>
+            <div class="f">
+              <label id="kidsL">Children</label>
+              <div class="step" role="group" aria-labelledby="kidsL">
+                <button type="button" data-kids="-1" aria-label="Fewer children">−</button>
+                <output id="kidsN" aria-live="polite">0</output>
+                <button type="button" data-kids="1" aria-label="More children">+</button>
+              </div>
+              <div class="kids" id="kids"></div>
+            </div>
+            <fieldset class="f">
+              <legend>Your dinner</legend>
+              <div class="choice choice--two">
+                <label><input type="radio" name="menu" value="Meat"> Meat</label>
+                <label><input type="radio" name="menu" value="Fish"> Fish</label>
+                <label><input type="radio" name="menu" value="Vegetarian"> Vegetarian</label>
+                <label><input type="radio" name="menu" value="Vegan"> Vegan</label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="food">Allergies or dietary needs</label>
+              <input class="in" id="food" name="food" placeholder="For example, no nuts, gluten free">
+            </div>
+            <fieldset class="f">
+              <legend>What would you like to drink?</legend>
+              <div class="choice choice--multi choice--two">
+                <label><input type="checkbox" name="drink" value="Champagne"> Champagne</label>
+                <label><input type="checkbox" name="drink" value="White wine"> White wine</label>
+                <label><input type="checkbox" name="drink" value="Red wine"> Red wine</label>
+                <label><input type="checkbox" name="drink" value="Spirits"> Spirits</label>
+                <label><input type="checkbox" name="drink" value="Cocktails"> Cocktails</label>
+                <label><input type="checkbox" name="drink" value="No alcohol"> No alcohol</label>
+              </div>
+            </fieldset>
+            <fieldset class="f">
+              <legend>How will you get there?</legend>
+              <div class="choice choice--multi">
+                <label><input type="checkbox" name="trip" value="By car, need parking"> By car, I need parking</label>
+                <label><input type="checkbox" name="trip" value="Shuttle there"> A car from the city</label>
+                <label><input type="checkbox" name="trip" value="Shuttle back"> A car home after the party</label>
+              </div>
+            </fieldset>
+            <fieldset class="f">
+              <legend>Do you need help with a place to stay?</legend>
+              <div class="choice choice--two">
+                <label><input type="radio" name="stay" value="Yes"> Yes, please</label>
+                <label><input type="radio" name="stay" value="No"> No, thanks</label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="song">A song for the dance floor</label>
+              <input class="in" id="song" name="song" placeholder="Artist and song">
+            </div>
+          </div>
+          <div class="f">
+            <label for="phone">Phone or messenger for reminders</label>
+            <input class="in" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 000 000 0000">
+            <small>Only for a reminder a week before and the photos after the party</small>
+          </div>
+          <div class="f">
+            <label for="msg">A wish for Sofia</label>
+            <textarea class="in" id="msg" name="msg"></textarea>
+          </div>
+          <button class="btn btn--fill btn--wide" type="submit">Send my reply</button>
+        </form>
+        <div class="done" id="done" role="status" tabindex="-1">
+          <p class="p" id="doneP">We will send you a reminder a week before the wedding.</p>
+          <div class="ticket" id="ticket" hidden>
+            <p class="ticket__k">A place reserved for</p>
+            <p class="ticket__name" id="tkName"></p><p class="ticket__plus" id="tkPlus"></p>
+            <p class="ticket__meta">Saturday, 20 November 2027 · Palazzo Velluto, Milan</p>
+            <span class="ticket__seal" aria-hidden="true">S</span>
+          </div>
+          <button class="btn btn--fill btn--wide" id="tkSave" type="button" hidden>Save the ticket to my phone</button>
+          <div class="btns"><button class="btn" id="again" type="button">Change my reply</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec faq" data-block="faq" data-block-name="9 · Вопросы">
+    <div class="wrap"><h2 class="sec-h rv"><em>you asked</em>Questions</h2><details><summary>Can I come to part of the evening only?</summary><p>Of course. Mention the time you will arrive in your reply and we will keep a seat for you.</p></details><details><summary>Is there a cloakroom?</summary><p>Yes, right by the main entrance.</p></details><details><summary>What if it rains?</summary><p>The ceremony moves under the covered terrace. Nothing else changes.</p></details></div>
+  </section>
+
+  <!-- 10 · Финал: свечи зажигаются по одной -->
+  <section class="sec end" id="end" data-block="end" data-block-name="10 · Финал">
+    <div class="wrap">
+      <p class="end__until rv">until the twentieth</p>
+      <p class="end__n rv">Sofia</p>
+      <p class="end__d rv">Saturday, 20 November 2027</p>
+    </div>
+  </section>
+</main>
+<small class="made">Made with <a href="#" id="madeLink">invitations agency</a>. Want one like this?</small>
+<div class="dock" id="dock"><a class="b" href="#rsvp">Reply to the invitation</a></div>
+<script>
+/* Данные пары: менеджер меняет только этот объект */
+var EVENT={
+  start:'2027-11-20T19:00:00', end:'2027-11-21T01:00:00',   // местное время площадки
+  title:'Sofia\'s birthday celebration',
+  place:'Palazzo Velluto, 3 Via del Teatro, Milan',
+  map:'45.4674,9.1895',   // точка площадки для карты и маршрута, сейчас демо-точка
+  music:'media/music.m4a'
+};
+
+(function(){
+  var H=document.documentElement, q=new URLSearchParams(location.search);
+  var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(q.get('wf')==='1')H.classList.add('wf');
+
+  /* именное приглашение: ?g=Olga */
+  var guest=(q.get('g')||'').trim().slice(0,60);
+  if(guest){
+    document.getElementById('coverTo').textContent=guest+', a secret for you';
+    var fg=document.getElementById('forGuest'); fg.textContent='Dear '+guest+', we invite you'; fg.hidden=false;
+    var ft=document.querySelector('.first__tag'); if(ft)ft.textContent='Dear '+guest+', you are invited';
+    document.getElementById('dear').textContent='Dear '+guest;
+    document.getElementById('gName').value=guest;
+  }
+
+  /* заставка */
+  var cover=document.getElementById('cover'), KEY='inv-opened';
+  function gone(){cover.classList.add('is-gone');document.body.style.overflow='';
+    /* первый экран: имена и дата пишутся от руки, остальное проявляется следом */
+    if(H.classList.contains('is-opened'))return; H.classList.add('is-opened');
+    document.querySelectorAll('.first .ink').forEach(function(el){el.classList.add('is-writing');});}
+  /* заставка при каждом открытии: это первое впечатление гостя, «Skip» пропускает её */
+  document.body.style.overflow='hidden';
+  /* видео ворот: обычный адрес (iPhone грузит его частями прямо во время проигрывания) */
+  /* ?debug=1: на экране видно, что делает видео (для проверки на телефоне) */
+  var DBG=/[?&]debug=1/.test(location.search), dbgBox=null;
+  function dbg(m){ if(!DBG)return; if(!dbgBox){dbgBox=document.createElement('pre'); dbgBox.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:99;max-height:40vh;overflow:auto;margin:0;padding:8px;background:rgba(0,0,0,.75);color:#9f9;font:11px/1.35 monospace;white-space:pre-wrap;border-radius:8px'; document.body.appendChild(dbgBox);} dbgBox.textContent+=((performance.now()/1000).toFixed(1))+'s '+m+'\n'; }
+  var v=document.getElementById('coverV'), firstEl=document.getElementById('top');
+  /* видео проявляется, когда показан настоящий кадр: пока грузится, виден постер */
+  ['playing','seeked'].forEach(function(ev){ v.addEventListener(ev,function(){ if(v.readyState>=2){ firstEl.classList.add('is-playing'); firstEl.classList.remove('is-still'); } }); });
+  /* видео проявляется только когда показан настоящий кадр: пока грузится, виден постер (первый кадр картинкой), а не чёрный прямоугольник */
+  ['playing','seeked'].forEach(function(ev){ v.addEventListener(ev,function(){ if(v.readyState>=2)firstEl.classList.add('is-playing'); }); });
+  v.muted=true; v.defaultMuted=true; v.setAttribute('muted',''); v.src='media/film.mp4?v=1006c';
+  ['loadstart','loadedmetadata','canplay','canplaythrough','playing','waiting','stalled','suspend','error'].forEach(function(ev){ v.addEventListener(ev,function(){ dbg(ev+' rs='+v.readyState+(ev==='error'&&v.error?' code='+v.error.code:'')); }); });
+  dbg('ua '+navigator.userAgent.slice(0,90)); dbg('reduced-motion '+still);
+  try{ v.load(); }catch(e){}
+
+  var OPEN_AT=8.9;
+  var SPEED=1;
+  var opened=false, done=false;
+  function showHero(){ if(done)return; done=true; if(!firstEl.classList.contains('is-playing'))firstEl.classList.add('is-still'); gone(); }
+  /* текст уже на экране, а видео продолжает идти медленнее: сцена ещё живёт несколько секунд */
+  var slowed=false;
+  /* видео не пошло: сразу последний кадр с замком как фон и текст */
+  function stillEnd(){ firstEl.classList.add('is-still'); cover.classList.add('is-gone'); setTimeout(showHero,500); }
+  function hideCoverUi(){ cover.classList.remove('is-waiting'); cover.classList.add('is-gone'); }
+  document.getElementById('open').addEventListener('click',function(){
+    if(opened)return; opened=true;
+    /* видео запускает сам гость, поэтому играем его и при «Уменьшении движения» */
+    function tryPlay(){ try{ return v.play(); }catch(e){ dbg('play throw '+e.name); return null; } }
+    v.defaultPlaybackRate=SPEED; v.playbackRate=SPEED;
+    var pl=tryPlay();   // строго внутри нажатия: иначе iPhone запрещает запуск
+    v.playbackRate=SPEED;
+    playMusic(true);
+    cover.classList.add('is-waiting');
+    var started=false, lastT=-1, lastMove=Date.now(), t0=Date.now(), retried=false;
+    /* медленная сеть: пока файл догружается (растёт буфер или идут progress), ждём, а не сдаёмся */
+    var lastLoad=Date.now(), lastBuf=-1;
+    function bufEnd(){ try{ var b=v.buffered; return b.length?b.end(b.length-1):0; }catch(e){ return 0; } }
+    v.addEventListener('progress',function(){ lastLoad=Date.now(); });
+    var t=setInterval(function(){ var ct=v.currentTime;
+      if(ct!==lastT){lastT=ct; lastMove=Date.now();} var be=bufEnd(); if(be!==lastBuf){lastBuf=be; lastLoad=Date.now();} var now=Date.now();
+      if(!started&&ct>.05){started=true; hideCoverUi(); dbg('started');}
+      if(ct>=OPEN_AT||v.ended){clearInterval(t); showHero(); return;}
+      if(!started&&((now-t0>9000&&now-lastLoad>10000)||now-t0>40000)){clearInterval(t); dbg('no start, net idle, rs='+v.readyState+' ns='+v.networkState); stillEnd(); return;}
+      if(started&&((now-lastMove>8000&&now-lastLoad>20000)||now-lastMove>35000)){clearInterval(t); dbg('stalled, net idle at '+ct.toFixed(1)); firstEl.classList.add('is-still'); showHero();}   // видео встало надолго: кадр с замком и текст, но не поверх закрытых ворот
+    },80);
+    function onFail(e){ dbg('play rejected: '+(e&&e.name)+' '+(e&&e.message||''));
+      /* прерванный запуск (AbortError) пробуем ещё раз; запрет (NotAllowedError) сразу в запасной кадр */
+      if(!retried&&e&&e.name!=='NotAllowedError'){ retried=true; setTimeout(function(){ var p2=tryPlay(); if(p2&&p2.catch)p2.catch(function(e2){ dbg('retry rejected: '+e2.name); clearInterval(t); stillEnd(); }); },300); return; }
+      clearInterval(t); stillEnd(); }
+    if(pl&&pl.catch)pl.then(function(){dbg('play ok');},onFail);
+  });
+  /* «Skip»: сразу финальный кадр с замком и текст */
+  document.getElementById('skip').addEventListener('click',function(){ opened=true;
+    if(v.readyState>=1&&v.duration){ try{v.currentTime=v.duration-.05;}catch(e){} } else firstEl.classList.add('is-still');
+    showHero(); });
+
+  /* музыка */
+  var audio=document.getElementById('audio'), mBtn=document.getElementById('music');
+  if(!EVENT.music)mBtn.hidden=true; else audio.src=EVENT.music;
+  function playMusic(on){ if(!EVENT.music)return;
+    if(on){var p=audio.play(); if(p&&p.catch)p.catch(function(){});} else audio.pause();
+    mBtn.setAttribute('aria-pressed',on?'true':'false'); }
+  mBtn.addEventListener('click',function(){playMusic(audio.paused);});
+
+  /* мягкое появление блоков */
+  var rv=document.querySelectorAll('.rv');
+  if(still||!('IntersectionObserver' in window)){rv.forEach(function(el){el.classList.add('is-in');});}
+  else{var rio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-in');rio.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});
+    rv.forEach(function(el){rio.observe(el);});}
+
+  /* конфетти: короткий залп в цветах приглашения */
+  var cf=document.getElementById('confetti'), cx=cf.getContext('2d');
+  function confetti(){ if(still)return;
+    var W=cf.width=innerWidth, Hh=cf.height=innerHeight, cols=['#d4ad66','#f3e6d3','#9a1d2a','#efe1c6','#c99a48'], ps=[];
+    for(var i=0;i<140;i++)ps.push({x:W/2,y:Hh*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*15-4,r:Math.random()*6+3,c:cols[i%4],a:Math.random()*6,va:(Math.random()-.5)*.3});
+    var t=0;(function fr(){cx.clearRect(0,0,W,Hh); t++;
+      ps.forEach(function(p){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore();});
+      if(t<150)requestAnimationFrame(fr); else cx.clearRect(0,0,W,Hh);})();
+  }
+
+  /* карта площадки и маршрут: по точке из EVENT.map */
+  var mq=encodeURIComponent(EVENT.map||EVENT.place);
+  var mapEl=document.getElementById('map'), mapUrl='https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s'+mq+'!6i14';
+  mapEl.addEventListener('load',function(){ if(mapEl.src.indexOf('google')>-1)mapEl.classList.add('is-ready'); });
+  /* карта тяжёлая: начинаем грузить через 1,5 с после открытия страницы, к блоку «Где» она уже готова */
+  function loadMap(){ if(mapEl.dataset.on)return; mapEl.dataset.on=1; mapEl.src=mapUrl; }
+  setTimeout(loadMap,1500);
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es,o){ if(es[0].isIntersecting){loadMap(); o.disconnect();} },{rootMargin:'2500px 0px'}).observe(mapEl);
+  document.getElementById('route').href='https://www.google.com/maps/dir/?api=1&destination='+mq;
+
+
+  /* календарь одной кнопкой: iPhone и Mac открывают wedding.ics, остальные Google Календарь */
+  var ua=navigator.userAgent, isApple=/iPhone|iPad|iPod|Macintosh/.test(ua);
+  var gd=function(d){return d.replace(/[-:]/g,'').slice(0,15);};
+  var gUrl='https://calendar.google.com/calendar/render?action=TEMPLATE'+'&text='+encodeURIComponent(EVENT.title)+'&dates='+gd(EVENT.start)+'/'+gd(EVENT.end)+
+    '&location='+encodeURIComponent(EVENT.place)+'&details='+encodeURIComponent('Our wedding invitation: '+location.href.split(/[?#]/)[0]);
+  function addCal(){ if(isApple) location.href='wedding.ics'; else window.open(gUrl,'_blank','noopener'); }
+  document.querySelectorAll('[data-cal]').forEach(function(b){ b.addEventListener('click',addCal); });
+
+  function clamp(v){ return Math.max(0,Math.min(1,v)); }
+  function pinP(el){ var r=el.getBoundingClientRect(); return clamp(-r.top/Math.max(1,r.height-innerHeight)); }
+  function once(el,fn,th){ if(still||!('IntersectionObserver' in window)){ fn(); return; } var o=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ fn(); o.disconnect(); } },{threshold:th||.4}); o.observe(el); }
+  var gal=document.getElementById('gal'), calS=document.getElementById('cal'), trk=document.getElementById('evTrack'), eveL=document.querySelector('.eve__l'), venF=document.getElementById('venueF');
+  var cds=[].slice.call(calS.querySelectorAll('.cd[data-r]')), N=cds.length;
+  function frame(){
+    /* кадры расходятся */
+    gal.style.setProperty('--p',(still?1:pinP(gal)).toFixed(4));
+    /* свечи календаря гаснут одна за другой, 20-е остаётся */
+    var q=still?1:pinP(calS);
+    cds.forEach(function(c){ var r=+c.dataset.r; c.classList.toggle('is-out',q>.04+r/N*.46); });
+    calS.classList.toggle('is-only',q>.54);
+    /* свеча программы тает */
+    var lr=eveL.getBoundingClientRect(), k=still?0:clamp((innerHeight*.55-lr.top)/lr.height);
+    trk.style.setProperty('--k',k.toFixed(4));
+    /* полотно места разворачивается */
+    var vr=venF.getBoundingClientRect(); venF.style.setProperty('--u',(still?1:clamp((innerHeight-vr.top)/(innerHeight*.75))).toFixed(3));
+  }
+  var ticking=false; addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; frame(); }); } },{passive:true});
+  addEventListener('resize',frame); frame();
+  document.getElementById('day25').addEventListener('click',addCal);
+  /* программа: пункт загорается, когда доходит до середины экрана */
+  if('IntersectionObserver' in window&&!still){ var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting)e.target.classList.add('is-lit'); }); },{rootMargin:'0px 0px -45% 0px'});
+    document.querySelectorAll('.eve__i').forEach(function(li){ io.observe(li); }); } else document.querySelectorAll('.eve__i').forEach(function(li){ li.classList.add('is-lit'); });
+  /* образцы тканей: нажатый приподнимается */
+  document.querySelectorAll('.sw').forEach(function(t){ t.addEventListener('click',function(){ var on=t.classList.toggle('is-on'); t.setAttribute('aria-pressed',on); try{navigator.vibrate&&navigator.vibrate(10);}catch(e){} }); });
+  /* карточки важного: освещена та, что в центре */
+  (function(){ var box=document.getElementById('labels'), ls=[].slice.call(box.querySelectorAll('.lab')), ds=[].slice.call(document.querySelectorAll('#labDots i'));
+    function pick(){ var c=box.getBoundingClientRect(), mid=c.left+c.width/2, best=0, bd=1e9; ls.forEach(function(l,i){ var r=l.getBoundingClientRect(), d=Math.abs(r.left+r.width/2-mid); if(d<bd){bd=d;best=i;} });
+      ls.forEach(function(l,i){ l.classList.toggle('is-lit',i===best); }); ds.forEach(function(d,i){ d.classList.toggle('is-on',i===best); }); }
+    box.addEventListener('scroll',function(){ requestAnimationFrame(pick); },{passive:true}); pick(); })();
+  /* карточка гостя на подносе пишется по мере ввода */
+  (function(){ var gN=document.getElementById('gName'), pl=document.getElementById('plus'), pn=document.getElementById('pcName'), pp=document.getElementById('pcPlus');
+    function sync(){ pn.textContent=gN.value.trim(); pp.textContent=pl.value.trim()?'and '+pl.value.trim():'to a birthday celebration'; }
+    gN.addEventListener('input',sync); pl.addEventListener('input',sync); sync(); })();
+
+  /* зерно (Noise, React Bits): серые пиксели с прозрачностью, кадр меняется каждые 2 кадра */
+  (function(){ var cv=document.getElementById('noise'); var ctx=cv.getContext('2d',{alpha:true}); if(!ctx)return;
+    var SIZE=1024, frames=[], frame=0, k=0, A=+cv.dataset.alpha||13; cv.width=SIZE; cv.height=SIZE;
+    for(var f=0;f<6;f++){ var img=ctx.createImageData(SIZE,SIZE), d=img.data; for(var i=0;i<d.length;i+=4){ var v=Math.random()*255; d[i]=v; d[i+1]=v; d[i+2]=v; d[i+3]=A; } frames.push(img); }
+    ctx.putImageData(frames[0],0,0); if(still)return;
+    (function loop(){ if(frame%2===0){ k=(k+1)%6; ctx.putImageData(frames[k],0,0); } frame++; requestAnimationFrame(loop); })(); })();
+  /* анкета */
+  var box=document.getElementById('rsvpBox'), form=document.getElementById('form'), kidsN=0, kids=document.getElementById('kids');
+  function field(id,bad){document.getElementById(id+'Err').hidden=!bad;}
+  form.addEventListener('change',function(e){if(e.target.name==='come'){box.dataset.come=e.target.value; field('come',false);}});
+  form.name.addEventListener('input',function(){if(form.name.value.trim()){field('gName',false); form.name.setAttribute('aria-invalid','false');}});
+  document.querySelectorAll('[data-kids]').forEach(function(b){b.addEventListener('click',function(){
+    kidsN=Math.max(0,Math.min(6,kidsN+ +b.dataset.kids)); document.getElementById('kidsN').textContent=kidsN;
+    while(kids.children.length<kidsN){var i=document.createElement('input'); i.className='in'; i.name='kid';
+      i.placeholder='Child '+(kids.children.length+1)+': name and age'; i.setAttribute('aria-label',i.placeholder); kids.appendChild(i);}
+    while(kids.children.length>kidsN)kids.lastChild.remove();});});
+  form.addEventListener('submit',function(e){e.preventDefault();
+    var name=form.name.value.trim(), come=(form.querySelector('[name=come]:checked')||{}).value;
+    form.name.setAttribute('aria-invalid',name?'false':'true'); field('gName',!name); field('come',!come);
+    if(!name){form.name.focus();return;} if(!come){form.querySelector('[name=come]').focus();return;}
+    var data={name:name,come:come,at:new Date().toISOString()};
+    new FormData(form).forEach(function(v,k){if(k==='name'||k==='come'||!v)return; data[k]=data[k]?[].concat(data[k],v):v;});
+    /* ДЕМО: ответ сохраняется в браузере. В боевом шаблоне уходит в таблицу ответов пары */
+    try{localStorage.setItem('inv-rsvp',JSON.stringify(data));}catch(e){}
+    box.querySelector('.t').textContent=come==='yes'?'See you by candlelight':come==='no'?'Thank you for letting us know':'Your card will wait on the tray';
+    document.getElementById('doneP').textContent=come==='no'?'We will miss you.':'We will send you a reminder a week before the wedding.';
+    /* «да»: именной билет, который можно сохранить в телефон */
+    var tk=document.getElementById('ticket'), tks=document.getElementById('tkSave'), yes=come==='yes';
+    tk.hidden=!yes; tks.hidden=!yes;
+    if(yes){ document.getElementById('tkName').textContent=name;
+      var extra=[]; if(data.plus)extra.push('with '+data.plus); var kn=[].concat(data.kid||[]).length; if(kn)extra.push(kn+(kn>1?' children':' child'));
+      document.getElementById('tkPlus').textContent=extra.join(' and '); window.vbTicket={name:name,plus:extra.join(' and ')}; }
+    box.classList.add('is-sent'); if(yes)confetti(); var tk=document.getElementById('ticket'); tk.classList.remove('is-sealed'); setTimeout(function(){ tk.classList.add('is-sealed'); try{navigator.vibrate&&navigator.vibrate(25);}catch(e){} },300); dockSync(); document.getElementById('done').focus();
+  });
+  /* билет картинкой: на телефоне открывается «Поделиться / Сохранить изображение», иначе скачивается PNG */
+  document.getElementById('tkSave').addEventListener('click',function(){ var t=window.vbTicket; if(!t)return;
+    var W=1080,Hh=1500,c=document.createElement('canvas'); c.width=W; c.height=Hh; var x=c.getContext('2d');
+    x.fillStyle='#4a0911'; x.fillRect(0,0,W,Hh); x.fillStyle='#f6eee1'; x.fillRect(110,170,860,1060); x.textAlign='center';
+    x.fillStyle='#8a5a5f'; x.font='500 40px "Instrument Sans",sans-serif'; x.fillText('A place reserved for',W/2,330);
+    x.fillStyle='#3b0a10'; x.font='150px "Ballet",cursive'; x.fillText(t.name,W/2,620,800);
+    x.font='italic 48px "Instrument Serif",serif'; if(t.plus)x.fillText(t.plus,W/2,730,800);
+    x.fillStyle='#8a5a5f'; x.font='40px "Instrument Serif",serif'; x.fillText('Saturday, 20 November 2027 · seven o’clock',W/2,960); x.fillText('Palazzo Velluto, 3 Via del Teatro, Milan',W/2,1020);
+    x.fillStyle='#d4ad66'; x.font='44px "Instrument Serif",serif'; x.fillText('Sofia’s birthday celebration',W/2,1360);
+    x.save(); x.translate(860,1160); x.rotate(-.2); x.fillStyle='#7c1a1f'; x.beginPath(); x.arc(0,0,92,0,7); x.fill(); x.fillStyle='rgba(255,215,205,.65)'; x.font='110px "Ballet",cursive'; x.fillText('S',0,38); x.restore();
+    c.toBlob(function(b){ var f=new File([b],'place-card.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Sofia’s birthday'}).catch(function(){});}
+      else{var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='place-card.png'; a.click();} },'image/png');
+  });
+  document.getElementById('again').addEventListener('click',function(){box.classList.remove('is-sent'); box.querySelector('.t').textContent='Will you come?'; dockSync(); form.name.focus();});
+
+
+  /* плавающая кнопка ответа: после первого экрана, пока не видна анкета */
+  var dock=document.getElementById('dock'), rsvp=document.getElementById('rsvp'), vis={rsvp:false};
+  function dockSync(){ dock.classList.toggle('is-on',scrollY>innerHeight*.9&&!vis.rsvp&&!box.classList.contains('is-sent')); }
+  addEventListener('scroll',function(){requestAnimationFrame(dockSync);},{passive:true});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){vis.rsvp=es[0].isIntersecting; dockSync();},{threshold:0}).observe(rsvp);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evelyn turns thirty</title>
+<meta name="description" content="Evelyn Rose Hartley turns thirty. Dinner by candlelight on Saturday, November 20, 2027, New York.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a050b">
+<meta property="og:title" content="Evelyn turns thirty">
+<meta property="og:description" content="One long table, a hundred candles. Saturday, November 20, 2027.">
+<meta property="og:url" content="https://invitations-agency.netlify.app/template-28/">
+<meta property="og:image" content="https://invitations-agency.netlify.app/template-28/media/og.jpg">
+<link rel="preload" href="media/film-first-v3.jpg" as="image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&family=Gilda+Display&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wine:#2a050b; --garnet:#5c0d19; --scarlet:#94172a; --flame:#e7b56f; --cream:#f3e7df; --paper:#f8efe7;
+  --ink:#2b0a0f; --soft:rgba(43,10,15,.72); --light:rgba(243,231,223,.8);
+  --script:"Ballet",cursive; --serif:"Gilda Display",Georgia,serif; --sans:"Jost",system-ui,sans-serif;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--wine);color:var(--ink);font:300 16px/1.65 var(--sans);overflow-x:clip;overscroll-behavior-x:none}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ===== 0–1 · заставка и первый экран: один дубль на весь экран. Коробка-сердце, спичка, пролёт над столом,
+   надписи держатся на экране в глубине зала ===== */
+.first{position:relative;height:100vh;height:100svh;min-height:540px;overflow:hidden;background:#140205}
+.film,.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.still{opacity:0;transition:opacity .6s}
+.first.is-still .still{opacity:1}
+.hint{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));z-index:2;text-align:center;color:var(--cream);pointer-events:none;transition:opacity .5s}
+.hint p{display:inline-block;margin:0;padding:9px 18px;border-radius:999px;background:rgba(42,5,11,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:400 15px/1.4 var(--sans);letter-spacing:.05em}
+.hint i,.cue i{display:block;width:1px;height:34px;margin:12px auto 0;background:linear-gradient(var(--cream),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.first.is-go .hint{opacity:0}
+.tap{position:absolute;inset:0;z-index:3;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.first.is-go .tap{display:none}
+
+/* надписи на экране зала. Размер шрифта задан один раз под последний кадр, в полёте меняется только масштаб:
+   так буквы не дрожат и не мылятся */
+.proj{position:absolute;left:0;top:0;width:calc(var(--u,160px) * 1.9);height:var(--u,160px);z-index:2;pointer-events:none;color:#fff2ea;text-shadow:0 2px 10px rgba(40,0,8,.85),0 0 30px rgba(40,0,8,.6);
+  transform-origin:50% 50%;transform:translate3d(var(--x,0px),var(--y,0px),0) translate(-50%,-50%) scale(var(--k,1))}
+.proj span{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0;transition:opacity .8s ease}
+.proj span.on{opacity:1}
+.proj .s{font:400 calc(var(--u,160px) * .38)/1 var(--script);white-space:nowrap}
+.proj .t{font:400 calc(var(--u,160px) * .17)/1.25 var(--serif)}
+.proj .fin{gap:calc(var(--u,160px) * .04)}
+.proj .fin b{font:400 calc(var(--u,160px) * .38)/1 var(--script)}
+.proj .fin em{font:400 calc(var(--u,160px) * .13)/1.2 var(--serif);font-style:normal}
+.proj .fin small{font:400 calc(var(--u,160px) * .078)/1.3 var(--sans);letter-spacing:.12em;margin-top:calc(var(--u,160px) * .03)}
+.cue{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:2;text-align:center;color:var(--cream);opacity:0;transition:opacity 1s .4s}
+.cue p{margin:0;font:400 14px/1.4 var(--sans);letter-spacing:.05em;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.first.is-end .cue{opacity:1}
+
+.music{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:30;width:44px;height:44px;border-radius:50%;border:0;
+  background:rgba(42,5,11,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--cream);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s}
+.music.is-on{opacity:1;pointer-events:auto}
+.music svg{width:18px;height:18px}
+.music[aria-pressed="false"] .on,.music[aria-pressed="true"] .off{display:none}
+
+/* ===== общие блоки ===== */
+.sec{position:relative;padding:clamp(72px,18vw,112px) 22px;overflow:hidden}
+.wrap{max-width:520px;margin:0 auto;position:relative;z-index:1}
+.velvet{background:#3a0610 url(media/velvet-hq.jpg) center/cover;color:var(--cream)}
+.velvet::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(34,3,9,.42),rgba(34,3,9,.66))}
+.paper{background:var(--paper) url(media/paper-fiber.jpg) center/420px;background-blend-mode:multiply;color:var(--ink)}
+.paper::before{content:"";position:absolute;inset:0;background:rgba(249,241,234,.86);pointer-events:none}
+.h{font:400 clamp(34px,9.6vw,50px)/1.08 var(--serif);margin:0 0 18px;text-align:center;letter-spacing:-.005em}
+.lead{text-align:center;max-width:30em;margin:0 auto;opacity:.84}
+.velvet .lead{color:var(--light);opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:999px;border:1px solid currentColor;background:none;
+  font:400 15px/1 var(--sans);letter-spacing:.04em;text-decoration:none;cursor:pointer;transition:background .3s,color .3s}
+.btn--fill{background:var(--scarlet);border-color:var(--scarlet);color:var(--cream)}
+.btn--fill:hover{background:var(--garnet)}
+.velvet .btn--fill{background:var(--cream);border-color:var(--cream);color:var(--wine)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+
+/* ламбрекен с хрустальными подвесками над тёмным блоком */
+.valance{position:absolute;left:50%;top:-2px;width:min(100%,900px);transform:translateX(-50%);z-index:2;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.valance img{width:100%}
+.valance + .wrap{padding-top:clamp(40px,14vw,90px)}
+
+/* появление: каскад строк и сдвиг заголовков при прокрутке (приёмы Webgency) */
+.rv{opacity:0;transform:translateY(16px);transition:opacity 1s var(--ease),transform 1.1s var(--ease);transition-delay:calc(var(--i,0) * 90ms)}
+.rv.is-in{opacity:1;transform:none}
+
+/* ===== 2 · письмо на хлопковой бумаге ===== */
+.letter{position:relative;margin:0 auto;max-width:430px;padding:46px 34px 42px;color:var(--ink);transform:rotate(-.8deg)}
+.letter::before{content:"";position:absolute;inset:0;z-index:-1;background:#f6ece2 url(media/paper-fiber.jpg) center/360px;background-blend-mode:multiply;
+  box-shadow:0 26px 44px rgba(0,0,0,.5)}
+.letter::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 30% 20%,rgba(255,252,247,.5),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(150,80,60,.1),transparent 55%),rgba(250,243,235,.7)}
+.letter p{margin:0 0 14px}
+.letter .dear{font:400 36px/1.2 var(--script);margin-bottom:18px}
+.letter .sign{font:400 42px/1 var(--script);margin:24px 0 0;text-align:right}
+/* поверх письма калька: сквозь неё текст едва виден, по касанию калька прогорает и открывает письмо */
+.letter{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.letter canvas{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);z-index:2;pointer-events:none}
+.letter p{transition:filter 1.4s ease}
+.letter:not(.is-lit) p{filter:blur(1.6px)}
+.letter.is-burnt{cursor:default}
+.letter__hint{text-align:center;margin:22px 0 0;font:400 15px/1.4 var(--sans);color:var(--light);transition:opacity .4s}
+.letter.is-lit + .letter__hint{opacity:0}
+
+/* ===== 3 · дата под кружевом и бантом ===== */
+.gift{position:relative;width:min(84vw,380px);aspect-ratio:4/5;margin:34px auto 0;touch-action:none;user-select:none;-webkit-user-select:none}
+.gift__card{position:absolute;inset:0;overflow:hidden;background:#3a0610 url(media/velvet-hq.jpg) center/cover;color:var(--cream);box-shadow:0 24px 50px rgba(60,6,16,.32)}
+.gift__card::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(40,3,9,.15),rgba(40,3,9,.55))}
+.gift__txt{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px}
+.gift__txt p{margin:0}
+.gift__txt .d1{font:400 17px/1.3 var(--sans);letter-spacing:.08em;color:var(--light)}
+.gift__txt .d2{font:400 clamp(96px,30vw,140px)/.9 var(--serif);margin:6px 0 2px;color:var(--cream)}
+.gift__txt .d3{font:400 24px/1.2 var(--serif)}
+.gift__txt .d4{font:400 15px/1.4 var(--sans);color:var(--light);margin-top:10px}
+.gift__txt p{opacity:0;transform:translateY(8px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.gift.is-open .gift__txt p{opacity:1;transform:none}
+.gift.is-open .gift__txt p:nth-child(2){transition-delay:.15s}
+.gift.is-open .gift__txt p:nth-child(3){transition-delay:.3s}
+.gift.is-open .gift__txt p:nth-child(4){transition-delay:.45s}
+/* кружевные ленты: точно через центр карточки, при развязывании уезжают за её край */
+.lace{position:absolute;filter:drop-shadow(0 2px 4px rgba(20,0,4,.5));transition:transform 1.2s var(--ease)}
+.lace--v{left:50%;top:0;bottom:0;width:58px;margin-left:-29px;background:url(media/lace-v.webp) center top/58px auto repeat-y}
+.lace--h{top:50%;left:0;right:0;height:58px;margin-top:-29px;background:url(media/lace-h.webp) left center/auto 58px repeat-x}
+.gift.is-open .lace--v{transform:translateY(-104%)}
+.gift.is-open .lace--h{transform:translateX(104%);transition-delay:.12s}
+/* бант: узел ровно в точке пересечения лент */
+.bow{position:absolute;left:50%;top:50%;width:66%;transform:translate(-50%,-24.5%) translate(var(--bx,0px),var(--by,0px)) rotate(var(--br,0deg));cursor:grab;z-index:2;
+  filter:drop-shadow(0 10px 14px rgba(20,0,4,.45));transition:transform .5s var(--ease),opacity .7s ease}
+.bow.is-drag{transition:none;cursor:grabbing}
+.gift.is-open .bow{transform:translate(-50%,-24.5%) translate(0,-26px) scale(.82);opacity:0;pointer-events:none}
+.gift__hint{text-align:center;margin:20px 0 0;font:400 15px/1.4 var(--sans);opacity:.7;transition:opacity .4s}
+.gift.is-open + .gift__hint{opacity:0}
+.cal{margin-top:22px;text-align:center;opacity:0;pointer-events:none;transition:opacity .8s .6s}
+.cal.is-on{opacity:1;pointer-events:auto}
+
+/* ===== 4 · программа: тонкая линия наполняется при прокрутке, пункты загораются ===== */
+.steps{list-style:none;margin:34px auto 0;padding:0 0 0 30px;position:relative;max-width:420px}
+.steps::before,.steps::after{content:"";position:absolute;left:4px;top:8px;width:1px;bottom:20px}
+.steps::before{background:rgba(243,231,223,.18)}
+.steps::after{background:linear-gradient(var(--flame),rgba(231,181,111,.5));transform-origin:top;transform:scaleY(var(--p,0))}
+.steps li{position:relative;padding:0 0 30px;opacity:.34;transition:opacity .8s ease}
+.steps li::before{content:"";position:absolute;left:-30px;top:12px;width:9px;height:9px;border-radius:50%;background:rgba(243,231,223,.3);transition:background .6s,box-shadow .6s}
+.steps li.on{opacity:1}
+.steps li.on::before{background:var(--flame);box-shadow:0 0 12px rgba(231,181,111,.7)}
+.steps time{display:block;font:400 30px/1.1 var(--serif);color:var(--flame)}
+.steps b{display:block;font:400 18px/1.35 var(--sans);margin-top:4px}
+.steps span{display:block;font-size:15px;color:var(--light)}
+
+/* ===== 5 · таймер на бархате ===== */
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:30px;text-align:center}
+.count b{display:block;font:400 clamp(42px,13vw,64px)/1 var(--serif);font-variant-numeric:tabular-nums}
+.count span{display:block;font-size:14px;color:var(--light);margin-top:8px}
+.star{position:absolute;z-index:1;pointer-events:none;animation:twinkle 5.5s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.55;transform:scale(.86) rotate(0)}50%{opacity:1;transform:scale(1) rotate(8deg)}}
+
+/* ===== 6 · место: карта картинкой, открывается сразу ===== */
+.mapcard{position:relative;display:block;margin:30px auto 0;max-width:460px;aspect-ratio:880/700;overflow:hidden;box-shadow:0 20px 40px rgba(60,6,16,.18)}
+.mapcard img{width:100%;height:100%;object-fit:cover}
+.pin{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-30px 0 0 -15px;border-radius:50% 50% 50% 0;background:var(--scarlet);transform:rotate(-45deg);box-shadow:0 6px 12px rgba(40,0,8,.4)}
+.pin::after{content:"";position:absolute;left:10px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--cream)}
+.osm{position:absolute;right:6px;bottom:4px;font-size:10px;color:rgba(43,10,15,.7);background:rgba(248,239,231,.7);padding:0 4px}
+.addr{text-align:center;margin-top:24px}
+.addr b{display:block;font:400 26px/1.25 var(--serif)}
+.addr span{display:block;color:var(--soft);margin-top:4px}
+
+/* ===== 7 · дресс-код: ткань под пальцем ===== */
+.fabric{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.1s ease}
+.fabric.on{opacity:1}
+.fabric::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(30,3,8,.4),rgba(30,3,8,.7))}
+.swatches{display:flex;justify-content:center;gap:16px;margin-top:30px}
+.sw{width:62px;height:62px;border-radius:50%;border:0;background-size:cover;background-position:center;cursor:pointer;padding:0;
+  transition:transform .4s var(--ease),box-shadow .4s;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+.sw[aria-pressed="true"]{transform:scale(1.18);box-shadow:0 14px 26px rgba(0,0,0,.6)}
+.swname{text-align:center;margin-top:18px;font:400 22px/1.3 var(--serif);min-height:1.3em}
+
+/* ===== 8 · детали ===== */
+.notes{list-style:none;margin:30px 0 0;padding:0}
+.notes li{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:16px 0;border-top:1px solid rgba(43,10,15,.12)}
+.notes li:last-child{border-bottom:1px solid rgba(43,10,15,.12)}
+.notes img{width:22px;margin-top:3px}
+.notes b{display:block;font:400 20px/1.3 var(--serif)}
+.notes span{color:var(--soft)}
+
+/* ===== 9 · анкета ===== */
+.form{margin-top:28px;display:grid;gap:18px}
+.field label,.field legend{display:block;font:400 15px/1.3 var(--sans);margin-bottom:8px;padding:0}
+.field{border:0;margin:0;padding:0}
+.in{width:100%;min-height:50px;border:0;border-bottom:1px solid rgba(43,10,15,.35);background:transparent;font:300 17px/1.4 var(--sans);color:var(--ink);padding:10px 2px;border-radius:0}
+.in:focus{outline:none;border-bottom-color:var(--scarlet)}
+.choice{display:flex;gap:10px;flex-wrap:wrap}
+.choice label{flex:1 1 140px;display:flex;align-items:center;justify-content:center;min-height:50px;border:1px solid rgba(43,10,15,.3);border-radius:999px;cursor:pointer;margin:0;transition:background .3s,color .3s,border-color .3s}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice input:checked + span{color:var(--cream)}
+.choice label:has(input:checked){background:var(--scarlet);border-color:var(--scarlet)}
+.choice label:has(input:focus-visible){outline:2px solid var(--scarlet);outline-offset:3px}
+.err{color:var(--scarlet);font-size:14px;margin:6px 0 0;display:none}
+.field.is-err .err{display:block}
+.form .btn{justify-self:center;margin-top:8px;min-width:220px}
+.done{display:none;text-align:center;margin-top:30px}
+.rsvp.is-sent .form{display:none}
+.rsvp.is-sent .done{display:block}
+.done .t{font:400 46px/1.1 var(--script);margin:0 0 10px}
+
+/* ===== 10 · вопросы ===== */
+.faq{margin-top:28px}
+.faq details{border-top:1px solid rgba(243,231,223,.2)}
+.faq details:last-child{border-bottom:1px solid rgba(243,231,223,.2)}
+.faq summary{list-style:none;cursor:pointer;padding:18px 34px 18px 0;position:relative;font:400 19px/1.35 var(--serif)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:10px;height:10px;border-right:1px solid var(--cream);border-bottom:1px solid var(--cream);transform:translateY(-70%) rotate(45deg);transition:transform .3s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+.faq p{margin:0 0 18px;color:var(--light)}
+
+/* ===== 11 · финал: карточка сгорает от спички, как в ролике ===== */
+.end{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.burn{position:relative;width:min(84vw,380px);aspect-ratio:3/4;margin:34px auto 0;cursor:pointer;touch-action:manipulation}
+.burn__under{position:absolute;inset:0;background:url(media/film-last-v3.jpg) center 48%/cover;color:#fff2ea;text-shadow:0 2px 10px rgba(40,0,8,.85),0 0 30px rgba(40,0,8,.6)}
+/* надпись стоит на экране зала: место и размер считаются по кадру (как на первом экране) */
+.burn__scr{position:absolute;left:50%;top:var(--sy,50%);width:calc(var(--sh,100px) * 1.8);height:var(--sh,100px);transform:translate(-50%,-50%);display:grid;place-content:center;text-align:center;gap:calc(var(--sh,100px) * .07)}
+.burn__scr p{margin:0}
+.burn__scr .s{font:400 calc(var(--sh,100px) * .34)/1.15 var(--script);white-space:nowrap}
+.burn__scr .t{font:400 calc(var(--sh,100px) * .13)/1.2 var(--serif)}
+.burn canvas{position:absolute;inset:0;width:100%;height:100%}
+.burn__hint{text-align:center;margin:20px 0 0;font:400 15px/1.4 var(--sans);color:var(--light);transition:opacity .4s}
+.burn.is-burnt + .burn__hint{opacity:0}
+.sign-off{text-align:center;margin-top:44px;color:var(--light);font-size:14px}
+
+@media (prefers-reduced-motion:reduce){
+  .rv{opacity:1!important;transform:none!important;transition:none}
+  .hint i,.cue i,.star{animation:none}
+}
+</style>
+</head>
+<body>
+
+<button class="music" id="music" type="button" aria-pressed="false" aria-label="Music">
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg>
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+</button>
+<audio id="audio" loop preload="none"></audio>
+
+<!-- 0–1 · Заставка и первый экран: коробка-сердце → спичка → пролёт над столом, надписи на экране зала -->
+<header class="first" id="top" data-block="first" data-block-name="0 · Заставка и первый экран">
+  <video class="film" id="film" muted playsinline webkit-playsinline preload="auto" poster="media/film-first-v3.jpg" disablepictureinpicture aria-hidden="true"></video>
+  <img class="still" src="media/film-last-v3.jpg" alt="" aria-hidden="true">
+  <div class="proj" id="proj" aria-hidden="true">
+    <span class="s" data-from="6.9" data-to="9.0">Evelyn Rose</span>
+    <span class="t" data-from="9.2" data-to="11.1">is turning thirty</span>
+    <span class="t" data-from="11.3" data-to="13.2">and saves you a seat<br>at her table</span>
+    <span class="fin" data-from="13.4" data-to="999"><b>Evelyn Rose</b><em>turns thirty</em><small>Saturday, November 20, 2027</small></span>
+  </div>
+  <div class="hint"><p>Tap the card to open</p><i></i></div>
+  <div class="cue"><p>The evening, in detail</p><i></i></div>
+  <h1 class="sr">Evelyn Rose Hartley turns thirty. Dinner by candlelight on Saturday, November 20, 2027</h1>
+  <button class="tap" id="tap" type="button" aria-label="A velvet heart box with a card that says You are invited. Tap to open the invitation"></button>
+</header>
+
+<main>
+  <!-- 2 · Письмо -->
+  <section class="sec velvet" data-block="letter" data-block-name="2 · Письмо">
+    <div class="valance" aria-hidden="true"><img src="media/valance.webp" alt="" loading="lazy"></div>
+    <div class="wrap">
+      <article class="letter" id="letter" tabindex="0" aria-describedby="letterHint" aria-label="A letter from Evelyn under tracing paper. Tap to burn the tracing paper and read it">
+        <p class="dear rv">Dear friend,</p>
+        <p class="rv" style="--i:1">I'm turning thirty, and I'd like to spend the evening the way I love best: one long table, a hundred candles and the people who made the last ten years so good.</p>
+        <p class="rv" style="--i:2">There will be dinner, a few toasts and dancing once the plates are cleared.</p>
+        <p class="rv" style="--i:3">Please come hungry and stay late.</p>
+        <p class="sign rv" style="--i:4">Evelyn</p>
+        <canvas id="letterC" aria-hidden="true"></canvas>
+      </article>
+      <p class="letter__hint" id="letterHint">Tap the tracing paper to light it</p>
+    </div>
+  </section>
+
+  <!-- 3 · Дата под кружевом и бантом -->
+  <section class="sec paper" id="date" data-block="date" data-block-name="3 · Дата под бантом">
+    <div class="wrap">
+      <h2 class="h">Save the evening</h2>
+      <p class="lead">The date is tied up with lace. Pull the bow loose.</p>
+      <div class="gift" id="gift">
+        <div class="gift__card">
+          <div class="gift__txt">
+            <p class="d1">Saturday</p>
+            <p class="d2">20</p>
+            <p class="d3">November 2027</p>
+            <p class="d4">Dinner at 7:30 in the evening</p>
+          </div>
+          <span class="lace lace--v" aria-hidden="true"></span>
+          <span class="lace lace--h" aria-hidden="true"></span>
+        </div>
+        <img class="bow" id="bow" src="media/bow.webp" alt="" draggable="false">
+        <button class="sr" id="untie" type="button">Untie the bow and show the date</button>
+      </div>
+      <p class="gift__hint" aria-hidden="true">Pull the bow down, or tap it</p>
+      <div class="cal" id="cal"><button class="btn btn--fill" type="button" id="calBtn">Add to my calendar</button></div>
+    </div>
+  </section>
+
+  <!-- 4 · Программа -->
+  <section class="sec velvet" id="plan" data-block="plan" data-block-name="4 · Программа вечера">
+    <div class="wrap">
+      <h2 class="h drift">The evening</h2>
+      <ol class="steps" id="steps">
+        <li><time>7:30 pm</time><b>Champagne in the hall</b><span>Find your name card and take a glass.</span></li>
+        <li><time>8:15 pm</time><b>Dinner at the long table</b><span>Five courses, served slowly.</span></li>
+        <li><time>9:30 pm</time><b>Toasts</b><span>Bring one story about me. Two minutes at most.</span></li>
+        <li><time>10:30 pm</time><b>Cake and a wish</b><span>Thirty candles. I will need help.</span></li>
+        <li><time>11:00 pm</time><b>Dancing</b><span>Until the candles burn down.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 5 · Таймер -->
+  <section class="sec velvet" data-block="countdown" data-block-name="5 · Таймер">
+    <img class="star" src="media/star1.webp" alt="" style="width:40px;left:7%;bottom:12%" aria-hidden="true">
+    <img class="star" src="media/star2.webp" alt="" style="width:28px;right:8%;top:9%;animation-delay:-2s" aria-hidden="true">
+    <img class="star" src="media/star3.webp" alt="" style="width:22px;right:20%;bottom:8%;animation-delay:-3.6s" aria-hidden="true">
+    <div class="wrap">
+      <h2 class="h drift">Until the first toast</h2>
+      <div class="count" id="count" role="timer" aria-live="off">
+        <div><b data-k="d">0</b><span>days</span></div>
+        <div><b data-k="h">0</b><span>hours</span></div>
+        <div><b data-k="m">0</b><span>minutes</span></div>
+        <div><b data-k="s">0</b><span>seconds</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Место -->
+  <section class="sec paper" data-block="venue" data-block-name="6 · Место">
+    <div class="wrap">
+      <h2 class="h drift">Where</h2>
+      <div class="addr"><b>The Vault at Marlowe House</b><span>18 Charlton Street, New York</span></div>
+      <a class="mapcard" id="mapcard" target="_blank" rel="noopener" aria-label="Open the venue in maps">
+        <img src="media/map.jpg" alt="Map of the streets around 18 Charlton Street, New York" loading="lazy">
+        <span class="pin" aria-hidden="true"></span><span class="osm">© OpenStreetMap</span>
+      </a>
+      <div class="btns"><a class="btn btn--fill" id="route" target="_blank" rel="noopener">Get directions</a></div>
+    </div>
+  </section>
+
+  <!-- 7 · Дресс-код -->
+  <section class="sec velvet" id="dress" data-block="dress" data-block-name="7 · Дресс-код">
+    <div class="fabric on" data-f="0" style="background-image:url(media/velvet-hq.jpg)"></div>
+    <div class="fabric" data-f="1" style="background-image:url(media/glitter.jpg)"></div>
+    <div class="fabric" data-f="2" style="background-image:url(media/satin.jpg)"></div>
+    <div class="fabric" data-f="3" style="background-image:url(media/velvet-hq.jpg);filter:grayscale(1) brightness(.4)"></div>
+    <div class="wrap">
+      <h2 class="h drift">Red, wine or black</h2>
+      <p class="lead">Wear something that catches candlelight. Touch a fabric to see it.</p>
+      <div class="swatches" role="group" aria-label="Fabrics">
+        <button class="sw" type="button" aria-pressed="true" data-f="0" data-n="Velvet" style="background-image:url(media/velvet-hq.jpg)"><span class="sr">Velvet</span></button>
+        <button class="sw" type="button" aria-pressed="false" data-f="1" data-n="Sequins" style="background-image:url(media/glitter.jpg)"><span class="sr">Sequins</span></button>
+        <button class="sw" type="button" aria-pressed="false" data-f="2" data-n="Satin" style="background-image:url(media/satin.jpg)"><span class="sr">Satin</span></button>
+        <button class="sw" type="button" aria-pressed="false" data-f="3" data-n="Black velvet" style="background-image:url(media/velvet-hq.jpg);filter:grayscale(1) brightness(.45)"><span class="sr">Black velvet</span></button>
+      </div>
+      <p class="swname" id="swname" aria-live="polite">Velvet</p>
+    </div>
+  </section>
+
+  <!-- 8 · Детали -->
+  <section class="sec paper" data-block="details" data-block-name="8 · Детали">
+    <div class="wrap">
+      <h2 class="h drift">Good to know</h2>
+      <ul class="notes">
+        <li class="rv"><img src="media/star1.webp" alt=""><div><b>Gifts</b><span>Your company is the gift. If you insist, a bottle for my wine shelf.</span></div></li>
+        <li class="rv" style="--i:1"><img src="media/star2.webp" alt=""><div><b>A guest of your own</b><span>Bring one person, and tell me their name in your reply.</span></div></li>
+        <li class="rv" style="--i:2"><img src="media/star3.webp" alt=""><div><b>Getting there</b><span>Valet parking at the entrance from 7 pm.</span></div></li>
+        <li class="rv" style="--i:3"><img src="media/star1.webp" alt=""><div><b>Reply by October 20</b><span>So the kitchen knows how many to cook for.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9 · Анкета -->
+  <section class="sec paper rsvp" id="rsvp" data-block="rsvp" data-block-name="9 · Анкета гостя">
+    <div class="wrap">
+      <h2 class="h drift">Will you come?</h2>
+      <p class="lead">One minute, and I'll know to set your place.</p>
+      <form class="form" id="form" novalidate>
+        <div class="field" id="fName"><label for="name">Your name</label><input class="in" id="name" name="name" autocomplete="name" placeholder="First and last name"><p class="err">Please write your name.</p></div>
+        <fieldset class="field" id="fCome"><legend>Can you make it?</legend>
+          <div class="choice">
+            <label><input type="radio" name="come" value="yes"><span>Yes, I'll be there</span></label>
+            <label><input type="radio" name="come" value="no"><span>Sorry, I can't</span></label>
+          </div><p class="err">Please choose an answer.</p></fieldset>
+        <div class="field"><label for="plus">Your guest</label><input class="in" id="plus" name="plus" autocomplete="off" placeholder="Their full name, if you bring someone"></div>
+        <div class="field"><label for="food">Anything you don't eat?</label><input class="in" id="food" name="food" autocomplete="off" placeholder="For example, no shellfish"></div>
+        <div class="field"><label for="song">A song for the dance floor</label><input class="in" id="song" name="song" autocomplete="off" placeholder="Artist and song"></div>
+        <button class="btn btn--fill" type="submit">Send my reply</button>
+      </form>
+      <div class="done" id="done" tabindex="-1"><p class="t" id="doneT">See you at the table</p><p id="doneP">I'll send a reminder a week before.</p></div>
+    </div>
+  </section>
+
+  <!-- 10 · Вопросы -->
+  <section class="sec velvet" data-block="faq" data-block-name="10 · Вопросы">
+    <div class="wrap">
+      <h2 class="h drift">Questions</h2>
+      <div class="faq">
+        <details><summary>What if I'm running late?</summary><p>Come straight in. Dinner starts at 8:15, and your seat will wait for you.</p></details>
+        <details><summary>Can I bring my kids?</summary><p>This one is grown ups only. Book the sitter, enjoy the night.</p></details>
+        <details><summary>Is there a vegetarian menu?</summary><p>Yes. Tell me in your reply and the kitchen will plan for you.</p></details>
+        <details><summary>Who do I call on the day?</summary><p>My sister Claire, at +1 212 555 0148.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · Финал: карточка сгорает -->
+  <section class="sec velvet end" data-block="end" data-block-name="11 · Финал">
+    <div class="valance" aria-hidden="true"><img src="media/valance.webp" alt="" loading="lazy"></div>
+    <div class="wrap">
+      <h2 class="h drift">One last card</h2>
+      <div class="burn" id="burn" role="button" tabindex="0" aria-label="A paper card. Tap to light it">
+        <div class="burn__under"><div class="burn__scr" id="burnScr"><p class="s">See you</p><p class="t">on November 20</p></div></div>
+        <canvas id="burnC" aria-hidden="true"></canvas>
+      </div>
+      <p class="burn__hint" aria-hidden="true">Tap the card to strike a match</p>
+      <p class="sign-off">With love, Evelyn</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  /* ===== данные события ===== */
+  var EVENT={
+    title:'Evelyn turns thirty',
+    start:'2027-11-20T19:30:00', end:'2027-11-21T01:00:00',
+    place:'The Vault at Marlowe House, 18 Charlton Street, New York',
+    map:'18 Charlton Street, New York, NY',
+    music:'media/music.m4a'
+  };
+  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var clamp=function(x){return Math.max(0,Math.min(1,x));};
+  function buzz(ms){ try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){} }
+
+  /* ===== музыка ===== */
+  var audio=document.getElementById('audio'), mBtn=document.getElementById('music');
+  function playMusic(on){ if(!EVENT.music)return; if(!audio.src)audio.src=EVENT.music;
+    if(on){ var p=audio.play(); if(p&&p.catch)p.catch(function(){}); } else audio.pause();
+    mBtn.setAttribute('aria-pressed',on?'true':'false'); }
+  mBtn.addEventListener('click',function(){ playMusic(audio.paused); });
+
+  /* ===== 0–1 · заставка: нажатие, ролик идёт одним дублем, надписи держатся на экране зала =====
+     SCREEN: [секунда, центр экрана по высоте в % кадра, высота экрана в % кадра], снято с ролика покадрово */
+  var SCREEN=[[0,37,19],[13.2,37,19],[13.4,47,19]];   /* финальная надпись с именем и датой ниже, под сводами занавеса */   /* в новом ролике нет экрана в зале: надписи стоят над проходом, по центру кадра на 38% высоты */
+  var VW=720, VH=1280, POS_Y=.55, END=15.9;   // кадр ролика, object-position по высоте, секунда, на которой ролик останавливается
+  var first=document.getElementById('top'), film=document.getElementById('film'), proj=document.getElementById('proj'), tap=document.getElementById('tap');
+  var lines=[].slice.call(proj.children), opened=false, ended=false, raf=0, geo=null;
+  document.body.style.overflow='hidden';
+  film.muted=true; film.defaultMuted=true; film.setAttribute('muted',''); film.src='media/film-v3.mp4'; try{film.load();}catch(e){}
+
+  function screenAt(t){ var a=SCREEN[0], b=SCREEN[SCREEN.length-1];
+    if(t<=a[0])b=a; else if(t<b[0]){ for(var i=1;i<SCREEN.length;i++){ if(SCREEN[i][0]>=t){ a=SCREEN[i-1]; b=SCREEN[i]; break; } } } else a=b;
+    var k=b[0]>a[0]?(t-a[0])/(b[0]-a[0]):0; return [a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]; }
+  /* как ролик лёг в экран при object-fit:cover: масштаб и сдвиг. Шрифт надписей считается один раз под последний кадр */
+  function measure(){ var W=first.clientWidth, Hh=first.clientHeight, s=Math.max(W/VW,Hh/VH), dw=VW*s, dh=VH*s;
+    geo={W:W,dh:dh,ox:(W-dw)/2,oy:(Hh-dh)*POS_Y};
+    var fin=screenAt(END); geo.u=Math.min(fin[1]/100*dh, W*.86/1.9); proj.style.setProperty('--u',geo.u.toFixed(1)+'px'); }
+  function place(t){ if(!geo)measure(); var sc=screenAt(t), h=sc[1]/100*geo.dh;
+    proj.style.setProperty('--x',(geo.W/2).toFixed(2)+'px'); proj.style.setProperty('--y',(geo.oy+sc[0]/100*geo.dh).toFixed(2)+'px');
+    proj.style.setProperty('--k',Math.min(1,h/(screenAt(END)[1]/100*geo.dh)).toFixed(4)); }
+  function words(t){ lines.forEach(function(l){ l.classList.toggle('on',t>=+l.dataset.from&&t<+l.dataset.to); }); }
+  /* надписи двигаются строго по показанным кадрам ролика (requestVideoFrameCallback), иначе по таймеру экрана */
+  var rvfc='requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  function onFrame(now,meta){ var t=meta&&meta.mediaTime!=null?meta.mediaTime:film.currentTime; step(t); if(!ended)film.requestVideoFrameCallback(onFrame); }
+  function onRaf(){ step(film.currentTime||0); if(!ended)raf=requestAnimationFrame(onRaf); }
+  function step(t){ place(t); words(t); if(t>=END){ try{film.pause();}catch(e){} finish(); } }
+  function finish(){ if(ended)return; ended=true; cancelAnimationFrame(raf); place(END); words(END);
+    first.classList.add('is-end'); document.body.style.overflow=''; mBtn.classList.add('is-on'); }
+  function stillEnd(){ first.classList.add('is-still'); finish(); }
+  function open(){ if(opened)return; opened=true; buzz(25); first.classList.add('is-go'); measure();
+    var p; try{ p=film.play(); }catch(e){ p=null; }
+    var go=function(){ if(rvfc)film.requestVideoFrameCallback(onFrame); else raf=requestAnimationFrame(onRaf); };
+    if(p&&p.then)p.then(go,stillEnd); else go();
+    playMusic(true);
+    setTimeout(function(){ if(!ended&&film.currentTime<1)stillEnd(); },6000);
+  }
+  film.addEventListener('ended',finish);
+  film.addEventListener('error',function(){ if(opened)stillEnd(); });
+  tap.addEventListener('click',function(){ if(still){ opened=true; first.classList.add('is-go'); measure(); stillEnd(); playMusic(true); } else open(); });
+  addEventListener('resize',function(){ measure(); if(ended)place(END); });
+
+  /* ===== появление при прокрутке ===== */
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('is-in'); io.unobserve(e.target); } }); },{rootMargin:'0px 0px -12% 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+
+  /* ===== прокрутка: сдвиг заголовков, линия программы ===== */
+  var drifts=[].slice.call(document.querySelectorAll('.drift')), stepsEl=document.getElementById('steps'), steps=[].slice.call(stepsEl.children);
+  function prog(el){ var r=el.getBoundingClientRect(), vh=innerHeight; return clamp((vh-r.top)/(vh+r.height)); }
+  var ticking=false;
+  function onScroll(){ if(ticking)return; ticking=true; requestAnimationFrame(function(){ ticking=false; var vh=innerHeight;
+    if(!still)drifts.forEach(function(d,i){ var p=prog(d); if(p>0&&p<1)d.style.transform='translateX('+((p-.5)*(i%2?-20:20)).toFixed(1)+'px)'; });
+    var r=stepsEl.getBoundingClientRect(); stepsEl.style.setProperty('--p',clamp((vh*.66-r.top)/r.height).toFixed(3));
+    steps.forEach(function(s){ s.classList.toggle('on',s.getBoundingClientRect().top<vh*.66); });
+  }); }
+  addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); onScroll();
+
+  /* ===== 3 · бант: тянуть или нажать ===== */
+  (function(){ var gift=document.getElementById('gift'), bow=document.getElementById('bow'), cal=document.getElementById('cal'), sx=0, sy=0, down=false, moved=0;
+    function untie(){ if(gift.classList.contains('is-open'))return; buzz([15,40,15]); down=false; bow.classList.remove('is-drag');
+      bow.style.setProperty('--bx','0px'); bow.style.setProperty('--by','0px'); bow.style.setProperty('--br','0deg');
+      gift.classList.add('is-open'); cal.classList.add('is-on'); }
+    bow.addEventListener('pointerdown',function(e){ down=true; moved=0; sx=e.clientX; sy=e.clientY; bow.classList.add('is-drag'); try{bow.setPointerCapture(e.pointerId);}catch(x){} });
+    bow.addEventListener('pointermove',function(e){ if(!down)return; var dx=e.clientX-sx, dy=e.clientY-sy, d=Math.hypot(dx,dy); moved=Math.max(moved,d);
+      /* бант слегка тянется за пальцем, как привязанный */
+      var k=Math.min(1,d/120)*.45; bow.style.setProperty('--bx',(dx*k)+'px'); bow.style.setProperty('--by',(dy*k)+'px'); bow.style.setProperty('--br',(dx*.05)+'deg');
+      if(d>90)untie(); });
+    function up(){ if(!down)return; down=false; bow.classList.remove('is-drag');
+      if(moved<8){ untie(); return; }
+      bow.style.setProperty('--bx','0px'); bow.style.setProperty('--by','0px'); bow.style.setProperty('--br','0deg'); }
+    bow.addEventListener('pointerup',up); bow.addEventListener('pointercancel',up);
+    document.getElementById('untie').addEventListener('click',untie);
+  })();
+
+  /* календарь: iPhone открывает birthday.ics, остальные Google Календарь */
+  var isApple=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent), gd=function(d){return d.replace(/[-:]/g,'').slice(0,15);};
+  var gUrl='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(EVENT.title)+'&dates='+gd(EVENT.start)+'/'+gd(EVENT.end)+
+    '&location='+encodeURIComponent(EVENT.place)+'&details='+encodeURIComponent('My birthday invitation: '+location.href.split(/[?#]/)[0]);
+  document.getElementById('calBtn').addEventListener('click',function(){ if(isApple)location.href='birthday.ics'; else window.open(gUrl,'_blank','noopener'); });
+
+  /* ===== 5 · таймер: досчитывает до нужного числа, потом идёт по секундам ===== */
+  (function(){ var box=document.getElementById('count'), el={}, target=new Date(EVENT.start).getTime(), run=false;
+    box.querySelectorAll('b').forEach(function(b){ el[b.dataset.k]=b; });
+    function parts(){ var s=Math.max(0,Math.floor((target-Date.now())/1000)); return {d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60}; }
+    function set(v){ for(var k in v)el[k].textContent=(k==='d'?v[k]:String(v[k]).padStart(2,'0')); }
+    function live(){ set(parts()); setTimeout(live,1000-Date.now()%1000); }
+    function count(){ if(run)return; run=true; if(still){ live(); return; } var v=parts(), t0=performance.now(), D=1600;
+      (function f(now){ var k=clamp((now-t0)/D), e=1-Math.pow(1-k,3), o={}; for(var x in v)o[x]=Math.round(v[x]*e); set(o); if(k<1)requestAnimationFrame(f); else live(); })(t0); }
+    new IntersectionObserver(function(es,o){ if(es[0].isIntersecting){ count(); o.disconnect(); } },{threshold:.4}).observe(box);
+  })();
+
+  /* ===== 6 · карта картинкой: по нажатию открывается в картах ===== */
+  var mq=encodeURIComponent(EVENT.map);
+  document.getElementById('mapcard').href='https://www.google.com/maps/search/?api=1&query='+mq;
+  document.getElementById('route').href='https://www.google.com/maps/dir/?api=1&destination='+mq;
+
+  /* ===== 7 · дресс-код: ткань на весь блок ===== */
+  (function(){ var sws=[].slice.call(document.querySelectorAll('.sw')), fabs=[].slice.call(document.querySelectorAll('.fabric')), nm=document.getElementById('swname');
+    sws.forEach(function(b){ b.addEventListener('click',function(){ sws.forEach(function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); });
+      fabs.forEach(function(f){ f.classList.toggle('on',f.dataset.f===b.dataset.f); }); nm.textContent=b.dataset.n; buzz(10); }); });
+  })();
+
+  /* ===== 9 · анкета (ДЕМО: ответ сохраняется в браузере, в боевом шаблоне уходит в таблицу) ===== */
+  (function(){ var form=document.getElementById('form'), box=document.getElementById('rsvp');
+    function err(id,on){ document.getElementById(id).classList.toggle('is-err',on); }
+    form.addEventListener('change',function(e){ if(e.target.name==='come')err('fCome',false); });
+    form.name.addEventListener('input',function(){ if(form.name.value.trim())err('fName',false); });
+    form.addEventListener('submit',function(e){ e.preventDefault();
+      var name=form.name.value.trim(), come=(form.querySelector('[name=come]:checked')||{}).value;
+      err('fName',!name); err('fCome',!come);
+      if(!name){ form.name.focus(); return; } if(!come){ form.querySelector('[name=come]').focus(); return; }
+      var data={name:name,come:come,at:new Date().toISOString()};
+      new FormData(form).forEach(function(v,k){ if(k!=='name'&&k!=='come'&&v)data[k]=v; });
+      try{ localStorage.setItem('inv28-rsvp',JSON.stringify(data)); }catch(x){}
+      document.getElementById('doneT').textContent=come==='yes'?'See you at the table':'Thank you for telling me';
+      document.getElementById('doneP').textContent=come==='yes'?'I’ll send a reminder a week before.':'I’ll raise a glass to you that night.';
+      box.classList.add('is-sent'); document.getElementById('done').focus();
+    });
+  })();
+
+  /* ===== 2 · калька над письмом: рисуется на canvas поверх письма, по касанию прогорает от точки нажатия ===== */
+  (function(){ var el=document.getElementById('letter'), cv=document.getElementById('letterC'), g=cv.getContext('2d'), base=null, W=0, Hh=0, lit=false;
+    var PAPER=new Image(); PAPER.src='media/paper-fiber.jpg';
+    function vellum(){ var d=Math.min(2,devicePixelRatio||1); W=cv.width=Math.round(cv.offsetWidth*d); Hh=cv.height=Math.round(cv.offsetHeight*d);
+      base=document.createElement('canvas'); base.width=W; base.height=Hh; var x=base.getContext('2d');
+      /* молочная полупрозрачная калька с волокном и мягким бликом */
+      x.fillStyle='rgba(250,246,241,.84)'; x.fillRect(0,0,W,Hh);
+      if(PAPER.complete&&PAPER.naturalWidth){ x.globalAlpha=.14; x.globalCompositeOperation='multiply'; x.fillStyle=x.createPattern(PAPER,'repeat'); x.fillRect(0,0,W,Hh); x.globalAlpha=1; x.globalCompositeOperation='source-over'; }
+      var gr=x.createLinearGradient(0,0,W,Hh); gr.addColorStop(0,'rgba(255,255,255,.28)'); gr.addColorStop(.45,'rgba(255,255,255,0)'); gr.addColorStop(.62,'rgba(255,255,255,.16)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+      x.fillStyle=gr; x.fillRect(0,0,W,Hh);
+      x.fillStyle='rgba(74,10,21,.82)'; x.textAlign='center'; x.textBaseline='middle';
+      x.font='400 '+Math.round(W*.13)+'px Ballet, cursive'; x.fillText('For you',W/2,Hh*.46);
+      x.font='300 '+Math.round(Math.max(11*d,W*.036))+'px Jost, sans-serif'; x.fillStyle='rgba(43,10,15,.55)'; x.fillText('tap to light',W/2,Hh*.56);
+      g.clearRect(0,0,W,Hh); g.drawImage(base,0,0); }
+    function burn(ox,oy){ if(lit||!base)return; lit=true; el.classList.add('is-lit'); buzz([20,40,60]);
+      if(still){ cv.style.transition='opacity .8s'; cv.style.opacity=0; el.classList.add('is-burnt'); return; }
+      var GW=180, GH=Math.max(60,Math.round(180*Hh/W)), A=Hh/W, noise=burnNoise(GW,GH), maxd=0;
+      var mask=document.createElement('canvas'); mask.width=GW; mask.height=GH; var mg=mask.getContext('2d'), md=mg.createImageData(GW,GH);
+      var glow=document.createElement('canvas'); glow.width=GW; glow.height=GH; var gg=glow.getContext('2d'), gd=gg.createImageData(GW,GH);
+      var chr=document.createElement('canvas'); chr.width=GW; chr.height=GH; var cg=chr.getContext('2d'), cd=cg.createImageData(GW,GH);
+      for(var y=0;y<GH;y++)for(var x=0;x<GW;x++)maxd=Math.max(maxd,Math.hypot(x/GW-ox,(y/GH-oy)*A));
+      var t0=performance.now(), D=3400;
+      (function f(now){ var R=(now-t0)/D*1.25;
+        for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){ var i=y*GW+x, q=i*4, e=Math.hypot(x/GW-ox,(y/GH-oy)*A)/maxd+(noise[i]-.5)*.32-R;
+          md.data[q+3]=e<0?255:0;
+          var c=e>=0&&e<.1?Math.pow(1-e/.1,1.8):0; cd.data[q]=60; cd.data[q+1]=24; cd.data[q+2]=10; cd.data[q+3]=Math.round(c*225);
+          var w=e>-.012&&e<.006?(1-Math.abs(e+.003)/.012):0; gd.data[q]=255; gd.data[q+1]=Math.round(70+90*w); gd.data[q+2]=Math.round(20+30*w); gd.data[q+3]=Math.round(Math.max(0,w)*255); }
+        mg.putImageData(md,0,0); cg.putImageData(cd,0,0); gg.putImageData(gd,0,0);
+        g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,Hh); g.drawImage(base,0,0);
+        g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+        g.globalCompositeOperation='source-atop'; g.drawImage(chr,0,0,W,Hh);
+        g.globalCompositeOperation='destination-out'; g.drawImage(mask,0,0,W,Hh);
+        g.globalCompositeOperation='lighter'; g.drawImage(glow,0,0,W,Hh); g.globalCompositeOperation='source-over';
+        if(R<1.4)requestAnimationFrame(f); else { g.clearRect(0,0,W,Hh); el.classList.add('is-burnt'); } })(t0);
+    }
+    el.addEventListener('click',function(e){ var r=cv.getBoundingClientRect(); burn(e.clientX?clamp((e.clientX-r.left)/r.width):.5,e.clientY?clamp((e.clientY-r.top)/r.height):.9); });
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); burn(.5,.9); } });
+    var fr=document.fonts&&document.fonts.load?Promise.all(['40px Ballet','300 16px Jost'].map(function(f){ return document.fonts.load(f); })).catch(function(){}):Promise.resolve();
+    Promise.all([fr,new Promise(function(r){ if(PAPER.complete)r(); else { PAPER.onload=r; PAPER.onerror=r; } })]).then(vellum);
+    addEventListener('resize',function(){ if(!lit)vellum(); });
+  })();
+
+  /* шум из нескольких слоёв для рваного края огня */
+  function burnNoise(GW,GH){ var out=new Float32Array(GW*GH);
+    [[6,8,.55],[12,16,.3],[24,32,.15]].forEach(function(L){ var cw=L[0], ch=L[1], r=new Float32Array((cw+1)*(ch+1));
+      for(var j=0;j<r.length;j++)r[j]=Math.random();
+      for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){ var fx=x/GW*cw, fy=y/GH*ch, ix=fx|0, iy=fy|0, tx=fx-ix, ty=fy-iy;
+        tx=tx*tx*(3-2*tx); ty=ty*ty*(3-2*ty); var i=iy*(cw+1)+ix;
+        out[y*GW+x]+=((r[i]*(1-tx)+r[i+1]*tx)*(1-ty)+(r[i+cw+1]*(1-tx)+r[i+cw+2]*tx)*ty)*L[2]; } });
+    return out; }
+
+  /* ===== 11 · финал: карточка горит от точки касания, край тлеет, под ней зал ===== */
+  (function(){ var wrap=document.getElementById('burn'), cv=document.getElementById('burnC'), g=cv.getContext('2d'), base=null, W=0, Hh=0, lit=false;
+    var GW=180, GH=240, noise=new Float32Array(GW*GH);
+    /* шум из нескольких слоёв: рваный край огня */
+    (function(){ function rnd(n){ var a=new Float32Array(n); for(var i=0;i<n;i++)a[i]=Math.random(); return a; }
+      [[6,8,.55],[12,16,.3],[24,32,.15]].forEach(function(L){ var cw=L[0], ch=L[1], r=rnd((cw+1)*(ch+1));
+        for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){ var fx=x/GW*cw, fy=y/GH*ch, ix=fx|0, iy=fy|0, tx=fx-ix, ty=fy-iy;
+          tx=tx*tx*(3-2*tx); ty=ty*ty*(3-2*ty); var i=iy*(cw+1)+ix;
+          var v=(r[i]*(1-tx)+r[i+1]*tx)*(1-ty)+(r[i+cw+1]*(1-tx)+r[i+cw+2]*tx)*ty; noise[y*GW+x]+=v*L[2]; } }); })();
+    var PAPER=new Image(); PAPER.src='media/paper-fiber.jpg';
+    function card(){ var r=wrap.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1); W=cv.width=Math.round(r.width*d); Hh=cv.height=Math.round(r.height*d);
+      base=document.createElement('canvas'); base.width=W; base.height=Hh; var x=base.getContext('2d');
+      x.fillStyle='#f6ece2'; x.fillRect(0,0,W,Hh);
+      if(PAPER.complete&&PAPER.naturalWidth){ x.globalCompositeOperation='multiply'; x.globalAlpha=.35; var p=x.createPattern(PAPER,'repeat'); x.fillStyle=p; x.fillRect(0,0,W,Hh); x.globalAlpha=1; x.globalCompositeOperation='source-over'; }
+      x.fillStyle='#4a0a15'; x.textAlign='center';
+      x.font='400 '+Math.round(W*.15)+'px Ballet, cursive'; x.fillText('Evelyn',W/2,Hh*.44);
+      x.font='400 '+Math.round(W*.06)+'px "Gilda Display", serif'; x.fillText('thirty, and grateful',W/2,Hh*.56);
+      x.font='300 '+Math.round(W*.04)+'px Jost, sans-serif'; x.fillStyle='rgba(43,10,15,.6)'; x.fillText('Tap to light',W/2,Hh*.84);
+      g.drawImage(base,0,0); }
+    var mask=document.createElement('canvas'); mask.width=GW; mask.height=GH; var mg=mask.getContext('2d'), md=mg.createImageData(GW,GH);
+    var glow=document.createElement('canvas'); glow.width=GW; glow.height=GH; var gg=glow.getContext('2d'), gd2=gg.createImageData(GW,GH);
+    var char=document.createElement('canvas'); char.width=GW; char.height=GH; var cg=char.getContext('2d'), cd=cg.createImageData(GW,GH);
+    function light(ox,oy){ if(lit)return; lit=true; buzz([20,40,60]);
+      if(still){ wrap.classList.add('is-burnt'); cv.style.transition='opacity .8s'; cv.style.opacity=0; return; }
+      var t0=performance.now(), D=3200, maxd=0; for(var y=0;y<GH;y++)for(var x=0;x<GW;x++)maxd=Math.max(maxd,Math.hypot(x/GW-ox,(y/GH-oy)*1.33));
+      (function f(now){ var R=(now-t0)/D*1.25;
+        for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){ var i=y*GW+x, q=i*4, dd=Math.hypot(x/GW-ox,(y/GH-oy)*1.33)/maxd+(noise[i]-.5)*.32, e=dd-R;
+          md.data[q+3]=e<0?255:0;
+          var c=e>=0&&e<.1?Math.pow(1-e/.1,1.8):0; cd.data[q]=34; cd.data[q+1]=10; cd.data[q+2]=6; cd.data[q+3]=Math.round(c*240);
+          var w=e>-.012&&e<.006?(1-Math.abs(e+.003)/.012):0; gd2.data[q]=255; gd2.data[q+1]=Math.round(70+90*w); gd2.data[q+2]=Math.round(20+30*w); gd2.data[q+3]=Math.round(Math.max(0,w)*255); }
+        mg.putImageData(md,0,0); cg.putImageData(cd,0,0); gg.putImageData(gd2,0,0);
+        g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,Hh); g.drawImage(base,0,0);
+        g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.globalCompositeOperation='source-atop'; g.drawImage(char,0,0,W,Hh);
+        g.globalCompositeOperation='destination-out'; g.drawImage(mask,0,0,W,Hh);
+        g.globalCompositeOperation='lighter'; g.drawImage(glow,0,0,W,Hh);
+        g.globalCompositeOperation='source-over';
+        if(R<1.4)requestAnimationFrame(f); else { g.clearRect(0,0,W,Hh); wrap.classList.add('is-burnt'); } })(t0);
+    }
+    function at(e){ var r=wrap.getBoundingClientRect(); return [clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height)]; }
+    wrap.addEventListener('click',function(e){ var p=e.clientX?at(e):[.5,.9]; light(p[0],p[1]); });
+    wrap.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); light(.5,.9); } });
+    var fontsReady=document.fonts&&document.fonts.load?Promise.all(['40px Ballet','20px "Gilda Display"','300 16px Jost'].map(function(f){ return document.fonts.load(f); })).catch(function(){}):Promise.resolve();
+    Promise.all([fontsReady,new Promise(function(r){ if(PAPER.complete)r(); else { PAPER.onload=r; PAPER.onerror=r; } })]).then(card);
+    /* экран зала в последнем кадре: центр 49,6 % высоты кадра, высота 18,6 %; фон карточки лёг как cover с позицией 48 % */
+    function screenPos(){ var sc=document.getElementById('burnScr'), w=wrap.clientWidth, h=wrap.clientHeight, s=Math.max(w/720,h/1280), dh=1280*s, oy=(h-dh)*.48;
+      sc.style.setProperty('--sy',(oy+.37*dh).toFixed(1)+'px'); sc.style.setProperty('--sh',Math.min(.19*dh,w*.5).toFixed(1)+'px'); }   /* в новом ролике надпись над проходом зала, светлая */
+    screenPos();
+    addEventListener('resize',function(){ screenPos(); if(!lit)card(); });
+  })();
+})();
+</script>
+</body>
+</html>

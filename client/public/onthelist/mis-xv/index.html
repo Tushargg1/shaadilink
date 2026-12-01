@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="es" class="is-intro is-loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lucía Valentina, mis XV años · 12.06.2027</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Lucía Valentina Ortega Navarro celebra sus XV años. Sábado, 12 de junio de 2027, Hacienda Los Rosales, Sevilla.">
+<meta name="theme-color" content="#d9a9b1">
+<meta property="og:title" content="Mis XV años · Lucía Valentina">
+<meta property="og:description" content="Sábado, 12 de junio de 2027 · Hacienda Los Rosales, Sevilla">
+<meta property="og:image" content="https://invitations-agency.netlify.app/template-25/media/og.jpg">
+<meta property="og:url" content="https://invitations-agency.netlify.app/template-25/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="media/cover-lace.webp" as="image">
+<link rel="preload" href="media/oval.webp" as="image">
+<link rel="preload" href="media/film-first.jpg" as="image">
+<link rel="preload" href="fonts/GreatVibes.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/CormorantGaramond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/CormorantGaramond-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://www.google.com">
+<link rel="preconnect" href="https://maps.gstatic.com" crossorigin>
+<style>
+@font-face{font-family:"Great Vibes";src:url(fonts/GreatVibes.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Cormorant";src:url(fonts/CormorantGaramond.woff2) format("woff2");font-weight:400 600;font-display:block}
+@font-face{font-family:"Cormorant";src:url(fonts/CormorantGaramond-italic.woff2) format("woff2");font-style:italic;font-weight:400 600;font-display:block}
+
+:root{
+  --rose:#c4848f; --deep:#7d3448; --blush:#f6e9e8; --pearl:#fffaf7; --petal:#ead2d4; --ink:#4e2230; --soft:rgba(78,34,48,.74);
+  --line:rgba(125,52,72,.22);
+  --script:"Great Vibes","Snell Roundhand",cursive; --serif:"Cormorant","Cormorant Garamond",Georgia,serif;
+  --col:420px; --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#d9a9b1}
+html.is-intro{overflow:hidden}
+body{margin:0;background:var(--pearl);color:var(--ink);font:400 19px/1.55 var(--serif);overflow-x:hidden}
+main{overflow-x:clip}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+a{color:inherit}
+p,h1,h2,h3{margin:0;font-weight:400}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(100%,var(--col));margin:0 auto;padding:0 26px;position:relative;z-index:2;text-align:center}
+
+/* типографика как у Webgency: каллиграфия для заголовков, тонкий антиквенный текст */
+.h{font:400 clamp(46px,13vw,60px)/1.1 var(--script);color:var(--deep)}
+.p{margin-top:16px;color:var(--soft)}
+.orn{display:block;width:150px;height:14px;margin:14px auto 0;color:var(--rose)}
+.orn path{fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--ease) .3s}
+.orn rect{fill:currentColor;transform-origin:75px 7px;transform:rotate(45deg) scale(0);transition:transform .6s var(--ease) 1.2s}
+.orn.is-in path{stroke-dashoffset:0}
+.orn.is-in rect{transform:rotate(45deg) scale(1)}
+
+.sec{position:relative;padding:84px 0 92px}
+.s-pearl{background:var(--pearl)}
+.s-blush{background:var(--blush)}
+.s-rose{background:var(--rose);color:var(--pearl)}
+.s-rose .h{color:var(--pearl)}
+.s-rose .p{color:rgba(255,250,247,.9)}
+/* лёгкая бумага */
+.s-pearl::after,.s-blush::after{content:"";position:absolute;inset:0;pointer-events:none;background:url(media/tex-swirl.jpg) center/320px auto;opacity:.32;mix-blend-mode:multiply}
+/* розовый атлас на розовых блоках */
+.s-rose::after{content:"";position:absolute;inset:0;pointer-events:none;background:url(media/satin.jpg) center/cover;opacity:.5}
+/* детали: кружево одним куском, жемчуг, корона, рамка с 15 */
+.lace{position:absolute;left:50%;top:-2px;width:max(100%,480px);max-width:760px;aspect-ratio:1000/325;transform:translateX(-50%);z-index:3;pointer-events:none;background:url(media/lace-border.webp) center top/100% 100% no-repeat}
+.s-rose.has-lace{padding-top:calc(min(max(100vw,480px),760px) * .325 + 40px)}
+.garland{position:absolute;left:50%;top:0;width:clamp(520px,108vw,680px);aspect-ratio:736/414;transform:translateX(-50%);transform-origin:50% 0;z-index:3;pointer-events:none;background:url(media/pearl-garland.webp) center top/100% auto no-repeat;animation:swing 6s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:translateX(-50%) rotate(-.5deg)}50%{transform:translateX(-50%) rotate(.5deg)}}
+.s-rose.has-garland{overflow:hidden;padding-top:calc(clamp(520px,108vw,680px) * .5625 + 30px)}
+.crown{display:block;width:118px;aspect-ratio:358/284;margin:0 auto 6px;background:url(media/crown.webp) center/contain no-repeat;animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.f15{display:block;width:150px;aspect-ratio:548/544;margin:0 auto 14px;background:url(media/frame15.webp) center/contain no-repeat;opacity:0;transform:scale(.8) rotate(-8deg);transition:opacity 1.2s ease,transform 1.6s var(--ease)}
+.f15.is-in{opacity:1;transform:none}
+.strand{position:absolute;right:-10px;top:-34px;width:66px;aspect-ratio:420/640;background:url(media/pearls.webp) center/contain no-repeat;transform:rotate(-10deg);z-index:3;pointer-events:none}
+.corner{position:absolute;top:0;width:min(44vw,210px);aspect-ratio:538/348;z-index:3;pointer-events:none;background:url(media/lace-corner.webp) right top/contain no-repeat}
+.corner--r{right:0}.corner--l{left:0;transform:scaleX(-1)}
+/* блёстки: мелкие точки, медленно оседают и вспыхивают на свету */
+#glit{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 34px;border:0;border-radius:99px;background:var(--rose);color:var(--pearl);
+  font:500 19px/1 var(--serif);letter-spacing:.04em;text-decoration:none;cursor:pointer;transition:transform .3s var(--ease),background .3s}
+.btn:active{transform:scale(.96)}
+.s-rose .btn{background:var(--pearl);color:var(--deep)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+
+.rv{opacity:0;transform:translateY(22px);transition:opacity 1.1s var(--ease),transform 1.2s var(--ease)}
+.rv.is-in{opacity:1;transform:none}
+.d1{transition-delay:.12s!important}.d2{transition-delay:.24s!important}.d3{transition-delay:.36s!important}
+/* заголовки проявляются как написанные пером: слева направо */
+.h.rv{opacity:1;transform:none}
+.h .ink{display:inline-block;padding:.08em .22em .12em;margin:-.08em -.22em -.12em;clip-path:inset(0 100% 0 0);transition:clip-path 1.1s cubic-bezier(.6,0,.2,1)}
+.h.is-in .ink{clip-path:inset(0 0 0 0)}
+
+/* ================= загрузка ================= */
+.loader{position:fixed;inset:0;z-index:70;background:#d9a9b1;display:grid;place-items:center;transition:opacity .8s ease}
+.loader p{font:400 34px/1 var(--script);color:var(--pearl);animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
+html:not(.is-loading) .loader{opacity:0;pointer-events:none}
+
+/* ================= 0 · Салфетка ================= */
+.cover{position:fixed;inset:0;z-index:50;overflow:hidden;container-type:size}
+.cover.is-rev{pointer-events:none}
+.cover.is-gone{display:none}
+.box{position:absolute;left:50%;top:50%;width:max(100cqw,56.25cqh);height:max(100cqh,177.7778cqw);transform:translate(-50%,-50%)}
+/* короткий экран (Safari с панелями, iPhone SE): картинка целиком по высоте, по бокам атласный фон */
+@media (min-aspect-ratio:5/8){.box{width:56.25cqh;height:100cqh}}
+/* салфетка (атлас, кружево и текст в овале) улетает целиком к зрителю, под ней уже играет тот же кадр */
+.napkin{position:absolute;inset:0;transform-origin:51.1% 47.6%;transition:transform 2.8s cubic-bezier(.55,0,.35,1),opacity 1.4s ease 1.2s}
+.cover.is-rev .napkin{transform:scale(3.2);opacity:0}
+.cover__oval{transition:opacity .7s ease}
+.cover.is-rev .cover__oval{opacity:0}
+.cover__lace{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+/* овал в картинке 941×1672: отверстие 481,796 полуоси 263×463, наклон −1,3°; картинка с текстом шире на 8 px и уходит под кружево */
+.cover__oval{position:absolute;left:22.21%;top:19.378%;width:57.917%;height:56.519%;touch-action:none;cursor:grab}
+.cover__foot{position:absolute;left:0;right:0;top:82.6%;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2;transition:opacity .5s}
+.cover__hint{padding:11px 24px 12px;background:var(--pearl);border-radius:99px;color:var(--deep);font:italic 500 18px/1.2 var(--serif);text-align:center}
+.cover__bar{display:block;width:120px;height:1.5px;margin:7px auto 0;background:rgba(125,52,72,.16);overflow:hidden;border-radius:2px}
+.cover__bar i{display:block;height:100%;background:var(--deep);transform-origin:0 50%;transform:scaleX(0);transition:transform .25s}
+.cover__skip{background:none;border:0;padding:6px 10px;color:var(--pearl);font:italic 400 16px/1 var(--serif);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.cover.is-rev .cover__foot{opacity:0}
+.cover__finger{position:absolute;left:47%;top:48%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;border:1.5px solid rgba(125,52,72,.55);
+  animation:wipe 2.8s ease-in-out 1.2s infinite;opacity:0}
+@keyframes wipe{0%{transform:translate(-40px,-40px);opacity:0}12%{opacity:1}40%{transform:translate(40px,-10px)}70%{transform:translate(-36px,30px)}88%{opacity:1}100%{transform:translate(36px,50px);opacity:0}}
+.cover.is-touched .cover__finger{display:none}
+
+/* ================= 1 · Видео ================= */
+.first{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#b4838a;container-type:size}
+.first__img,.first__v{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.first.is-still .first__v{display:none}
+.names{position:absolute;left:0;right:0;top:calc(5svh + env(safe-area-inset-top)*.4);z-index:3;text-align:center;color:var(--deep);padding:0 16px;pointer-events:none}
+.names__k{font:italic 500 min(5.6vw,3.2svh,24px)/1.2 var(--serif)}
+.names__n{margin-top:2px;font:400 min(16.5vw,9.4svh,92px)/1.02 var(--script)}
+.names__s{font:500 min(6vw,3.4svh,26px)/1.2 var(--serif);letter-spacing:.04em}
+.names__d{margin-top:8px;font:italic 500 min(5.2vw,3svh,22px)/1.3 var(--serif)}
+.names>*{opacity:0;transform:translateY(12px)}
+html.is-open .names>*{opacity:1;transform:none;transition:opacity 1.3s ease,transform 1.5s var(--ease)}
+html.is-open .names>:nth-child(2){transition-delay:.25s}
+html.is-open .names>:nth-child(3){transition-delay:.5s}
+html.is-open .names>:nth-child(4){transition-delay:.8s}
+
+/* ================= 2 · Конверт с письмом ================= */
+.carta{padding:76px 0 70px}
+.stage{position:relative;width:min(360px,88vw);margin:26px auto 0;padding-top:0;transition:padding-top 1.5s cubic-bezier(.45,0,.2,1) .05s}
+.carta.is-out .stage{padding-top:var(--rise,240px)}
+.env{position:relative;width:100%;aspect-ratio:725/780;clip-path:inset(-300% -30% 0 -30%);opacity:0;transform:translateY(40px) rotate(-3deg);transition:opacity .6s ease,transform .8s var(--ease)}
+.carta.is-env .env{opacity:1;transform:none}
+.env__back,.env__front{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.env__front{z-index:3;clip-path:polygon(0 42%,5.5% 43.6%,49.7% 61.5%,95% 42.3%,100% 42%,100% 100%,0 100%)}
+.letter{position:absolute;z-index:2;left:20.5%;right:18.5%;top:18%;padding:20px 14px calc(var(--eh,350px) * .3);background:#fbf6ee;color:var(--ink);text-align:center;
+  transition:transform 1.5s cubic-bezier(.45,0,.2,1) .05s;font-size:16.5px;line-height:1.45}
+.carta.is-out .letter{transform:translateY(calc(var(--rise,240px) * -1 - var(--eh,350px) * .16))}
+.letter b{display:block;font:400 26px/1.1 var(--script);color:var(--deep)}
+.letter p{margin-top:8px;color:var(--soft)}
+.letter i{display:block;margin-top:8px;font:400 24px/1 var(--script);color:var(--deep);font-style:normal}
+
+/* ================= 3 · Стереть дату ================= */
+.scr{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.scr__c{position:relative;aspect-ratio:1/1.12;border-radius:14px;overflow:hidden;background:var(--pearl);border:1px solid var(--line)}
+.scr__v{position:absolute;inset:0;display:grid;place-items:center;font:500 clamp(28px,8.4vw,38px)/1 var(--serif);color:var(--deep);font-variant-numeric:lining-nums}
+.scr__c canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .8s ease}
+.scr__c.is-done canvas{opacity:0;pointer-events:none}
+.scr__l{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;font:italic 400 16px/1 var(--serif);color:var(--soft)}
+.scr__after{margin-top:22px;opacity:0;transform:translateY(10px);transition:opacity .8s ease,transform .9s var(--ease)}
+.scr__after.is-on{opacity:1;transform:none}
+
+/* ================= 4 · Отсчёт ================= */
+.cd{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin-top:22px}
+.cd div{min-width:62px}
+.cd b{display:block;font:400 46px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.cd span{display:block;margin-top:6px;font:italic 400 16px/1 var(--serif);opacity:.9}
+.cd i{font:400 36px/1 var(--serif);opacity:.6;font-style:normal}
+
+/* ================= 5 · Программа ================= */
+.tl{position:relative;margin-top:30px}
+.tl::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:var(--rose);transform-origin:50% 0;transform:scaleY(var(--tl,0))}
+.ti{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 44px;padding:14px 0;align-items:center}
+.ti::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--rose);transform:rotate(45deg) scale(0);transition:transform .6s var(--ease) .2s}
+.ti.is-in::after{transform:rotate(45deg) scale(1)}
+.ti time{font:500 26px/1 var(--serif);color:var(--deep);font-variant-numeric:lining-nums}
+.ti p{font:400 17px/1.3 var(--serif);color:var(--soft)}
+.ti>:first-child{text-align:right}.ti>:last-child{text-align:left}
+.ti:nth-child(even) time{order:2;text-align:left}.ti:nth-child(even) p{order:1;text-align:right}
+.ti>*{opacity:0;transition:opacity .9s ease,transform 1.1s var(--ease)}
+.ti>:first-child{transform:translateX(-20px)}.ti>:last-child{transform:translateX(20px)}
+.ti:nth-child(even) time{transform:translateX(20px)}.ti:nth-child(even) p{transform:translateX(-20px)}
+.ti.is-in>*{opacity:1;transform:none}
+
+/* ================= 6 · Место ================= */
+.pin{display:block;width:22px;height:30px;margin:22px auto 6px;color:var(--pearl)}
+.venue{margin-top:6px;font:500 23px/1.3 var(--serif)}
+.addr{font:italic 400 17px/1.4 var(--serif);opacity:.9}
+.s-rose time{display:block;margin-top:4px;font:italic 400 18px/1 var(--serif)}
+.map{position:relative;margin:26px 0 0;aspect-ratio:1.15;border-radius:16px;overflow:hidden;background:var(--blush);border:3px solid var(--pearl)}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .6s}
+.map iframe.is-ready{opacity:1}
+
+/* ================= 7 · Дресс-код ================= */
+.dots{display:flex;justify-content:center;gap:12px;margin-top:22px}
+.dots button{width:40px;height:40px;padding:0;border-radius:50%;background:var(--c);border:1px solid var(--line);cursor:pointer;transform:scale(0);transition:transform .7s var(--ease),box-shadow .3s}
+.dots.is-in button{transform:none}
+.dots button.on{box-shadow:0 0 0 3px var(--pearl),0 0 0 4px var(--rose)}
+.dots.is-in button:nth-child(2){transition-delay:.08s}.dots.is-in button:nth-child(3){transition-delay:.16s}.dots.is-in button:nth-child(4){transition-delay:.24s}
+.dc{margin-top:22px}
+.dc b{display:block;margin-top:18px;font:400 30px/1 var(--script);color:var(--deep)}
+.dc p{margin-top:6px;color:var(--soft)}
+.strip{display:flex;gap:12px;margin:30px -26px 0;padding:0 26px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip figure{flex:0 0 70%;margin:0;scroll-snap-align:center;border-radius:18px;overflow:hidden;background:#fdfdfd;border:1px solid var(--line);padding:10px 10px 14px}
+.strip img{width:100%;aspect-ratio:560/690;object-fit:contain}
+.strip figcaption{font:400 30px/1 var(--script);color:var(--deep);margin-top:4px}
+.hint{margin-top:10px;font:italic 400 16px/1 var(--serif);color:var(--soft)}
+.hint span{display:inline-block;animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+
+/* ================= 8 · Детали ================= */
+.det b{display:block;margin-top:22px;font:400 30px/1 var(--script);color:var(--deep)}
+.det p{margin-top:6px;color:var(--soft)}
+.det a{color:var(--deep)}
+
+/* ================= 9 · Анкета ================= */
+.form{display:grid;grid-template-rows:0fr;transition:grid-template-rows .8s var(--ease)}
+.form.is-open{grid-template-rows:1fr}
+.form>div{overflow:hidden}
+.form form{margin-top:24px;padding:8px 20px 24px;text-align:left;background:var(--pearl);border-radius:18px}
+.form form .f label,.form form .f legend,.form form .choice label,.form form .step output{color:var(--deep)}
+.form form .err{color:var(--deep)}
+.form form .in{border-color:var(--line)}
+.form form .choice input{border-color:var(--rose)}
+.form form .choice input:checked{background:var(--rose);box-shadow:inset 0 0 0 3px var(--pearl)}
+.form form .step button{border:1px solid var(--line)}
+.form form .btn{background:var(--rose);color:var(--pearl)}
+.f{margin:18px 0 0;border:0;padding:0;min-width:0}
+.f label,.f legend{display:block;font:italic 500 17px/1.3 var(--serif);color:var(--pearl);margin-bottom:6px;padding:0}
+.in{width:100%;min-height:46px;padding:8px 14px;border:1px solid transparent;border-radius:10px;background:var(--pearl);font:500 18px/1.3 var(--serif);color:var(--ink);outline:none}
+.in:focus{border-color:var(--deep)}
+textarea.in{min-height:80px;resize:vertical}
+.err{color:var(--pearl);font:italic 400 15px/1.3 var(--serif);margin-top:4px}
+.choice{display:grid;gap:6px}
+.choice label{display:flex;align-items:center;gap:10px;font:400 18px/1.3 var(--serif);color:var(--pearl);margin:0;cursor:pointer}
+.choice input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1px solid var(--pearl);border-radius:50%;flex:none}
+.choice input:checked{background:var(--pearl);box-shadow:inset 0 0 0 3px var(--rose)}
+.only-yes{display:none}
+.form[data-come="yes"] .only-yes{display:block}
+.step{display:inline-flex;align-items:center;gap:10px}
+.step button{width:42px;height:42px;border-radius:50%;border:0;background:var(--pearl);cursor:pointer;color:var(--deep);font-size:20px}
+.step output{min-width:26px;text-align:center;font:500 22px var(--serif);color:var(--pearl)}
+.form .btn{width:100%;margin-top:24px}
+.thanks{display:none;margin-top:18px}
+.thanks.is-on{display:block;animation:up .7s var(--ease)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.thanks b{display:block;font:400 40px/1.1 var(--script);color:var(--pearl)}
+
+/* ================= 10 · Финал ================= */
+.end{position:relative;background:#b4838a;container-type:inline-size}
+.end__in{position:relative;width:min(100%,560px);margin:0 auto;aspect-ratio:941/1672}
+.end__in img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+/* центр овала 481,796 из 941×1672, наклон как у самой салфетки */
+.end__oval{position:absolute;left:51.12%;top:47.61%;width:46%;transform:translate(-50%,-50%) rotate(-1.3deg);display:flex;flex-direction:column;align-items:center;text-align:center}
+.crown--s{width:clamp(70px,22cqw,110px);margin-bottom:4px}
+.end__s{font:400 clamp(34px,10cqw,54px)/1.1 var(--script);color:var(--deep);white-space:nowrap}
+.end__n{margin-top:8px;font:500 clamp(17px,5cqw,24px)/1.3 var(--serif);letter-spacing:.04em;color:var(--deep)}
+.end__d{margin-top:6px;font:italic 400 clamp(15px,4.4cqw,20px)/1.3 var(--serif);color:var(--soft)}
+.made{display:block;text-align:center;font:italic 400 15px/1.6 var(--serif);color:var(--deep);padding:20px 20px calc(90px + env(safe-area-inset-bottom));background:var(--blush)}
+
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;transform:translateY(130%);transition:transform .6s var(--ease)}
+.dock.is-on{transform:none}
+.dock .btn{pointer-events:auto;min-height:44px;padding:0 28px;font-size:18px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<canvas id="glit" aria-hidden="true"></canvas>
+<div class="loader" aria-hidden="true"><p>Lucía Valentina</p></div>
+
+<!-- 0 · Салфетка: стереть текст в овале -->
+<div class="cover" id="cover">
+  <div class="box">
+    <div class="napkin">
+      <canvas class="cover__oval" id="oval" tabindex="0" aria-label="Desliza el dedo para abrir la invitación"></canvas>
+      <img class="cover__lace" src="media/cover-lace.webp" alt="">
+    </div>
+    <span class="cover__finger" aria-hidden="true"></span>
+    <div class="cover__foot">
+      <p class="cover__hint">Desliza el dedo sobre el óvalo<span class="cover__bar"><i id="bar"></i></span></p>
+      <button class="cover__skip" id="skip" type="button">Abrir sin deslizar</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- 1 · Видео по кругу, имя, дата и место -->
+  <section class="first" id="first" data-block="first" data-block-name="1 · Первый экран">
+    <div class="box">
+      <img class="first__img" src="media/film-first.jpg" alt="">
+      <video class="first__v" id="film" muted playsinline loop preload="auto" poster="media/film-first.jpg" aria-hidden="true"></video>
+    </div>
+    <div class="names" aria-hidden="true">
+      <p class="names__k">Mis XV años</p>
+      <p class="names__n">Lucía Valentina</p>
+      <p class="names__s">Ortega Navarro</p>
+      <p class="names__d">12 de junio de 2027 · Sevilla</p>
+    </div>
+    <h1 class="vh">Lucía Valentina Ortega Navarro celebra sus XV años el sábado 12 de junio de 2027 en la Hacienda Los Rosales, Sevilla</h1>
+  </section>
+
+  <!-- 2 · Кружевной конверт: письмо выходит само -->
+  <section class="sec s-blush carta" id="carta" data-block="letter" data-block-name="2 · Письмо в конверте">
+    <div class="wrap">
+      <span class="crown" aria-hidden="true"></span>
+      <h2 class="h rv">Una carta para ti</h2>
+      <div class="stage" id="stage">
+        <div class="env" id="env">
+          <img class="env__back" src="media/envelope.webp" alt="">
+          <div class="letter" id="letter">
+            <b>Querida familia y amigos,</b>
+            <p>con la bendición de Dios y de mis padres celebro mis quince años, y nada me haría más ilusión que vivirlo contigo.</p>
+            <i>Lucía</i>
+          </div>
+          <img class="env__front" src="media/envelope.webp" alt="">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Дата: стереть пальцем день, месяц и год -->
+  <section class="sec s-pearl" data-block="date" data-block-name="3 · Дата">
+    <span class="strand" aria-hidden="true"></span>
+    <div class="wrap">
+      <h2 class="h rv">Reserva la fecha</h2>
+      <p class="p rv d1">Rasca cada tarjeta para descubrirla</p>
+      <div class="scr rv d2" id="scr">
+        <div class="scr__c"><div class="scr__v">12</div><canvas></canvas></div>
+        <div class="scr__c"><div class="scr__v">Junio</div><canvas></canvas></div>
+        <div class="scr__c"><div class="scr__v">2027</div><canvas></canvas></div>
+      </div>
+      <div class="scr__l rv d2"><span>día</span><span>mes</span><span>año</span></div>
+      <div class="scr__after" id="scrAfter">
+        <p class="p">Sábado, a las seis de la tarde</p>
+        <div class="btns"><button class="btn" id="calAdd" type="button">Añadir al calendario</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Отсчёт -->
+  <section class="sec s-rose has-lace" data-block="countdown" data-block-name="4 · Отсчёт">
+    <span class="lace" aria-hidden="true"></span>
+    <div class="wrap">
+      <span class="f15" aria-hidden="true"></span>
+      <h2 class="h rv">La fiesta comienza en</h2>
+      <div class="cd rv d1" role="timer" aria-label="Tiempo que falta">
+        <div><b data-cd="d">0</b><span>días</span></div><i>:</i>
+        <div><b data-cd="h">0</b><span>horas</span></div><i>:</i>
+        <div><b data-cd="m">0</b><span>minutos</span></div><i>:</i>
+        <div><b data-cd="s">0</b><span>segundos</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Программа -->
+  <section class="sec s-pearl" data-block="plan" data-block-name="5 · Программа">
+    <div class="wrap">
+      <h2 class="h rv">Itinerario</h2>
+      <svg class="orn" viewBox="0 0 150 14" aria-hidden="true"><path pathLength="1" d="M2 7H62M88 7H148"/><rect x="71" y="3" width="8" height="8"/></svg>
+      <div class="tl" id="tl">
+        <div class="ti"><time>18:00</time><p>Misa de acción de gracias</p></div>
+        <div class="ti"><time>20:00</time><p>Cóctel de bienvenida</p></div>
+        <div class="ti"><time>21:00</time><p>Mi entrada y el vals</p></div>
+        <div class="ti"><time>21:45</time><p>Cena</p></div>
+        <div class="ti"><time>23:30</time><p>Brindis y tarta</p></div>
+        <div class="ti"><time>00:00</time><p>¡A bailar!</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Место -->
+  <section class="sec s-rose has-lace" data-block="venue" data-block-name="6 · Место">
+    <span class="lace" aria-hidden="true"></span>
+    <div class="wrap">
+      <h2 class="h rv">Dónde</h2>
+      <div class="rv d1">
+        <svg class="pin" viewBox="0 0 22 30" aria-hidden="true"><path d="M11 1C5.5 1 1 5.4 1 10.9 1 18 11 29 11 29s10-11 10-18.1C21 5.4 16.5 1 11 1z" fill="none" stroke="currentColor"/><circle cx="11" cy="11" r="3.2" fill="currentColor"/></svg>
+        <p class="venue">Iglesia de Santa Ana</p><p class="addr">Calle Pureza 80, Triana</p><time>Misa · 18:00</time>
+      </div>
+      <div class="rv d2">
+        <svg class="pin" viewBox="0 0 22 30" aria-hidden="true"><path d="M11 1C5.5 1 1 5.4 1 10.9 1 18 11 29 11 29s10-11 10-18.1C21 5.4 16.5 1 11 1z" fill="none" stroke="currentColor"/><circle cx="11" cy="11" r="3.2" fill="currentColor"/></svg>
+        <p class="venue">Hacienda Los Rosales</p><p class="addr">Carretera de Utrera, km 4, Sevilla</p><time>Fiesta · 20:00</time>
+      </div>
+      <div class="map rv"><iframe id="map" title="Mapa de la Hacienda Los Rosales" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <div class="btns rv"><a class="btn" id="route" target="_blank" rel="noopener">Cómo llegar</a></div>
+    </div>
+  </section>
+
+  <!-- 7 · Дресс-код -->
+  <section class="sec s-pearl" data-block="dress" data-block-name="7 · Дресс-код">
+    <div class="wrap">
+      <h2 class="h rv">Código de vestimenta</h2>
+      <p class="p rv d1">Me encantará verte en estos tonos pastel. El rosa es solo para la quinceañera.</p>
+      <div class="dots" id="dots">
+        <button type="button" style="--c:#bd9dd7" data-i="0" aria-label="Lavanda"></button><button type="button" style="--c:#b7c6a6" data-i="1" aria-label="Salvia"></button><button type="button" style="--c:#efe8de" data-i="2" aria-label="Marfil"></button><button type="button" style="--c:#eed89c" data-i="3" aria-label="Mantequilla"></button>
+      </div>
+      <div class="strip" id="strip">
+        <figure><img src="media/dress-lavanda.jpg" alt="Vestido largo lavanda" loading="lazy"><figcaption>Lavanda</figcaption></figure>
+        <figure><img src="media/dress-salvia.jpg" alt="Vestido largo verde salvia" loading="lazy"><figcaption>Salvia</figcaption></figure>
+        <figure><img src="media/dress-marfil.jpg" alt="Vestido largo marfil" loading="lazy"><figcaption>Marfil</figcaption></figure>
+        <figure><img src="media/dress-mantequilla.jpg" alt="Vestido largo amarillo mantequilla" loading="lazy"><figcaption>Mantequilla</figcaption></figure>
+      </div>
+      <p class="hint">desliza <span>→</span></p>
+      <div class="dc rv">
+        <b>Ellas</b><p>Vestido largo en uno de estos tonos.</p>
+        <b>Ellos</b><p>Traje oscuro con corbata.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · Детали -->
+  <section class="sec s-blush" style="padding-top:150px" data-block="details" data-block-name="8 · Детали">
+    <span class="corner corner--l" aria-hidden="true"></span><span class="corner corner--r" aria-hidden="true"></span>
+    <div class="wrap">
+      <h2 class="h rv">Detalles</h2>
+      <div class="det">
+        <div class="rv"><b>Regalos</b><p>Tu presencia es mi mejor regalo. Si quieres tener un detalle, habrá un buzón de sobres en la recepción.</p></div>
+        <div class="rv"><b>Contacto</b><p>Para cualquier duda, escribe a mi madre, Carmen:<br><a href="tel:+34600000000">+34 600 000 000</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · Анкета -->
+  <section class="sec s-rose has-garland" id="rsvp" data-block="rsvp" data-block-name="9 · Анкета">
+    <span class="garland" aria-hidden="true"></span>
+    <div class="wrap">
+      <h2 class="h rv">Confirma tu asistencia</h2>
+      <p class="p rv d1">Para preparar todo con cariño, confírmame antes del 15 de mayo.</p>
+      <div class="form is-open" id="formBox">
+        <div>
+          <form id="form" novalidate>
+            <div class="f"><label for="gName">Nombre y apellidos</label><input class="in" id="gName" name="name" autocomplete="name"><p class="err" id="gNameErr" hidden>Escribe tu nombre, por favor</p></div>
+            <fieldset class="f"><legend>¿Vendrás?</legend>
+              <div class="choice"><label><input type="radio" name="come" value="yes"> Sí, allí estaré</label><label><input type="radio" name="come" value="no"> Lo siento, no podré ir</label></div>
+              <p class="err" id="comeErr" hidden>Elige una opción</p></fieldset>
+            <div class="only-yes">
+              <div class="f"><label id="nL">¿Cuántas personas?</label><div class="step" role="group" aria-labelledby="nL"><button type="button" data-n="-1" aria-label="Menos">−</button><output id="nN">1</output><button type="button" data-n="1" aria-label="Más">+</button></div></div>
+              <div class="f"><label for="food">Alergias o menú especial</label><input class="in" id="food" name="food"></div>
+              <div class="f"><label for="song">Una canción para bailar</label><input class="in" id="song" name="song"></div>
+            </div>
+            <div class="f"><label for="msg">Un mensaje para Lucía</label><textarea class="in" id="msg" name="msg"></textarea></div>
+            <button class="btn" type="submit">Enviar</button>
+          </form>
+        </div>
+      </div>
+      <div class="thanks" id="thanks"><b id="thT">¡Gracias!</b><p class="p" id="thP">Te espero el 12 de junio.</p></div>
+    </div>
+  </section>
+
+  <!-- 10 · Финал: та же кружевная салфетка, что на заставке, текст в овале -->
+  <section class="end" data-block="end" data-block-name="10 · Финал">
+    <div class="end__in">
+      <img src="media/end.jpg" alt="" loading="lazy">
+      <div class="end__oval">
+        <span class="crown crown--s rv" aria-hidden="true"></span>
+        <p class="end__s rv d1">¡Te espero!</p>
+        <p class="end__n rv d2">Lucía Valentina</p>
+        <p class="end__d rv d3">12 de junio de 2027</p>
+      </div>
+    </div>
+  </section>
+</main>
+<small class="made">Hecho con <a href="#" id="madeLink">invitations agency</a></small>
+<div class="dock" id="dock"><a class="btn" href="#rsvp">Confirmar asistencia</a></div>
+
+<script>
+/* Данные праздника: менеджер меняет только этот объект */
+var EVENT={
+  start:'2027-06-12T18:00:00', end:'2027-06-13T03:00:00',
+  title:'Mis XV años · Lucía Valentina',
+  place:'Hacienda Los Rosales, Carretera de Utrera km 4, Sevilla',
+  map:'37.3530,-5.9590'
+};
+
+(function(){
+  var H=document.documentElement, q=new URLSearchParams(location.search);
+  var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function buzz(ms){ try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){} }
+
+  /* ===== 0 · стирание ===== */
+  var cover=document.getElementById('cover'), cv=document.getElementById('oval'), g=cv.getContext('2d'), bar=document.getElementById('bar');
+  var first=document.getElementById('first'), film=document.getElementById('film');
+  var revealed=false, down=false, last=null, lastCheck=0, touched=false, base=null, ready=false, imgs={};
+  film.muted=true; film.defaultMuted=true; film.setAttribute('muted',''); film.src='media/film.mp4'; try{film.load();}catch(e){}
+
+  function paint(){ var r=cv.getBoundingClientRect(); if(!r.width)return; var d=Math.min(2,devicePixelRatio||1);
+    cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); g.setTransform(d,0,0,d,0,0);
+    g.globalCompositeOperation='source-over'; g.clearRect(0,0,r.width,r.height);
+    var im=imgs['media/oval.webp']; if(im&&im.naturalWidth)g.drawImage(im,0,0,r.width,r.height);
+    /* точки овала берутся из прозрачности самой картинки */
+    var dd=g.getImageData(0,0,cv.width,cv.height).data; base=[];
+    var W=cv.width, Hh=cv.height, kx=263/271, ky=463/471;
+    for(var y=4;y<Hh;y+=8)for(var x=4;x<W;x+=8){ var dx=(x-W/2)/(W/2*kx), dy=(y-Hh/2)/(Hh/2*ky); if(dx*dx+dy*dy<.97)base.push((y*W+x)*4+3); } }
+
+  /* ===== загрузка: заставка появляется целиком, когда готовы картинки и шрифты ===== */
+  var need=['media/cover-lace.webp','media/oval.webp','media/film-first.jpg'];
+  var loads=need.map(function(src){ return new Promise(function(res){ var im=new Image(); imgs[src]=im;
+    im.onload=function(){ (im.decode?im.decode():Promise.resolve()).catch(function(){}).then(res); }; im.onerror=res; im.src=src; }); });
+  if(document.fonts&&document.fonts.load)loads.push(Promise.all([document.fonts.load('400 30px "Great Vibes"'),document.fonts.load('italic 500 18px Cormorant'),document.fonts.load('500 18px Cormorant')]).catch(function(){}));
+  function go(){ if(ready)return; ready=true; paint(); requestAnimationFrame(function(){ H.classList.remove('is-loading'); }); }
+  Promise.all(loads).then(go); setTimeout(go,7000);
+  addEventListener('resize',function(){ if(!revealed&&ready)paint(); });
+
+  function pos(e){ var r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
+  function rub(e){ if(!down||revealed)return; var p=pos(e), a=last||p;
+    g.globalCompositeOperation='destination-out'; g.lineCap='round'; g.lineJoin='round';
+    g.globalAlpha=.45; g.lineWidth=66; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(p[0]+.01,p[1]); g.stroke();
+    g.globalAlpha=1; g.lineWidth=42; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(p[0]+.01,p[1]); g.stroke();
+    last=p; var now=Date.now(); if(now-lastCheck>120){ lastCheck=now; check(); } }
+  function check(){ if(revealed||!base||!base.length)return; var d=g.getImageData(0,0,cv.width,cv.height).data, c=0;
+    for(var i=0;i<base.length;i++)if(d[base[i]]<60)c++;
+    var k=c/base.length; bar.style.transform='scaleX('+Math.min(1,k/.35).toFixed(3)+')'; if(k>=.35)reveal(); }
+  var unlocked=false;
+  function unlockVideo(){ if(unlocked)return; unlocked=true;
+    try{ var pp=film.play(); if(pp&&pp.then)pp.then(function(){ if(!revealed){ film.pause(); try{film.currentTime=0;}catch(e){} } }).catch(function(){ unlocked=false; }); }catch(e){ unlocked=false; } }
+  film.addEventListener('playing',function(){ if(!revealed){ film.pause(); try{film.currentTime=0;}catch(e){} } });
+  cv.addEventListener('pointerdown',function(e){ down=true; last=null; try{cv.setPointerCapture(e.pointerId);}catch(x){}
+    if(!touched){ touched=true; cover.classList.add('is-touched'); unlockVideo(); } rub(e); });
+  cv.addEventListener('pointermove',rub);
+  function up(){ if(!down)return; down=false; last=null; check(); if(!revealed)unlockVideo(); else playFilm(); }
+  addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  cv.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); reveal(); } });
+  document.getElementById('skip').addEventListener('click',reveal);
+
+  function reveal(){ if(revealed)return; revealed=true; down=false; buzz(30);
+    playFilm(); cover.classList.add('is-rev'); H.classList.add('is-open');
+    setTimeout(function(){ cover.classList.add('is-gone'); H.classList.remove('is-intro'); dockSync(); },3000);
+    setTimeout(loadMap,1500); }
+  var tries=0;
+  function playFilm(){ if(!film.paused)return; tries++;
+    try{ var p=film.play(); if(p&&p.catch)p.catch(function(){ if(tries>2)first.classList.add('is-still'); else addEventListener('touchend',function(){ playFilm(); },{once:true}); }); }catch(e){} }
+  film.addEventListener('error',function(){ first.classList.add('is-still'); });
+
+  document.querySelectorAll('h2.h').forEach(function(h){ h.innerHTML='<span class="ink">'+h.innerHTML+'</span>'; });
+  /* ===== появление ===== */
+  var io='IntersectionObserver' in window? new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('is-in'); io.unobserve(e.target); } }); },{threshold:.2}) : null;
+  document.querySelectorAll('.rv,.ti,.dots,.orn').forEach(function(el){ io?io.observe(el):el.classList.add('is-in'); });
+
+  /* ===== 2 · конверт ===== */
+  var carta=document.getElementById('carta'), env=document.getElementById('env'), letter=document.getElementById('letter');
+  function sizeEnv(){ var eh=env.offsetHeight; carta.style.setProperty('--eh',eh+'px'); carta.style.setProperty('--rise',Math.max(0,letter.offsetHeight-eh*.62)+'px'); }
+  sizeEnv(); addEventListener('resize',sizeEnv); if(document.fonts)document.fonts.ready.then(sizeEnv);
+  if(still||!io)carta.classList.add('is-env','is-out');
+  else new IntersectionObserver(function(es,o){ if(es[0].isIntersecting){ carta.classList.add('is-env'); o.disconnect(); setTimeout(function(){ carta.classList.add('is-out'); },450); } },{threshold:.25}).observe(env);
+
+  /* ===== 3 · стереть дату ===== */
+  var scr=document.getElementById('scr'), done=0, SAT=new Image(); SAT.src='media/satin.jpg';
+  scr.querySelectorAll('.scr__c').forEach(function(card,ci){ var c=card.querySelector('canvas'), x=c.getContext('2d'), dn=false, lp=null, fin=false;
+    function draw(){ var r=c.getBoundingClientRect(); if(!r.width)return; var d=Math.min(2,devicePixelRatio||1); c.width=r.width*d; c.height=r.height*d; x.setTransform(d,0,0,d,0,0);
+      x.globalCompositeOperation='source-over'; x.fillStyle='#d9a9b1'; x.fillRect(0,0,r.width,r.height);
+      if(SAT.naturalWidth){ x.globalAlpha=.9; x.drawImage(SAT,ci*220,0,300,247,0,0,r.width,r.height); x.globalAlpha=1; }
+      x.fillStyle='rgba(255,250,247,.95)'; x.font='italic 500 17px Cormorant, serif'; x.textAlign='center'; x.fillText('rasca',r.width/2,r.height/2+5); }
+    SAT.addEventListener('load',function(){ if(!fin)draw(); }); draw(); addEventListener('resize',function(){ if(!fin)draw(); });
+    function p(e){ var r=c.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
+    function sc(e){ if(!dn||fin)return; var a=p(e), b=lp||a; x.globalCompositeOperation='destination-out'; x.lineCap='round'; x.lineWidth=26;
+      x.beginPath(); x.moveTo(b[0],b[1]); x.lineTo(a[0]+.01,a[1]); x.stroke(); lp=a; }
+    function test(){ var d=x.getImageData(0,0,c.width,c.height).data, n=0, t=0; for(var i=3;i<d.length;i+=64){ t++; if(d[i]<40)n++; }
+      if(n/t>.5&&!fin){ fin=true; card.classList.add('is-done'); buzz(15); if(++done===3)document.getElementById('scrAfter').classList.add('is-on'); } }
+    c.addEventListener('pointerdown',function(e){ dn=true; lp=null; try{c.setPointerCapture(e.pointerId);}catch(z){} sc(e); });
+    c.addEventListener('pointermove',function(e){ sc(e); });
+    c.addEventListener('pointerup',function(){ dn=false; test(); }); c.addEventListener('pointercancel',function(){ dn=false; test(); });
+  });
+
+  /* ===== дресс-код: кружок цвета ведёт к платью ===== */
+  var strip=document.getElementById('strip'), dts=[].slice.call(document.querySelectorAll('#dots button'));
+  dts.forEach(function(b){ b.addEventListener('click',function(){ var f=strip.children[+b.dataset.i]; strip.scrollTo({left:f.offsetLeft-(strip.clientWidth-f.offsetWidth)/2,behavior:'smooth'}); }); });
+  function stripSync(){ var c=strip.scrollLeft+strip.clientWidth/2, best=0, bd=1e9; [].forEach.call(strip.children,function(f,i){ var d=Math.abs(f.offsetLeft+f.offsetWidth/2-c); if(d<bd){bd=d;best=i;} });
+    dts.forEach(function(b,i){ b.classList.toggle('on',i===best); }); }
+  strip.addEventListener('scroll',function(){ requestAnimationFrame(stripSync); },{passive:true}); stripSync();
+
+  /* ===== 5 · линия программы растёт по скроллу ===== */
+  var tl=document.getElementById('tl');
+  function tlTick(){ var r=tl.getBoundingClientRect(); tl.style.setProperty('--tl',Math.max(0,Math.min(1,(innerHeight*.75-r.top)/r.height)).toFixed(3)); }
+
+  /* ===== карта, маршрут, календарь ===== */
+  var mq=encodeURIComponent(EVENT.map||EVENT.place), mapEl=document.getElementById('map');
+  mapEl.addEventListener('load',function(){ if(mapEl.src.indexOf('google')>-1)mapEl.classList.add('is-ready'); });
+  function loadMap(){ if(mapEl.dataset.on)return; mapEl.dataset.on=1; mapEl.src='https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s'+mq+'!6i14'; }
+  if(io)new IntersectionObserver(function(es,o){ if(es[0].isIntersecting){loadMap(); o.disconnect();} },{rootMargin:'1500px 0px'}).observe(mapEl);
+  document.getElementById('route').href='https://www.google.com/maps/dir/?api=1&destination='+mq;
+  var isApple=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent), gd=function(d){return d.replace(/[-:]/g,'').slice(0,15);};
+  var gUrl='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(EVENT.title)+'&dates='+gd(EVENT.start)+'/'+gd(EVENT.end)+'&location='+encodeURIComponent(EVENT.place);
+  document.getElementById('calAdd').addEventListener('click',function(){ if(isApple)location.href='fiesta.ics'; else window.open(gUrl,'_blank','noopener'); });
+
+  /* ===== отсчёт ===== */
+  var t0=new Date(EVENT.start).getTime(), cells={};
+  document.querySelectorAll('[data-cd]').forEach(function(b){cells[b.dataset.cd]=b;});
+  function tick(){ var s=Math.max(0,Math.floor((t0-Date.now())/1000));
+    cells.d.textContent=Math.floor(s/86400); cells.h.textContent=Math.floor(s%86400/3600); cells.m.textContent=Math.floor(s%3600/60); cells.s.textContent=s%60; }
+  tick(); setInterval(tick,1000);
+
+  /* ===== анкета: раскрывается по кнопке ===== */
+  var box=document.getElementById('formBox'), form=document.getElementById('form'), nN=1;
+  form.addEventListener('change',function(e){ if(e.target.name==='come'){ box.dataset.come=e.target.value; document.getElementById('comeErr').hidden=true; } });
+  document.querySelectorAll('[data-n]').forEach(function(b){ b.addEventListener('click',function(){ nN=Math.max(1,Math.min(8,nN+ +b.dataset.n)); document.getElementById('nN').textContent=nN; }); });
+  form.addEventListener('submit',function(e){ e.preventDefault();
+    var name=form.name.value.trim(), come=(form.querySelector('[name=come]:checked')||{}).value;
+    document.getElementById('gNameErr').hidden=!!name; document.getElementById('comeErr').hidden=!!come; if(!name||!come)return;
+    var data={name:name,come:come,people:nN,at:new Date().toISOString()}; new FormData(form).forEach(function(v,k){ if(v&&!data[k])data[k]=v; });
+    /* ДЕМО: ответ сохраняется в браузере. В боевом шаблоне уходит в таблицу ответов */
+    try{localStorage.setItem('inv-rsvp',JSON.stringify(data));}catch(x){}
+    box.classList.remove('is-open');
+    document.getElementById('thT').textContent=come==='yes'?'¡Gracias, '+name.split(' ')[0]+'!':'Gracias por avisarme';
+    document.getElementById('thP').textContent=come==='yes'?'Te espero el 12 de junio.':'Brindaré por ti esa noche.';
+    document.getElementById('thanks').classList.add('is-on'); dockSync(); buzz([20,40,20]); });
+
+  /* ===== кнопка внизу ===== */
+  var dock=document.getElementById('dock'), rsvp=document.getElementById('rsvp'), rsvpVis=false;
+  function dockSync(){ var past=first.getBoundingClientRect().bottom<innerHeight*.2;
+    dock.classList.toggle('is-on',revealed&&past&&!rsvpVis&&!document.getElementById('thanks').classList.contains('is-on')); }
+  addEventListener('scroll',function(){ requestAnimationFrame(function(){ dockSync(); tlTick(); }); },{passive:true});
+  if(io)new IntersectionObserver(function(es){ rsvpVis=es[0].isIntersecting; dockSync(); }).observe(rsvp);
+  tlTick();
+  /* ===== блёстки: 46 крупинок, золото, жемчуг и розовый, иногда ловят свет ===== */
+  (function(){ if(still)return; var c=document.getElementById('glit'), x=c.getContext('2d'), P=[], W=0, Hh=0;
+    var COL=[[236,206,150],[255,246,238],[226,170,180],[248,224,190]];
+    function size(){ var d=Math.min(2,devicePixelRatio||1); W=innerWidth; Hh=innerHeight; c.width=W*d; c.height=Hh*d; x.setTransform(d,0,0,d,0,0); }
+    function mk(top){ return {x:Math.random()*W, y:top?-5:Math.random()*Hh, r:.5+Math.random()*1.3, vy:.08+Math.random()*.22, vx:(Math.random()-.5)*.12, c:COL[Math.random()*COL.length|0], ph:Math.random()*6.28, sp:.02+Math.random()*.05, fl:0}; }
+    size(); addEventListener('resize',size); for(var i=0;i<46;i++)P.push(mk(false));
+    (function f(){ x.clearRect(0,0,W,Hh);
+      for(var i=0;i<P.length;i++){ var p=P[i]; p.y+=p.vy; p.x+=p.vx+Math.sin(p.ph)*.08; p.ph+=p.sp;
+        if(p.fl<=0&&Math.random()<.0025)p.fl=1; if(p.fl>0)p.fl-=.03;
+        var a=.25+.3*(.5+.5*Math.sin(p.ph*2))+.45*Math.max(0,p.fl);
+        x.fillStyle='rgba('+p.c[0]+','+p.c[1]+','+p.c[2]+','+a.toFixed(3)+')';
+        x.beginPath(); x.arc(p.x,p.y,p.r*(1+.4*Math.max(0,p.fl)),0,6.29); x.fill();
+        if(p.y>Hh+6)P[i]=mk(true); }
+      requestAnimationFrame(f); })();
+  })();
+  document.querySelectorAll('.f15').forEach(function(el){ io?io.observe(el):el.classList.add('is-in'); });
+  if(q.has('open')){ go(); reveal(); }
+})();
+</script>
+</body>
+</html>

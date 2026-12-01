@@ -11,7 +11,7 @@ import {
 export interface TemplateItem {
   slug: string;
   name: string;
-  category: 'traditional' | 'modern';
+  category: 'traditional' | 'modern' | 'onthelist-wedding' | 'onthelist-birthday';
   categoryLabel: string;
   icon: string;
   screen1: string;
@@ -132,10 +132,287 @@ export const TEMPLATES_DATA: TemplateItem[] = [
     desc: 'Cinematic floating golden embers, luxury bokeh particle animations, and opulent golden shimmer.',
     features: ['Procedural Golden Canvas', 'Cinematic Light Particles', 'Midnight Gold Aesthetic', 'Luxury Royal Typography'],
   },
+  // ── ON THE LIST: 20 WEDDING TEMPLATES ─────────────────────────────
+  {
+    slug: 'lilac-veil',
+    name: 'Lilac Veil',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Classic · Organza & Fan',
+    icon: '💜',
+    screen1: '/onthelist/lilac-veil/assets/poster-centered.jpg',
+    screen2: '/onthelist/lilac-veil/assets/final-centered.jpg',
+    desc: 'Lavender organza, an embroidered album, a paper garden and a programme unfolding as a fan.',
+    features: ['Organza Video Reveal', 'Unfolding Fan Schedule', '3D Paper Garden', 'Fabric Dress-Code Book'],
+  },
+  {
+    slug: 'petal-epoque',
+    name: 'Petal Époque',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Classic · Blush Peony',
+    icon: '🌸',
+    screen1: '/onthelist/petal-epoque/assets/petal-envelope.webp',
+    screen2: '/onthelist/petal-epoque/assets/final-centered.jpg',
+    desc: 'Blush peony petals, pearl details, a paper garden and an invitation tucked inside a flower.',
+    features: ['Blush Petal Envelope', 'Touch-the-Pearl Date', 'Sculpted Paper Chateau', 'Embossed Letter'],
+  },
+  {
+    slug: 'swan-reverie',
+    name: 'Swan Lake',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Classic · Lake Como Dawn',
+    icon: '🦢',
+    screen1: '/onthelist/swan-reverie/assets/envelope.webp',
+    screen2: '/onthelist/swan-reverie/assets/final-hq.jpg',
+    desc: 'A white envelope of swan feathers, a mother-of-pearl clasp and a quiet lake at dawn.',
+    features: ['Feather Clasp Reveal', 'Touch-the-Seal Date', 'Lake Como Venue', 'Shade Swatch Picker'],
+  },
+  {
+    slug: 'lulwa',
+    name: 'Lulwa',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Arabic · Mother-of-Pearl',
+    icon: '🐚',
+    screen1: '/onthelist/lulwa/assets/poster-centred.jpg',
+    screen2: '/onthelist/lulwa/assets/final-centred.jpg',
+    desc: 'Mother-of-pearl, a touch-opening shell, floating petals and delicate golden leaves.',
+    features: ['Touch-Opening Shell', 'Bilingual Bismillah', 'Floating Gold Sprigs', 'Ambient Desert Music'],
+  },
+  {
+    slug: 'zahra-royale',
+    name: 'Zahra Royale',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Arabic · Gilded Keepsake',
+    icon: '👑',
+    screen1: '/onthelist/zahra-royale/assets/box-lid-fast.webp',
+    screen2: '/onthelist/zahra-royale/assets/final-centred.jpg',
+    desc: 'A gilded keepsake box, ivory flowers, pearls and golden light.',
+    features: ['Gilded Keepsake Box', 'Scroll Jasmine Panels', 'Burnished Gold Foil', 'Arabic & English'],
+  },
+  {
+    slug: 'carmin',
+    name: 'Cartier',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Velvet & Lace · Crimson',
+    icon: '🎀',
+    screen1: '/onthelist/carmin/media/film-first.jpg',
+    screen2: '/onthelist/carmin/media/film-last.jpg',
+    desc: 'Velvet and ribbon, like a box with a gift inside.',
+    features: ['Untie-the-Ribbon Intro', 'Press & Hold Wax Seal', '6-Stop Evening Timeline', 'Crimson Shade Picker'],
+  },
+  {
+    slug: 'laylat-al-omr',
+    name: 'ليلة العمر (Laylat Al Omr)',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Arabic · Jewelled Arches',
+    icon: '🕌',
+    screen1: '/onthelist/laylat-al-omr/assets/gold-button-fast.webp',
+    screen2: '/onthelist/laylat-al-omr/assets/final-card.jpg',
+    desc: 'Ivory paper, jewelled palace arches, flowers and a golden signature.',
+    features: ['Golden Doors Opening', 'Jewelled Date Frame', 'Arabian Palace Panels', 'Satin Gold Signature'],
+  },
+  {
+    slug: 'ruby-hour',
+    name: 'The Ruby Hour',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Glitter · Ruby Velvet',
+    icon: '♦️',
+    screen1: '/onthelist/ruby-hour/media/film-ruby-first.jpg',
+    screen2: '/onthelist/ruby-hour/media/film-ruby-last.jpg',
+    desc: 'Glitter, ruby curtains and candlelight.',
+    features: ['Blow-on-Glitter Reveal', 'Ruby Velvet Curtains', 'Multi-Month Calendar', 'Candlelight Typography'],
+  },
+  {
+    slug: 'lotus-palace',
+    name: 'Lotus Palace',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Indian · Royal Lotus',
+    icon: '🪷',
+    screen1: '/onthelist/lotus-palace/media/cover-lotus-first.jpg',
+    screen2: '/onthelist/lotus-palace/media/cover-lotus-last.jpg',
+    desc: 'An Indian wedding with a lotus opening and royal red details.',
+    features: ['Blooming Lotus Gate', 'Brush-to-Reveal Date', '4-Day Indian Itinerary', 'Devanagari Shubh Vivah'],
+  },
+  {
+    slug: 'royal-palace',
+    name: 'Royal Palace',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Indian · Jharokha Arch',
+    icon: '🏰',
+    screen1: '/onthelist/royal-palace/media/env-navy.jpg',
+    screen2: '/onthelist/royal-palace/media/couple.jpg',
+    desc: 'Palace architecture and an elegant Indian celebration.',
+    features: ['Palace Doors Opening', 'Jharokha Arch Mask', 'Brush-Off Date Canvas', 'Baraat & Pheras Schedule'],
+  },
+  {
+    slug: 'arabian-veil',
+    name: 'Arabian Veil',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Arabic · RTL Calligraphy',
+    icon: '🌙',
+    screen1: '/onthelist/arabian-veil/media/bg-dusk.jpg',
+    screen2: '/onthelist/arabian-veil/media/env-ivory.jpg',
+    desc: 'An Arabian wedding, golden drapery and candlelit steps.',
+    features: ['Parting Curtain Reveal', 'Full RTL Arabic UI', 'Petal-Brush Date Reveal', 'Zaffa & Reception Timeline'],
+  },
+  {
+    slug: 'bordeaux-lace',
+    name: 'Bordeaux Lace',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Velvet & Lace · Wine',
+    icon: '🍷',
+    screen1: '/onthelist/bordeaux-lace/media/film-first.jpg',
+    screen2: '/onthelist/bordeaux-lace/media/couple-oval.jpg',
+    desc: 'Bordeaux velvet and delicate lace.',
+    features: ['Tap-the-Seal Video', 'Scroll Wax-Seal Break', 'Delicate Lace Frames', 'Wine & Blush Palette'],
+  },
+  {
+    slug: 'opaline',
+    name: 'White Swan',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Classic · Blind Embossing',
+    icon: '🕊️',
+    screen1: '/onthelist/opaline/media/hall5-first.jpg',
+    screen2: '/onthelist/opaline/media/hall5-last.jpg',
+    desc: 'Milk-white feathers and blind embossing.',
+    features: ['Embossed Feather Cover', 'Velvet-Seated Card', 'Brush-to-Reveal Date', 'Parchment & Gold Foil'],
+  },
+  {
+    slug: 'starlight-vows',
+    name: 'Starlight',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Glitter · Noir & Stars',
+    icon: '✨',
+    screen1: '/onthelist/starlight-vows/media/cover-v5-first.jpg',
+    screen2: '/onthelist/starlight-vows/media/cover-v5-last.jpg',
+    desc: 'A wedding beneath stars and butterflies.',
+    features: ['Pull-Down Starlight Reveal', '7 Interactive Canvases', 'Midnight Countdown', 'Noir & Champagne Gold'],
+  },
+  {
+    slug: 'scarlet-soiree',
+    name: 'Scarlet Soirée',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Classic · Scarlet & Pearls',
+    icon: '🌹',
+    screen1: '/onthelist/scarlet-soiree/media/film-first.jpg',
+    screen2: '/onthelist/scarlet-soiree/media/film-last.jpg',
+    desc: 'Scarlet romance, pearls and an unfolding letter.',
+    features: ['Unfolding Letter Film', 'Pearl Garland Accents', 'Black-Tie Shade Swatches', 'Hartwell Hall Layout'],
+  },
+  {
+    slug: 'velvet-vows',
+    name: 'Velvet Vows',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Velvet & Lace · Keepsake',
+    icon: '🥀',
+    screen1: '/onthelist/velvet-vows/media/hall-love-first.jpg',
+    screen2: '/onthelist/velvet-vows/media/hall-love-last.jpg',
+    desc: 'Burgundy velvet, rose petals and a keepsake letter.',
+    features: ['Hall Film Opening', 'Brush-to-Reveal Date', 'Rose Petal Canvas', 'Burgundy Velvet Texture'],
+  },
+  {
+    slug: 'behind-the-curtain',
+    name: 'Fifty Shades of Grey',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Velvet & Lace · Theatrical',
+    icon: '🗝️',
+    screen1: '/onthelist/behind-the-curtain/media/film-first.jpg',
+    screen2: '/onthelist/behind-the-curtain/media/film-last.jpg',
+    desc: 'Candlelight, masks and a theatrical reveal.',
+    features: ['Touch-the-Key Unlock', 'Roman Numeral Schedule', 'Interactive Shade Picker', 'Oxblood & Silver Noir'],
+  },
+  {
+    slug: 'love-simulator',
+    name: 'The Sims',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Playful · Pastel UI',
+    icon: '💎',
+    screen1: '/onthelist/love-simulator/media/crystal-first.jpg',
+    screen2: '/onthelist/love-simulator/media/couple-last.jpg',
+    desc: 'A playful love story in pastel.',
+    features: ['Tap-the-Plumbob Loader', 'Pastel Game UI Panels', 'Outfit Swatch Carousel', 'Interactive RSVP Drawer'],
+  },
+  {
+    slug: 'the-show',
+    name: 'Balenciaga',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Playful · Editorial Runway',
+    icon: '🖤',
+    screen1: '/onthelist/the-show/media/show-first.jpg',
+    screen2: '/onthelist/the-show/media/show-last.jpg',
+    desc: 'Silver and type, not a single curl.',
+    features: ['Runway Pass Opening', 'Front-Row Seat Request', 'Minimalist Editorial Type', 'Monochrome Atelier'],
+  },
+  {
+    slug: 'vows',
+    name: 'Monogramme',
+    category: 'onthelist-wedding',
+    categoryLabel: 'Classic · Red Lacquer',
+    icon: '💌',
+    screen1: '/onthelist/vows/media/hall-first.jpg',
+    screen2: '/onthelist/vows/media/hall-last.jpg',
+    desc: 'Red lacquer, gold monogram, velvet.',
+    features: ['Hall Film Opening', 'Scroll-to-Open Envelope', 'Brush-to-Reveal Date', 'Gold Wax Monogram'],
+  },
+  // ── ON THE LIST: 5 BIRTHDAY INVITATIONS ───────────────────────────
+  {
+    slug: 'candlelight',
+    name: 'Candlelight',
+    category: 'onthelist-birthday',
+    categoryLabel: 'Birthday · Wine Velvet',
+    icon: '🕯️',
+    screen1: '/onthelist/candlelight/media/film-first-v3.jpg',
+    screen2: '/onthelist/candlelight/media/film-last-v3.jpg',
+    desc: 'Wine velvet and a candlelit birthday.',
+    features: ['Light-the-Candle Paper', 'Pull-the-Lace-Bow Date', 'First Toast Countdown', 'NYC Vault Venue'],
+  },
+  {
+    slug: 'the-mirror',
+    name: 'The Mirror',
+    category: 'onthelist-birthday',
+    categoryLabel: 'Birthday · Silk & Velvet',
+    icon: '🪞',
+    screen1: '/onthelist/the-mirror/media/film-first.jpg',
+    screen2: '/onthelist/the-mirror/media/isabella.jpg',
+    desc: 'Silk, a velvet envelope and a candlelit birthday.',
+    features: ['Velvet Envelope Open', 'Scroll-to-Open Letter', 'Numbered Info Cards', 'Ivory & Burgundy Silk'],
+  },
+  {
+    slug: 'azure-birthday',
+    name: 'Azure Birthday',
+    category: 'onthelist-birthday',
+    categoryLabel: 'Birthday · Lake Como Blue',
+    icon: '🩵',
+    screen1: '/onthelist/azure-birthday/media/film-first.jpg',
+    screen2: '/onthelist/azure-birthday/media/film-last.jpg',
+    desc: 'Blue glitter and an evening by the lake.',
+    features: ['Scroll-to-Open Letter', 'Brush-Off Date Canvas', 'Lake Como Itinerary', 'Sky Blue & Navy'],
+  },
+  {
+    slug: 'mis-xv',
+    name: 'Mis XV',
+    category: 'onthelist-birthday',
+    categoryLabel: 'Birthday · Quinceañera',
+    icon: '🩰',
+    screen1: '/onthelist/mis-xv/media/cover-lace.webp',
+    screen2: '/onthelist/mis-xv/media/end.jpg',
+    desc: 'A quinceañera in pink and soft pastels.',
+    features: ['Swipe-Oval Lace Cover', 'Spanish Quinceañera UI', 'Pastel Dress Carousel', '5 Interactive Canvases'],
+  },
+  {
+    slug: 'soiree',
+    name: 'Soirée',
+    category: 'onthelist-birthday',
+    categoryLabel: 'Birthday · Keyhole Velvet',
+    icon: '🔑',
+    screen1: '/onthelist/soiree/media/film-first.jpg',
+    screen2: '/onthelist/soiree/media/cloche.jpg',
+    desc: 'Velvet, gold and a look through the keyhole.',
+    features: ['Keyhole Peep Opening', 'Parting Photo Scroll', 'Champagne & Gold Cards', 'Burgundy Velvet UI'],
+  },
 ];
 
 export function TemplateShowcase() {
-  const [filter, setFilter] = useState<'all' | 'traditional' | 'modern'>('all');
+  const [filter, setFilter] = useState<'all' | 'traditional' | 'modern' | 'onthelist-wedding' | 'onthelist-birthday'>('all');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   const filtered = TEMPLATES_DATA.filter((t) => {
@@ -156,7 +433,7 @@ export function TemplateShowcase() {
       <div className="text-center space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-4 py-1 text-xs font-bold uppercase tracking-wider text-amber-900 shadow-sm">
           <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-          <span>10 Handcrafted Wedding Themes</span>
+          <span>{TEMPLATES_DATA.length} Handcrafted Invitation Themes</span>
         </div>
         <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-stone-900 font-serif">
           Explore Wedding Templates
@@ -167,7 +444,7 @@ export function TemplateShowcase() {
 
         {/* Filter Switcher Pills */}
         <div className="pt-2 flex justify-center">
-          <div className="inline-flex rounded-2xl bg-stone-200/80 p-1.5 shadow-inner">
+          <div className="inline-flex flex-wrap justify-center gap-1 rounded-2xl bg-stone-200/80 p-1.5 shadow-inner">
             <button
               type="button"
               onClick={() => setFilter('all')}
@@ -200,6 +477,28 @@ export function TemplateShowcase() {
               }`}
             >
               ✨ Modern &amp; Royal (5)
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('onthelist-wedding')}
+              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
+                filter === 'onthelist-wedding'
+                  ? 'bg-rose-900 text-white shadow-md scale-105'
+                  : 'text-stone-700 hover:text-stone-950'
+              }`}
+            >
+              💌 Studio Weddings (20)
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('onthelist-birthday')}
+              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
+                filter === 'onthelist-birthday'
+                  ? 'bg-rose-900 text-white shadow-md scale-105'
+                  : 'text-stone-700 hover:text-stone-950'
+              }`}
+            >
+              🎂 Birthdays (5)
             </button>
           </div>
         </div>

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//invitations agency//template 23//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:meredith-vaughn-20271211@invitations-agency
+DTSTAMP:20261030T120000Z
+DTSTART:20271211T153000
+DTEND:20271212T010000
+SUMMARY:Meredith & Vaughn wedding
+LOCATION:Hartwell Hall\, 14 Legare Street\, Charleston\, South Carolina
+DESCRIPTION:Champagne at 3:30 pm\, ceremony at 4 pm. Black tie with red. Kindly reply by 1 November.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Meredith & Vaughn wedding is tomorrow
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT3H
+ACTION:DISPLAY
+DESCRIPTION:Meredith & Vaughn wedding starts in 3 hours
+END:VALARM
+END:VEVENT
+END:VCALENDAR

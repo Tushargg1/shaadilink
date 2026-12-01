@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maria &amp; Victor, 19.06.2027 · template 8 · Carmin</title>
+<meta name="description" content="Maria and Victor are getting married on 19 June 2027 at Palazzo Rosso.">
+<meta property="og:title" content="Maria &amp; Victor are getting married">
+<meta property="og:description" content="19.06.2027, Palazzo Rosso. Open the invitation.">
+<meta property="og:image" content="media/film-last.jpg">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f0408">
+<link rel="preload" as="image" href="media/film-first.jpg">
+<!--
+  Template 8 · «Carmin»: вечер в красном кабинете. Gloock (дисплейная антиква) + Familjen Grotesk (текст), Pinyon Script только для «&» и подписи.
+  Сценарий по прокрутке: занавес раздвигается, вечер листается вбок, зал открывается пятном света, оттенки вырастают.
+  Нажатия: печать нажать и держать, колода записок смахивается. ?g=Olga именное приглашение, данные пары в EVENT.
+-->
+<style>
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(fonts/FamiljenGrotesk-normal-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Gloock';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/Gloock-normal-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Pinyon Script';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/PinyonScript-normal-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+.f{margin:0 0 22px;border:0;padding:0;min-width:0}
+.f>label,.f legend{display:block;padding:0;margin-bottom:8px}
+.f small{display:block;margin-top:6px;opacity:.65}
+.in{width:100%;min-height:46px;border:0;border-radius:0;background:transparent;padding:6px 0;color:inherit}
+textarea.in{min-height:84px;resize:vertical}
+.in:focus{outline:none}
+.choice{display:grid;gap:8px}
+.choice label{position:relative;display:flex;align-items:center;cursor:pointer}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice--two{grid-template-columns:1fr 1fr}
+.step{display:inline-flex;align-items:center}
+.step button{width:46px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;color:inherit}
+.step output{min-width:36px;text-align:center}
+.kids{display:grid;gap:4px;margin-top:6px}
+.only-yes{display:none}
+.rsvp[data-come="yes"] .only-yes{display:block}
+.err{margin:6px 0 0}
+.done{display:none;text-align:center}
+.rsvp.is-sent form,.rsvp.is-sent .sub{display:none}
+.rsvp.is-sent .done{display:block}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.noise-overlay{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:110;pointer-events:none;image-rendering:pixelated}
+.cover{position:fixed;inset:0;z-index:50;transition:opacity .7s ease,visibility .7s}
+.cover.is-gone{opacity:0;visibility:hidden}
+.cover__tap{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cover.is-waiting .cover__hint{animation:breathe 1.1s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.3}}
+.first{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;container-type:size}
+.first__bg{position:absolute;inset:0;background:center/cover no-repeat}
+.first__v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+.first.is-playing .first__v{opacity:1}
+.first.is-still .first__v{display:none}
+.stage{position:absolute;left:50%;top:50%;width:max(100cqw,56.25cqh);aspect-ratio:9/16;transform:translate(-50%,-50%);container-type:inline-size;pointer-events:none}
+.first__for{display:none}
+.music{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:30;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.music svg{width:22px;height:22px}
+.music[aria-pressed="false"] .on,.music[aria-pressed="true"] .off{display:none}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 18px calc(12px + env(safe-area-inset-bottom));transform:translateY(130%);transition:transform .4s}
+.dock.is-on{transform:none}
+/* ==========================================================================
+   Template 8 · «Carmin». Палитра: оксблад #1f0408, вино #4a0a13, кармин #8f1020, роза #e9c6bf, слоновая кость #f7ece8.
+   Gloock крупно и плотно, Familjen Grotesk для текста, Pinyon Script только для «&» и подписей. Без рамок и обводок.
+   ========================================================================== */
+:root{--ox:#1f0408;--wine:#4a0a13;--car:#8f1020;--rose:#e9c6bf;--ivory:#f7ece8;--ink:#2a0a0f;
+  --d:"Gloock","Didot",serif;--t:"Familjen Grotesk","Helvetica Neue",sans-serif;--s:"Pinyon Script",cursive;--col:25rem;--pad:clamp(20px,6vw,30px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;font-synthesis:none}
+body{margin:0;background:var(--ox);color:var(--ivory);font-family:var(--t);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%}button{font:inherit;color:inherit}a{color:inherit}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.rv{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.rv.is-in{opacity:1;transform:none}
+.wrap{max-width:var(--col);margin:0 auto;padding:0 var(--pad);text-align:center}
+.sec{position:relative;padding:clamp(96px,26vw,140px) 0}
+.sec--ivory{background:var(--ivory);color:var(--ink)}
+.sec--wine{background:var(--wine)}
+.sec--car{background:var(--car)}
+.lbl{margin:0 0 18px;font-family:var(--s);font-size:30px;line-height:1;color:currentColor;opacity:.85}
+.big{margin:0 0 34px;font-family:var(--d);font-weight:400;font-size:clamp(46px,13.5vw,60px);line-height:.95;letter-spacing:-.01em}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:999px;background:rgba(143,16,32,.1);color:inherit;
+  font-family:var(--t);font-weight:500;font-size:14px;letter-spacing:.02em;text-decoration:none;cursor:pointer;transition:background .3s,color .3s}
+.pill--fill{background:var(--car);color:var(--ivory)}
+.sec--wine .pill,.sec--car .pill{background:rgba(247,236,232,.12)}
+
+/* ---------- заставка ---------- */
+.cover__text{position:absolute;left:0;right:0;top:calc(7vh + env(safe-area-inset-top));text-align:center;pointer-events:none;color:var(--wine);transition:opacity .4s}
+.cover__to{margin:0;font-family:var(--d);font-size:clamp(30px,8.6vw,40px);line-height:1}
+.cover__hint{margin:10px 0 0;font-family:var(--s);font-size:26px;line-height:1}
+.cover__skip{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));border:0;background:none;padding:12px;font-family:var(--t);font-size:13px;color:var(--wine);opacity:.75;cursor:pointer}
+
+/* ---------- первый экран: имена на занавесе под люстрой ---------- */
+.first{background:var(--ox);color:var(--ivory)}
+.first__bg{background-color:var(--ox);background-image:url(media/film-first.jpg)}
+.first.is-still .first__bg{background-image:url(media/film-last.jpg)}
+.h{position:absolute;left:10%;right:10%;top:43%;text-align:center;text-shadow:0 2px 24px rgba(20,0,4,.55)}
+.first__tag{margin:0;font-family:var(--s);font-size:7cqw;line-height:1}
+.h__names{margin:2.6cqw 0 0;font-family:var(--d);font-weight:400;line-height:.86}
+.h__names span{display:block;font-size:18cqw;letter-spacing:-.02em}
+.h__names i{display:block;font-family:var(--s);font-style:normal;font-size:12cqw;line-height:.7;margin:1.4cqw 0 .4cqw;color:var(--rose)}
+.h__date{margin:4.6cqw 0 0;font-family:var(--t);font-size:3.6cqw;letter-spacing:.04em}
+.h>*{opacity:0;transform:translateY(2cqw);transition:opacity 1.6s ease,transform 1.8s cubic-bezier(.2,.7,.2,1)}
+html.is-opened .h>*{opacity:1;transform:none}
+html.is-opened .h__names{transition-delay:.35s}html.is-opened .h__date{transition-delay:1.1s}
+.h__reply{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;max-width:var(--col);margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:999px;
+  background:var(--ivory);color:var(--wine);font-weight:500;font-size:15px;text-decoration:none;opacity:0;pointer-events:none;transition:opacity 1.4s ease 2s}
+html.is-opened .h__reply{opacity:1;pointer-events:auto}
+
+/* ---------- занавес ---------- */
+.curtain{height:240vh;background:var(--ox)}
+.curtain__pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.curtain__stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 var(--pad);text-align:center;
+  opacity:calc(.15 + var(--p,0) * 1.3);transform:scale(calc(1.06 - var(--p,0) * .06))}
+.letter__p{margin:0 0 18px;font-family:var(--t);font-size:16px;opacity:.8}
+.letter__big{margin:0 auto;max-width:13ch;font-family:var(--d);font-size:clamp(36px,10.4vw,48px);line-height:1.04}
+.letter__sig{margin:26px 0 0;font-family:var(--s);font-size:38px;line-height:1;color:var(--rose)}
+.curtain__half{position:absolute;top:-2%;bottom:-2%;width:52%;background:#5a0712 url(media/velvet-bg.jpg) center/cover;box-shadow:0 0 60px rgba(0,0,0,.6);will-change:transform}
+.curtain__half--l{left:0;transform-origin:0 0;transform:translateX(calc(var(--p,0) * -96%)) skewY(calc(var(--p,0) * 3deg))}
+.curtain__half--r{right:0;transform-origin:100% 0;transform:translateX(calc(var(--p,0) * 96%)) skewY(calc(var(--p,0) * -3deg))}
+.curtain__half--r{background-position:right center}
+.curtain__hint{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-align:center;font-family:var(--s);font-size:26px;color:var(--rose);opacity:calc(1 - var(--p,0) * 4);pointer-events:none}
+
+/* ---------- печать ---------- */
+.seal__btn{display:block;width:190px;height:190px;margin:10px auto 0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+  transform:scale(calc(1 - var(--p,0) * .1));filter:drop-shadow(0 calc(22px - var(--p,0) * 18px) calc(26px - var(--p,0) * 18px) rgba(60,0,10,.4));transition:filter .2s}
+.seal__btn img{display:block;width:100%;height:100%;pointer-events:none}
+.seal__btn.is-sealed{animation:thud .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thud{40%{transform:scale(.86)}100%{transform:scale(.9)}}
+.seal__hint{margin:18px 0 0;font-family:var(--s);font-size:28px;line-height:1;color:var(--car)}
+.seal__date{margin:30px auto 0;max-width:12ch;font-family:var(--d);font-size:clamp(40px,11.6vw,52px);line-height:1;color:var(--car)}
+.seal__date span{display:inline-block;opacity:.06;filter:blur(6px);transition:opacity .2s,filter .2s}
+.seal__meta{margin:20px 0 26px;font-size:15px;opacity:.75}
+
+/* ---------- вечер: горизонтальная лента сцен ---------- */
+.evening{height:calc(var(--n) * 100vh);background:var(--wine)}
+.evening__pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.evening__lbl{position:absolute;left:var(--pad);top:calc(26px + env(safe-area-inset-top));z-index:2;color:var(--rose)}
+.evening__track{display:flex;height:100%;will-change:transform}
+.sc{flex:0 0 100vw;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--pad) 22vh;position:relative;overflow:hidden}
+.sc--0{background:var(--wine)}.sc--1{background:var(--car)}.sc--2{background:var(--ox)}
+.sc__t{font-family:var(--s);font-size:40px;line-height:1;color:var(--rose)}
+.sc__h{margin:10px 0 0;max-width:100%;font-family:var(--d);font-weight:400;font-size:clamp(54px,15.5vw,82px);line-height:.9;letter-spacing:-.02em;overflow-wrap:break-word}
+.sc__d{margin:18px 0 0;max-width:24ch;font-size:17px;opacity:.82}
+.evening__bar{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(30px + env(safe-area-inset-bottom));height:2px;background:rgba(247,236,232,.2)}
+.evening__bar i{display:block;height:100%;background:var(--ivory);transform-origin:0 50%;transform:scaleX(.08)}
+
+/* ---------- зал: пятно света ---------- */
+.spot{background:var(--ox)}
+.spot__pin{position:relative;height:210vh}
+.spot__sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.spot__ph{position:absolute;inset:0;background:#000 url(media/table-red.jpg) center/cover;touch-action:pan-y;
+  clip-path:circle(var(--r,14%) at var(--x,50%) var(--y,45%));-webkit-clip-path:circle(var(--r,14%) at var(--x,50%) var(--y,45%))}
+.spot__txt{position:absolute;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom));padding:0 var(--pad);text-align:center;pointer-events:none;text-shadow:0 2px 22px rgba(0,0,0,.7)}
+.spot__h{margin:0;font-family:var(--d);font-weight:400;font-size:clamp(50px,15vw,68px);line-height:.92}
+.spot__a{margin:12px 0 0;font-size:15px;opacity:.9}
+.spot__hint{position:absolute;left:0;right:0;top:calc(30px + env(safe-area-inset-top));margin:0;text-align:center;font-family:var(--s);font-size:26px;color:var(--rose);pointer-events:none;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.venue__more{padding-top:40px;padding-bottom:110px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .pill{padding:0 10px}
+.mapf{margin-top:16px;border-radius:22px;overflow:hidden}
+.mapf .map{display:block;width:100%;aspect-ratio:4/3;border:0;background:#2a0a0f;filter:grayscale(1) sepia(.6) hue-rotate(-30deg) saturate(1.8) brightness(.85)}
+.venue__how{margin:20px 0 0;font-size:15px;opacity:.75}
+
+/* ---------- оттенки ---------- */
+.shades__l{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:240px;list-style:none;margin:0;padding:0}
+.shades__l li{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:10px}
+.shades__l i{display:block;height:calc(var(--g,0) * (88% - var(--k) * 8%));border-radius:999px 999px 6px 6px;background:var(--c);transition:height .9s cubic-bezier(.2,.8,.2,1) calc(var(--k) * .06s)}
+.shades__l span{font-size:11px;letter-spacing:.02em;opacity:.8}
+.looks{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin:48px 0 0;align-items:start}
+.looks figure{margin:0}
+.looks img{display:block;width:100%;aspect-ratio:3/4.3;object-fit:cover;border-radius:180px 180px 0 0}
+.looks figure+figure{margin-top:60px}
+.looks img{border-radius:999px 999px 0 0}
+.looks figcaption{margin-top:12px;font-size:13px;opacity:.8}
+.shades__no{margin:34px 0 0;font-family:var(--s);font-size:28px;line-height:1.1;color:var(--rose)}
+
+/* ---------- колода записок ---------- */
+.deck{position:relative;height:330px;margin:16px 0 0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.nt{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:34px 30px;border-radius:26px;background:var(--ivory);color:var(--ink);text-align:left;
+  box-shadow:0 30px 40px -30px rgba(0,0,0,.6);transform:translateY(calc(var(--i) * 14px)) scale(calc(1 - var(--i) * .05));transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;cursor:grab}
+.nt.is-drag{transition:none;cursor:grabbing}
+.nt.is-fly{transition:transform .5s cubic-bezier(.4,0,.8,.6),opacity .45s ease}
+.nt__k{margin:0;font-family:var(--d);font-size:40px;line-height:1;color:var(--car)}
+.nt__t{margin:16px 0 0;font-size:17px;line-height:1.5}
+.nt__t a{color:var(--car)}
+.nt__n{margin:22px 0 0;font-size:12px;opacity:.5}
+.deck__hint{margin:36px 0 0;font-family:var(--s);font-size:26px;color:var(--rose)}
+
+/* ---------- ответ ---------- */
+.rsvp{text-align:left}
+.rsvp .lbl,.rsvp .t,.rsvp .sub{text-align:center}
+.rsvp .lbl{color:var(--car)}
+.rsvp .t{margin:0;font-family:var(--d);font-weight:400;font-size:clamp(44px,12.5vw,56px);line-height:.95;color:var(--car)}
+.rsvp .sub{margin:12px 0 34px;font-size:15px;opacity:.7}
+.f>label,.f legend{font-size:13px;font-weight:500;color:var(--car)}
+.in{border-bottom:1px solid rgba(143,16,32,.35);font-family:var(--d);font-size:22px}
+.in:focus{border-bottom-color:var(--car)}
+.choice label{min-height:52px;padding:0 20px;border-radius:999px;background:rgba(143,16,32,.07);font-size:16px;transition:background .25s,color .25s}
+.choice label:has(input:checked){background:var(--car);color:var(--ivory)}
+.choice--two label{justify-content:center;text-align:center;padding:0 12px;font-size:15px}
+.step{border-radius:999px;background:rgba(143,16,32,.07)}
+.step output{font-family:var(--d);font-size:22px}
+.err{font-size:14px;color:var(--car)}
+.rsvp .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:999px;background:var(--car);color:var(--ivory);font-family:var(--t);font-weight:500;font-size:15px;cursor:pointer}
+.rsvp .btn:not(.btn--fill){background:rgba(143,16,32,.08);color:var(--car)}
+.btns{display:grid;gap:10px;margin-top:14px}
+.done .p{font-family:var(--d);font-size:22px}
+.ticket{margin:24px auto 16px;max-width:320px;padding:34px 24px;border-radius:26px;background:var(--car);color:var(--ivory);text-align:center}
+.ticket__k{margin:0;font-size:13px;opacity:.8}
+.ticket__name{margin:12px 0 0;font-family:var(--d);font-size:44px;line-height:1}
+.ticket__plus{margin:6px 0 0;font-size:14px;opacity:.85}
+.ticket__meta{margin:18px 0 0;font-size:14px;line-height:1.7;opacity:.85}
+
+/* ---------- вопросы ---------- */
+.faq{text-align:left;padding-top:20px}
+.faq .lbl{text-align:center;color:var(--car)}
+.faq details{border-radius:22px;background:rgba(143,16,32,.06);margin-bottom:10px}
+.faq summary{position:relative;list-style:none;cursor:pointer;padding:20px 52px 20px 22px;font-family:var(--d);font-size:21px;line-height:1.2}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:22px;top:50%;transform:translateY(-50%);font-family:var(--t);font-size:24px;color:var(--car)}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0;padding:0 22px 20px;font-size:15px;opacity:.8}
+
+/* ---------- финал ---------- */
+.finale{position:relative;overflow:hidden;padding:110px var(--pad) 120px;text-align:center;background:var(--car)}
+.petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.finale__ph{position:relative;margin:0 auto;width:min(72vw,280px)}
+.finale__ph img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:999px 999px 0 0}
+.finale__a{position:relative;margin:34px 0 0;font-family:var(--s);font-size:34px;line-height:1;color:var(--rose)}
+.finale__n{position:relative;margin:8px 0 0;font-family:var(--d);font-size:clamp(52px,15vw,70px);line-height:.92}
+.finale__n i{font-family:var(--s);font-style:normal;color:var(--rose)}
+.finale__d{position:relative;margin:18px 0 0;font-size:14px;letter-spacing:.1em;opacity:.8}
+.made{display:block;padding:24px var(--pad) calc(100px + env(safe-area-inset-bottom));text-align:center;font-size:12px;opacity:.6;background:var(--ox)}
+.made a{text-decoration:underline;text-underline-offset:3px}
+.music{color:var(--ivory);filter:drop-shadow(0 0 3px rgba(0,0,0,.6))}
+.dock .pill{display:flex;width:100%;max-width:var(--col);margin:0 auto;box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv,.h>*{opacity:1;transform:none}.seal__date span{opacity:1;filter:none}}
+
+.faq .wrap{text-align:left}
+.faq summary{text-align:left}
+.petals{z-index:1}
+.finale__a,.finale__n,.finale__d{z-index:2}
+/* правки после проверки сетки: название зала читается на светлом фото, «&» в финале своей строкой */
+.spot__ph{filter:brightness(.62)}
+.finale__n i{display:block;font-size:.5em;line-height:.8;margin:.06em 0 .02em}
+
+@supports not (width:1cqw){
+  :root{--u:calc(max(100vw,56.25vh) / 100)}
+  .first__tag{font-size:calc(var(--u) * 7)}
+  .h__names{margin:calc(var(--u) * 2.6) 0 0}
+  .h__names span{font-size:calc(var(--u) * 18)}
+  .h__names i{font-size:calc(var(--u) * 12);margin:calc(var(--u) * 1.4) 0 .calc(var(--u) * 4)}
+  .h__date{margin:calc(var(--u) * 4.6) 0 0;font-size:calc(var(--u) * 3.6)}
+  .h>*{transform:translateY(calc(var(--u) * 2))}
+}
+</style>
+</head>
+<body>
+
+<canvas class="noise-overlay" id="noise" data-alpha="12" aria-hidden="true"></canvas>
+<!-- 0 · Заставка: бархатная коробка с лентой (первый кадр ролика). Нажатие: лента развязывается, карточка, красный зал -->
+<div class="cover" id="cover" data-block="cover" data-block-name="0 · Заставка">
+  <button class="cover__tap" id="open" type="button" aria-label="Untie the ribbon and open the invitation"></button>
+  <div class="cover__text"><p class="cover__to" id="coverTo">For you, with love</p><p class="cover__hint">Untie the ribbon</p></div>
+  <button class="cover__skip" id="skip" type="button">Skip</button>
+</div>
+<button class="music" id="music" type="button" aria-pressed="false" aria-label="Music">
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></svg>
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+</button>
+<audio id="audio" loop preload="none"></audio>
+<canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+<!-- 1 · Первый экран: красный зал, имена на занавесе под люстрой -->
+<header class="first" id="top" data-block="first" data-block-name="1 · Первый экран">
+  <div class="first__bg" id="firstBg" aria-hidden="true"><video class="first__v" id="coverV" poster="media/film-first.jpg" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture></video></div>
+  <div class="stage">
+    <p class="first__for" id="forGuest" hidden></p>
+    <div class="h">
+      <p class="first__tag">We are getting married</p>
+      <h1 class="h__names"><span>Maria</span><i>&amp;</i><span>Victor</span></h1>
+      <p class="h__date">Saturday, the nineteenth of June</p>
+    </div>
+  </div>
+  <a class="h__reply" href="#rsvp">Reply to the invitation</a>
+</header>
+
+<main>
+  <!-- 2 · Занавес: две половины бархата расходятся по прокрутке, за ними письмо -->
+  <section class="curtain" id="curtain" data-block="curtain" data-block-name="2 · Занавес">
+    <div class="curtain__pin">
+      <div class="curtain__stage">
+        <p class="lbl">A letter</p>
+        <p class="letter__p" id="dear">Dear family &amp; friends,</p>
+        <p class="letter__big">we are getting married, and we want the people we love most in the front row.</p>
+        <p class="letter__sig">Maria &amp; Victor</p>
+      </div>
+      <div class="curtain__half curtain__half--l" aria-hidden="true"></div>
+      <div class="curtain__half curtain__half--r" aria-hidden="true"></div>
+      <p class="curtain__hint" aria-hidden="true">Scroll to open the curtain</p>
+    </div>
+  </section>
+
+  <!-- 3 · Печать: нажать и держать, дата проступает в воске -->
+  <section class="sec sec--ivory seal" data-block="date" data-block-name="3 · Дата: печать">
+    <div class="wrap">
+      <p class="lbl">Seal the date</p>
+      <button class="seal__btn" id="seal" type="button" aria-label="Press and hold the seal to reveal the date"><img src="media/seal-red.png" alt=""></button>
+      <p class="seal__hint" id="sealHint">Press and hold the seal</p>
+      <div class="seal__date" id="sealDate" aria-label="Saturday, the nineteenth of June, two thousand twenty seven, at four in the afternoon">
+        <span>Saturday,</span> <span>the</span> <span>nineteenth</span> <span>of</span> <span>June</span><br><span>two</span> <span>thousand</span> <span>twenty</span> <span>seven</span>
+      </div>
+      <p class="seal__meta" id="sealMeta">4 pm · Palazzo Rosso, Florence</p>
+      <button class="pill" data-cal type="button">Add to calendar</button>
+    </div>
+  </section>
+
+  <!-- 4 · Вечер: сцены листаются вбок, пока прокручиваешь вниз -->
+  <section class="evening" id="evening" style="--n:6" data-block="plan" data-block-name="4 · Вечер">
+    <div class="evening__pin">
+      <p class="lbl evening__lbl">The evening</p>
+      <div class="evening__track" id="evTrack"><article class="sc sc--0"><span class="sc__t">3:30 pm</span><h3 class="sc__h">Arrival</h3><p class="sc__d">Rose champagne in the courtyard</p></article><article class="sc sc--1"><span class="sc__t">4:00 pm</span><h3 class="sc__h">The vows</h3><p class="sc__d">Beneath the chandelier, in front of everyone we love</p></article><article class="sc sc--2"><span class="sc__t">5:00 pm</span><h3 class="sc__h">Portraits</h3><p class="sc__d">A few minutes of golden light</p></article><article class="sc sc--0"><span class="sc__t">6:30 pm</span><h3 class="sc__h">Dinner</h3><p class="sc__d">A long table, red roses, candles</p></article><article class="sc sc--1"><span class="sc__t">9:00 pm</span><h3 class="sc__h">First dance</h3><p class="sc__d">Then the floor is yours</p></article><article class="sc sc--2"><span class="sc__t">11:30 pm</span><h3 class="sc__h">Goodnight</h3><p class="sc__d">Cars wait at the gate</p></article></div>
+      <div class="evening__bar" aria-hidden="true"><i id="evBar"></i></div>
+    </div>
+  </section>
+
+  <!-- 5 · Зал: открывается пятном света, пятно идёт за пальцем -->
+  <section class="spot" id="spot" data-block="venue" data-block-name="5 · Зал">
+    <div class="spot__pin"><div class="spot__sticky">
+      <div class="spot__ph" id="spotPh" role="img" aria-label="The long table at Palazzo Rosso"></div>
+      <p class="spot__hint" aria-hidden="true">Move your finger to light the room</p>
+      <div class="spot__txt"><p class="lbl">The venue</p><h2 class="spot__h">Palazzo Rosso</h2><p class="spot__a">7 Via dei Velluti, Florence</p></div>
+    </div></div>
+    <div class="wrap venue__more">
+      <div class="acts"><a class="pill pill--fill" id="route" href="https://www.google.com/maps/search/?api=1&amp;query=Palazzo%20Rosso" target="_blank" rel="noopener">Directions</a><button class="pill" data-cal type="button">Add to calendar</button></div>
+      <div class="mapf"><iframe class="map" id="map" title="Map: Palazzo Rosso" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe></div>
+      <p class="venue__how">Cars wait at the gate from 11:30 pm. Free parking in the courtyard.</p>
+    </div>
+  </section>
+
+  <!-- 6 · Оттенки красного: помадные столбики вырастают по прокрутке, образы в дуотоне -->
+  <section class="sec sec--wine shades" id="shades" data-block="dress" data-block-name="6 · Дресс-код">
+    <div class="wrap">
+      <p class="lbl">Dress code</p>
+      <h2 class="big">In every<br>shade of red</h2>
+      <ul class="shades__l" id="shadesL"><li style="--c:#3a0710;--k:0"><i></i><span>Oxblood</span></li><li style="--c:#6e0c1c;--k:1"><i></i><span>Garnet</span></li><li style="--c:#9a1221;--k:2"><i></i><span>Carmine</span></li><li style="--c:#c9787a;--k:3"><i></i><span>Rose</span></li><li style="--c:#e9c6bf;--k:4"><i></i><span>Blush</span></li><li style="--c:#f7ece8;--k:5"><i></i><span>Ivory</span></li></ul>
+      <div class="looks"><figure><img src="media/dress-1-red.jpg" alt="For her: a long evening dress" loading="lazy"><figcaption>Her · long, silk or velvet</figcaption></figure>
+        <figure><img src="media/dress-2-red.jpg" alt="For him: a tailored suit" loading="lazy"><figcaption>Him · dark tailoring</figcaption></figure></div>
+      <p class="shades__no">Kindly avoid white, and stilettos on the gravel.</p>
+    </div>
+  </section>
+
+  <!-- 7 · Записки: колода, верхнюю смахивают пальцем -->
+  <section class="sec sec--car deck-sec" data-block="details" data-block-name="7 · Записки">
+    <div class="wrap">
+      <p class="lbl">Good to know</p>
+      <div class="deck" id="deck"><article class="nt" style="--i:0"><p class="nt__k">Gifts</p><p class="nt__t">Your presence is the most precious gift. If you wish, a contribution to our honeymoon would make us very happy.</p><p class="nt__n">1 of 4</p></article><article class="nt" style="--i:1"><p class="nt__k">Adults only</p><p class="nt__t">We adore your little ones, yet this night is for grown ups. Enjoy an evening of your own.</p><p class="nt__n">2 of 4</p></article><article class="nt" style="--i:2"><p class="nt__k">No phones</p><p class="nt__t">The vows are unplugged. Our photographers will share every picture with you.</p><p class="nt__n">3 of 4</p></article><article class="nt" style="--i:3"><p class="nt__k">Our planner</p><p class="nt__t">Anastasia looks after you all day. Call her for anything: <a href="tel:+10000000000">+1 000 000 0000</a></p><p class="nt__n">4 of 4</p></article></div>
+      <p class="deck__hint">Swipe the card away</p>
+    </div>
+  </section>
+
+  <section class="sec sec--ivory" id="rsvp" data-block="rsvp" data-block-name="8 · Ответ">
+    <div class="wrap">
+      <div class="rsvp" id="rsvpBox">
+        <p class="lbl">Kindly reply by 1 May</p>
+        <h2 class="t">Will you be there?</h2>
+        <p class="sub">We are saving you a chair</p>
+        <form id="form" novalidate>
+          <div class="f">
+            <label for="gName">Your full name</label>
+            <input class="in" id="gName" name="name" autocomplete="name" required aria-describedby="gNameErr">
+            <p class="err" id="gNameErr" hidden>Please write your name so we know who replied</p>
+          </div>
+          <fieldset class="f">
+            <legend>Will you come?</legend>
+            <div class="choice">
+              <label><input type="radio" name="come" value="yes"> Yes, I will be there</label>
+              <label><input type="radio" name="come" value="no"> Sadly, I can’t come</label>
+              <label><input type="radio" name="come" value="later"> I’ll reply a bit later</label>
+            </div>
+            <p class="err" id="comeErr" hidden>Please choose one option</p>
+          </fieldset>
+          <div class="only-yes">
+            <fieldset class="f">
+              <legend>Which parts will you join?</legend>
+              <div class="choice choice--multi">
+                <label><input type="checkbox" name="parts" value="Ceremony" checked> Ceremony, 4 pm</label>
+                <label><input type="checkbox" name="parts" value="Dinner" checked> Dinner</label>
+                <label><input type="checkbox" name="parts" value="Party" checked> Party and dancing</label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="plus">Coming with me</label>
+              <input class="in" id="plus" name="plus" placeholder="Partner’s full name" autocomplete="off">
+              <small>Leave empty if you are coming alone</small>
+            </div>
+            <div class="f">
+              <label id="kidsL">Children</label>
+              <div class="step" role="group" aria-labelledby="kidsL">
+                <button type="button" data-kids="-1" aria-label="Fewer children">−</button>
+                <output id="kidsN" aria-live="polite">0</output>
+                <button type="button" data-kids="1" aria-label="More children">+</button>
+              </div>
+              <div class="kids" id="kids"></div>
+            </div>
+            <fieldset class="f">
+              <legend>Your main course</legend>
+              <div class="choice choice--two">
+                <label><input type="radio" name="menu" value="Meat"> Meat</label>
+                <label><input type="radio" name="menu" value="Fish"> Fish</label>
+                <label><input type="radio" name="menu" value="Vegetarian"> Vegetarian</label>
+                <label><input type="radio" name="menu" value="Vegan"> Vegan</label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="food">Allergies or dietary needs</label>
+              <input class="in" id="food" name="food" placeholder="For example, no nuts, gluten free">
+            </div>
+            <fieldset class="f">
+              <legend>What would you like to drink?</legend>
+              <div class="choice choice--multi choice--two">
+                <label><input type="checkbox" name="drink" value="Champagne"> Champagne</label>
+                <label><input type="checkbox" name="drink" value="White wine"> White wine</label>
+                <label><input type="checkbox" name="drink" value="Red wine"> Red wine</label>
+                <label><input type="checkbox" name="drink" value="Spirits"> Spirits</label>
+                <label><input type="checkbox" name="drink" value="Cocktails"> Cocktails</label>
+                <label><input type="checkbox" name="drink" value="No alcohol"> No alcohol</label>
+              </div>
+            </fieldset>
+            <fieldset class="f">
+              <legend>How will you get there?</legend>
+              <div class="choice choice--multi">
+                <label><input type="checkbox" name="trip" value="By car, need parking"> By car, I need parking</label>
+                <label><input type="checkbox" name="trip" value="Shuttle there"> Shuttle from the city</label>
+                <label><input type="checkbox" name="trip" value="Shuttle back"> Shuttle back after the party</label>
+              </div>
+            </fieldset>
+            <fieldset class="f">
+              <legend>Do you need help with a place to stay?</legend>
+              <div class="choice choice--two">
+                <label><input type="radio" name="stay" value="Yes"> Yes, please</label>
+                <label><input type="radio" name="stay" value="No"> No, thanks</label>
+              </div>
+            </fieldset>
+            <div class="f">
+              <label for="song">A song that gets you dancing</label>
+              <input class="in" id="song" name="song" placeholder="Artist and song">
+            </div>
+          </div>
+          <div class="f">
+            <label for="phone">Phone or messenger for reminders</label>
+            <input class="in" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 000 000 0000">
+            <small>Only for the reminder a week before and the photos after the wedding</small>
+          </div>
+          <div class="f">
+            <label for="msg">A wish for the couple</label>
+            <textarea class="in" id="msg" name="msg"></textarea>
+          </div>
+          <button class="btn btn--fill btn--wide" type="submit">Send my reply</button>
+        </form>
+        <div class="done" id="done" role="status" tabindex="-1">
+          <p class="p" id="doneP">We will send you a reminder a week before the wedding.</p>
+          <div class="ticket" id="ticket" hidden>
+            <p class="ticket__k">Your place at our table</p>
+            <p class="ticket__name" id="tkName"></p><p class="ticket__plus" id="tkPlus"></p>
+            <p class="ticket__meta">Saturday, 19 June 2027 · 4 pm<br>Palazzo Rosso</p>
+          </div>
+          <button class="btn btn--fill btn--wide" id="tkSave" type="button" hidden>Save the ticket to my phone</button>
+          <div class="btns"><button class="btn" id="again" type="button">Change my reply</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--ivory faq" data-block="faq" data-block-name="9 · Вопросы">
+    <div class="wrap"><p class="lbl">Questions</p><details><summary>Can I come to part of the day only?</summary><p>Of course. Mention the time you will arrive in your reply and we will keep a seat for you.</p></details><details><summary>Is there a cloakroom?</summary><p>Yes, right by the main entrance.</p></details><details><summary>What if it rains?</summary><p>The ceremony moves under the covered terrace. Nothing else changes.</p></details></div>
+  </section>
+
+  <!-- 10 · Финал: падают лепестки -->
+  <section class="finale" id="finale" data-block="end" data-block-name="10 · Финал">
+    <canvas class="petals" id="petals" aria-hidden="true"></canvas>
+    <figure class="finale__ph"><img src="media/couple-bw-red.jpg" alt="Maria and Victor" loading="lazy"></figure>
+    <p class="finale__a">Until then,</p>
+    <p class="finale__n">Maria <i>&amp;</i> Victor</p>
+    <p class="finale__d">19 · VI · MMXXVII</p>
+  </section>
+</main>
+<small class="made">Made with <a href="#" id="madeLink">invitations agency</a>. Want one like this?</small>
+<div class="dock" id="dock"><a class="pill pill--fill" href="#rsvp">Reply to the invitation</a></div>
+<script>
+/* Данные пары: менеджер меняет только этот объект */
+var EVENT={
+  start:'2027-06-19T16:00:00', end:'2027-06-20T00:00:00',   // местное время площадки
+  title:'Maria & Victor wedding',
+  place:'Palazzo Rosso, 7 Via dei Velluti',
+  map:'43.7696,11.2558',   // точка площадки для карты и маршрута, сейчас демо-точка
+  music:'media/music.m4a'
+};
+
+(function(){
+  var H=document.documentElement, q=new URLSearchParams(location.search);
+  var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(q.get('wf')==='1')H.classList.add('wf');
+
+  /* именное приглашение: ?g=Olga */
+  var guest=(q.get('g')||'').trim().slice(0,60);
+  if(guest){
+    document.getElementById('coverTo').textContent=guest+', this evening is for you';
+    var fg=document.getElementById('forGuest'); fg.textContent='Dear '+guest+', we invite you'; fg.hidden=false;
+    var ft=document.querySelector('.first__tag'); if(ft)ft.textContent='Dear '+guest+', we are getting married';
+    document.getElementById('dear').textContent='Dear '+guest;
+    document.getElementById('gName').value=guest;
+  }
+
+  /* заставка */
+  var cover=document.getElementById('cover'), KEY='inv-opened';
+  function gone(){cover.classList.add('is-gone');document.body.style.overflow='';
+    /* первый экран: имена и дата пишутся от руки, остальное проявляется следом */
+    if(H.classList.contains('is-opened'))return; H.classList.add('is-opened');
+    document.querySelectorAll('.first .ink').forEach(function(el){el.classList.add('is-writing');});}
+  /* заставка при каждом открытии: это первое впечатление гостя, «Skip» пропускает её */
+  document.body.style.overflow='hidden';
+  /* видео ворот: обычный адрес (iPhone грузит его частями прямо во время проигрывания) */
+  /* ?debug=1: на экране видно, что делает видео (для проверки на телефоне) */
+  var DBG=/[?&]debug=1/.test(location.search), dbgBox=null;
+  function dbg(m){ if(!DBG)return; if(!dbgBox){dbgBox=document.createElement('pre'); dbgBox.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:99;max-height:40vh;overflow:auto;margin:0;padding:8px;background:rgba(0,0,0,.75);color:#9f9;font:11px/1.35 monospace;white-space:pre-wrap;border-radius:8px'; document.body.appendChild(dbgBox);} dbgBox.textContent+=((performance.now()/1000).toFixed(1))+'s '+m+'\n'; }
+  var v=document.getElementById('coverV'), firstEl=document.getElementById('top');
+  /* видео проявляется, когда показан настоящий кадр: пока грузится, виден постер */
+  ['playing','seeked'].forEach(function(ev){ v.addEventListener(ev,function(){ if(v.readyState>=2){ firstEl.classList.add('is-playing'); firstEl.classList.remove('is-still'); } }); });
+  /* видео проявляется только когда показан настоящий кадр: пока грузится, виден постер (первый кадр картинкой), а не чёрный прямоугольник */
+  ['playing','seeked'].forEach(function(ev){ v.addEventListener(ev,function(){ if(v.readyState>=2)firstEl.classList.add('is-playing'); }); });
+  v.muted=true; v.defaultMuted=true; v.setAttribute('muted',''); v.src='media/film.mp4';
+  ['loadstart','loadedmetadata','canplay','canplaythrough','playing','waiting','stalled','suspend','error'].forEach(function(ev){ v.addEventListener(ev,function(){ dbg(ev+' rs='+v.readyState+(ev==='error'&&v.error?' code='+v.error.code:'')); }); });
+  dbg('ua '+navigator.userAgent.slice(0,90)); dbg('reduced-motion '+still);
+  try{ v.load(); }catch(e){}
+
+  var OPEN_AT=13.2;
+  var SPEED=1;
+  var opened=false, done=false;
+  function showHero(){ if(done)return; done=true; if(!firstEl.classList.contains('is-playing'))firstEl.classList.add('is-still'); gone(); }
+  /* текст уже на экране, а видео продолжает идти медленнее: сцена ещё живёт несколько секунд */
+  var slowed=false;
+  /* видео не пошло: сразу последний кадр с замком как фон и текст */
+  function stillEnd(){ firstEl.classList.add('is-still'); cover.classList.add('is-gone'); setTimeout(showHero,500); }
+  function hideCoverUi(){ cover.classList.remove('is-waiting'); cover.classList.add('is-gone'); }
+  document.getElementById('open').addEventListener('click',function(){
+    if(opened)return; opened=true;
+    /* видео запускает сам гость, поэтому играем его и при «Уменьшении движения» */
+    function tryPlay(){ try{ return v.play(); }catch(e){ dbg('play throw '+e.name); return null; } }
+    v.defaultPlaybackRate=SPEED; v.playbackRate=SPEED;
+    var pl=tryPlay();   // строго внутри нажатия: иначе iPhone запрещает запуск
+    v.playbackRate=SPEED;
+    playMusic(true);
+    cover.classList.add('is-waiting');
+    var started=false, lastT=-1, lastMove=Date.now(), t0=Date.now(), retried=false;
+    /* медленная сеть: пока файл догружается (растёт буфер или идут progress), ждём, а не сдаёмся */
+    var lastLoad=Date.now(), lastBuf=-1;
+    function bufEnd(){ try{ var b=v.buffered; return b.length?b.end(b.length-1):0; }catch(e){ return 0; } }
+    v.addEventListener('progress',function(){ lastLoad=Date.now(); });
+    var t=setInterval(function(){ var ct=v.currentTime;
+      if(ct!==lastT){lastT=ct; lastMove=Date.now();} var be=bufEnd(); if(be!==lastBuf){lastBuf=be; lastLoad=Date.now();} var now=Date.now();
+      if(!started&&ct>.05){started=true; hideCoverUi(); dbg('started');}
+      if(ct>=OPEN_AT||v.ended){clearInterval(t); showHero(); return;}
+      if(!started&&((now-t0>9000&&now-lastLoad>10000)||now-t0>40000)){clearInterval(t); dbg('no start, net idle, rs='+v.readyState+' ns='+v.networkState); stillEnd(); return;}
+      if(started&&((now-lastMove>8000&&now-lastLoad>20000)||now-lastMove>35000)){clearInterval(t); dbg('stalled, net idle at '+ct.toFixed(1)); firstEl.classList.add('is-still'); showHero();}   // видео встало надолго: кадр с замком и текст, но не поверх закрытых ворот
+    },80);
+    function onFail(e){ dbg('play rejected: '+(e&&e.name)+' '+(e&&e.message||''));
+      /* прерванный запуск (AbortError) пробуем ещё раз; запрет (NotAllowedError) сразу в запасной кадр */
+      if(!retried&&e&&e.name!=='NotAllowedError'){ retried=true; setTimeout(function(){ var p2=tryPlay(); if(p2&&p2.catch)p2.catch(function(e2){ dbg('retry rejected: '+e2.name); clearInterval(t); stillEnd(); }); },300); return; }
+      clearInterval(t); stillEnd(); }
+    if(pl&&pl.catch)pl.then(function(){dbg('play ok');},onFail);
+  });
+  /* «Skip»: сразу финальный кадр с замком и текст */
+  document.getElementById('skip').addEventListener('click',function(){ opened=true;
+    if(v.readyState>=1&&v.duration){ try{v.currentTime=v.duration-.05;}catch(e){} } else firstEl.classList.add('is-still');
+    showHero(); });
+
+  /* музыка */
+  var audio=document.getElementById('audio'), mBtn=document.getElementById('music');
+  if(!EVENT.music)mBtn.hidden=true; else audio.src=EVENT.music;
+  function playMusic(on){ if(!EVENT.music)return;
+    if(on){var p=audio.play(); if(p&&p.catch)p.catch(function(){});} else audio.pause();
+    mBtn.setAttribute('aria-pressed',on?'true':'false'); }
+  mBtn.addEventListener('click',function(){playMusic(audio.paused);});
+
+  /* мягкое появление блоков */
+  var rv=document.querySelectorAll('.rv');
+  if(still||!('IntersectionObserver' in window)){rv.forEach(function(el){el.classList.add('is-in');});}
+  else{var rio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-in');rio.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});
+    rv.forEach(function(el){rio.observe(el);});}
+
+  /* конфетти: короткий залп в цветах приглашения */
+  var cf=document.getElementById('confetti'), cx=cf.getContext('2d');
+  function confetti(){ if(still)return;
+    var W=cf.width=innerWidth, Hh=cf.height=innerHeight, cols=['#7d0e1c','#f7ece8','#c9787a','#3a0710','#e9c6bf'], ps=[];
+    for(var i=0;i<140;i++)ps.push({x:W/2,y:Hh*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*15-4,r:Math.random()*6+3,c:cols[i%4],a:Math.random()*6,va:(Math.random()-.5)*.3});
+    var t=0;(function fr(){cx.clearRect(0,0,W,Hh); t++;
+      ps.forEach(function(p){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore();});
+      if(t<150)requestAnimationFrame(fr); else cx.clearRect(0,0,W,Hh);})();
+  }
+
+  /* карта площадки и маршрут: по точке из EVENT.map */
+  var mq=encodeURIComponent(EVENT.map||EVENT.place);
+  var mapEl=document.getElementById('map'), mapUrl='https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s'+mq+'!6i14';
+  mapEl.addEventListener('load',function(){ if(mapEl.src.indexOf('google')>-1)mapEl.classList.add('is-ready'); });
+  /* карта тяжёлая: начинаем грузить через 1,5 с после открытия страницы, к блоку «Где» она уже готова */
+  function loadMap(){ if(mapEl.dataset.on)return; mapEl.dataset.on=1; mapEl.src=mapUrl; }
+  setTimeout(loadMap,1500);
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es,o){ if(es[0].isIntersecting){loadMap(); o.disconnect();} },{rootMargin:'2500px 0px'}).observe(mapEl);
+  document.getElementById('route').href='https://www.google.com/maps/dir/?api=1&destination='+mq;
+
+
+  /* календарь одной кнопкой: iPhone и Mac открывают wedding.ics, остальные Google Календарь */
+  var ua=navigator.userAgent, isApple=/iPhone|iPad|iPod|Macintosh/.test(ua);
+  var gd=function(d){return d.replace(/[-:]/g,'').slice(0,15);};
+  var gUrl='https://calendar.google.com/calendar/render?action=TEMPLATE'+'&text='+encodeURIComponent(EVENT.title)+'&dates='+gd(EVENT.start)+'/'+gd(EVENT.end)+
+    '&location='+encodeURIComponent(EVENT.place)+'&details='+encodeURIComponent('Our wedding invitation: '+location.href.split(/[?#]/)[0]);
+  function addCal(){ if(isApple) location.href='wedding.ics'; else window.open(gUrl,'_blank','noopener'); }
+  document.querySelectorAll('[data-cal]').forEach(function(b){ b.addEventListener('click',addCal); });
+
+  function clamp(v){ return Math.max(0,Math.min(1,v)); }
+  function pinP(el){ var r=el.getBoundingClientRect(); return clamp(-r.top/Math.max(1,r.height-innerHeight)); }
+  var curtain=document.getElementById('curtain'), ev=document.getElementById('evening'), evT=document.getElementById('evTrack'), evBar=document.getElementById('evBar'), spot=document.getElementById('spot'), spotPh=document.getElementById('spotPh'), shadesL=document.getElementById('shadesL');
+  var sx=.5, sy=.45;
+  function frame(){
+    /* занавес: половины расходятся, текст выходит из тени */
+    var c=still?1:pinP(curtain); curtain.style.setProperty('--p',c.toFixed(4));
+    /* вечер: прокрутка вниз двигает сцены вбок */
+    var e=still?0:pinP(ev), n=evT.children.length; evT.style.transform='translate3d('+(-e*(n-1)*100)+'vw,0,0)'; evBar.style.transform='scaleX('+(.08+.92*e)+')';
+    /* зал: пятно света растёт по прокрутке */
+    var s=still?1:pinP(spot); spotPh.style.setProperty('--r',(14+s*90).toFixed(2)+'%'); spotPh.style.setProperty('--x',(sx*100).toFixed(1)+'%'); spotPh.style.setProperty('--y',(sy*100).toFixed(1)+'%');
+    /* оттенки: столбики вырастают по очереди */
+    var r=shadesL.getBoundingClientRect(), k=clamp((innerHeight-r.top)/(innerHeight*.75)); shadesL.style.setProperty('--g',still?1:k.toFixed(3));
+  }
+  var ticking=false; addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; frame(); }); } },{passive:true}); addEventListener('resize',frame); frame();
+  spot.addEventListener('pointermove',function(e){ var r=spotPh.getBoundingClientRect(); sx=clamp((e.clientX-r.left)/r.width); sy=clamp((e.clientY-r.top)/r.height); frame(); });
+
+  /* печать: нажать и держать; воск вдавливается, дата проступает по слову */
+  (function(){ var b=document.getElementById('seal'), words=[].slice.call(document.querySelectorAll('#sealDate span')), hint=document.getElementById('sealHint'), p=0, holding=false, done=false, last=0;
+    function paint(){ b.style.setProperty('--p',p.toFixed(3)); words.forEach(function(w,i){ var a=clamp(p*words.length-i); w.style.opacity=(.06+.94*a).toFixed(3); w.style.filter='blur('+((1-a)*6).toFixed(1)+'px)'; }); }
+    function loop(t){ var dt=last?Math.min(50,t-last):16; last=t;
+      if(!done){ p=clamp(p+(holding?dt/1400:-dt/900)); paint(); if(p>=1){ done=true; b.classList.add('is-sealed'); hint.textContent='Sealed with love'; try{navigator.vibrate&&navigator.vibrate([15,40,25]);}catch(e){} } }
+      if(holding||(p>0&&!done))requestAnimationFrame(loop); else last=0; }
+    function start(e){ if(done)return; e.preventDefault(); holding=true; b.classList.add('is-press'); last=0; requestAnimationFrame(loop); }
+    function stop(){ holding=false; b.classList.remove('is-press'); }
+    b.addEventListener('pointerdown',start); addEventListener('pointerup',stop); addEventListener('pointercancel',stop);
+    b.addEventListener('contextmenu',function(e){e.preventDefault();});
+    b.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); p=1; done=true; paint(); b.classList.add('is-sealed'); hint.textContent='Sealed with love'; } });
+    if(still){ p=1; done=true; b.classList.add('is-sealed'); } paint(); })();
+
+  /* колода записок: верхнюю смахивают, она улетает и уходит в конец колоды */
+  (function(){ var deck=document.getElementById('deck'), x0=null, y0=null, dx=0, dy=0, top=null;
+    function cards(){ return [].slice.call(deck.querySelectorAll('.nt')); }
+    function order(){ cards().forEach(function(c,i,a){ c.style.setProperty('--i',i); c.style.zIndex=a.length-i; }); }
+    function fling(dir){ var c=cards()[0]; c.classList.add('is-fly'); c.style.transform='translate('+(dir*130)+'%,'+(dy*.4)+'px) rotate('+(dir*24)+'deg)'; c.style.opacity='0';
+      setTimeout(function(){ c.classList.remove('is-fly'); c.style.transform=''; c.style.opacity=''; deck.appendChild(c); order(); },520); }
+    deck.addEventListener('pointerdown',function(e){ top=cards()[0]; x0=e.clientX; y0=e.clientY; dx=dy=0; top.classList.add('is-drag'); try{deck.setPointerCapture(e.pointerId);}catch(x){} });
+    deck.addEventListener('pointermove',function(e){ if(x0===null)return; dx=e.clientX-x0; dy=e.clientY-y0; top.style.transform='translate('+dx+'px,'+(dy*.3)+'px) rotate('+(dx*.06)+'deg)'; });
+    function up(){ if(x0===null)return; x0=null; top.classList.remove('is-drag'); if(Math.abs(dx)>60) fling(dx<0?-1:1); else if(Math.abs(dx)<6&&Math.abs(dy)<6) fling(1); else top.style.transform=''; }
+    deck.addEventListener('pointerup',up); deck.addEventListener('pointercancel',up); order(); })();
+
+  /* финал: лепестки падают, пока блок виден */
+  (function(){ var cv=document.getElementById('petals'), g=cv.getContext('2d'), P=new Image(), ps=[], run=false, raf=0; P.src='media/petal-red.png'; if(still)return;
+    function size(){ var r=cv.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1); cv.width=r.width*d; cv.height=r.height*d; g.setTransform(d,0,0,d,0,0); }
+    function spawn(W,H,top){ return {x:Math.random()*W,y:top?Math.random()*H:-30,s:9+Math.random()*13,r:Math.random()*6.3,vr:(Math.random()-.5)*.04,vy:.5+Math.random()*1.1,ph:Math.random()*6.3,a:.55+Math.random()*.35}; }
+    function tick(){ var r=cv.getBoundingClientRect(), W=r.width, H=r.height; g.clearRect(0,0,W,H);
+      if(P.naturalWidth)ps.forEach(function(p){ p.y+=p.vy; p.ph+=.02; p.x+=Math.sin(p.ph)*.6; p.r+=p.vr; if(p.y>H+30){ Object.assign(p,spawn(W,H,false)); }
+        var k=p.s*2.2/Math.max(P.naturalWidth,P.naturalHeight); g.save(); g.translate(p.x,p.y); g.rotate(p.r); g.globalAlpha=p.a; g.drawImage(P,-P.naturalWidth*k/2,-P.naturalHeight*k/2,P.naturalWidth*k,P.naturalHeight*k); g.restore(); });
+      raf=run?requestAnimationFrame(tick):0; }
+    new IntersectionObserver(function(es){ run=es[0].isIntersecting; if(run&&!raf){ size(); var r=cv.getBoundingClientRect(); if(!ps.length)for(var i=0;i<22;i++)ps.push(spawn(r.width,r.height,true)); raf=requestAnimationFrame(tick); } }).observe(cv);
+    addEventListener('resize',size); })();
+
+  /* зерно (Noise, React Bits): серые пиксели с прозрачностью, кадр меняется каждые 2 кадра */
+  (function(){ var cv=document.getElementById('noise'); var ctx=cv.getContext('2d',{alpha:true}); if(!ctx)return;
+    var SIZE=1024, frames=[], frame=0, k=0, A=+cv.dataset.alpha||13; cv.width=SIZE; cv.height=SIZE;
+    for(var f=0;f<6;f++){ var img=ctx.createImageData(SIZE,SIZE), d=img.data; for(var i=0;i<d.length;i+=4){ var v=Math.random()*255; d[i]=v; d[i+1]=v; d[i+2]=v; d[i+3]=A; } frames.push(img); }
+    ctx.putImageData(frames[0],0,0); if(still)return;
+    (function loop(){ if(frame%2===0){ k=(k+1)%6; ctx.putImageData(frames[k],0,0); } frame++; requestAnimationFrame(loop); })(); })();
+  /* анкета */
+  var box=document.getElementById('rsvpBox'), form=document.getElementById('form'), kidsN=0, kids=document.getElementById('kids');
+  function field(id,bad){document.getElementById(id+'Err').hidden=!bad;}
+  form.addEventListener('change',function(e){if(e.target.name==='come'){box.dataset.come=e.target.value; field('come',false);}});
+  form.name.addEventListener('input',function(){if(form.name.value.trim()){field('gName',false); form.name.setAttribute('aria-invalid','false');}});
+  document.querySelectorAll('[data-kids]').forEach(function(b){b.addEventListener('click',function(){
+    kidsN=Math.max(0,Math.min(6,kidsN+ +b.dataset.kids)); document.getElementById('kidsN').textContent=kidsN;
+    while(kids.children.length<kidsN){var i=document.createElement('input'); i.className='in'; i.name='kid';
+      i.placeholder='Child '+(kids.children.length+1)+': name and age'; i.setAttribute('aria-label',i.placeholder); kids.appendChild(i);}
+    while(kids.children.length>kidsN)kids.lastChild.remove();});});
+  form.addEventListener('submit',function(e){e.preventDefault();
+    var name=form.name.value.trim(), come=(form.querySelector('[name=come]:checked')||{}).value;
+    form.name.setAttribute('aria-invalid',name?'false':'true'); field('gName',!name); field('come',!come);
+    if(!name){form.name.focus();return;} if(!come){form.querySelector('[name=come]').focus();return;}
+    var data={name:name,come:come,at:new Date().toISOString()};
+    new FormData(form).forEach(function(v,k){if(k==='name'||k==='come'||!v)return; data[k]=data[k]?[].concat(data[k],v):v;});
+    /* ДЕМО: ответ сохраняется в браузере. В боевом шаблоне уходит в таблицу ответов пары */
+    try{localStorage.setItem('inv-rsvp',JSON.stringify(data));}catch(e){}
+    box.querySelector('.t').textContent=come==='yes'?'Your chair is waiting':come==='no'?'Thank you for letting us know':'We will keep your chair';
+    document.getElementById('doneP').textContent=come==='no'?'We will miss you.':'We will send you a reminder a week before the wedding.';
+    /* «да»: именной билет, который можно сохранить в телефон */
+    var tk=document.getElementById('ticket'), tks=document.getElementById('tkSave'), yes=come==='yes';
+    tk.hidden=!yes; tks.hidden=!yes;
+    if(yes){ document.getElementById('tkName').textContent=name;
+      var extra=[]; if(data.plus)extra.push('with '+data.plus); var kn=[].concat(data.kid||[]).length; if(kn)extra.push(kn+(kn>1?' children':' child'));
+      document.getElementById('tkPlus').textContent=extra.join(' and '); window.vbTicket={name:name,plus:extra.join(' and ')}; }
+    box.classList.add('is-sent'); if(yes)confetti(); dockSync(); document.getElementById('done').focus();
+  });
+  /* билет картинкой: на телефоне открывается «Поделиться / Сохранить изображение», иначе скачивается PNG */
+  document.getElementById('tkSave').addEventListener('click',function(){ var t=window.vbTicket; if(!t)return;
+    var W=1080,Hh=1500,c=document.createElement('canvas'); c.width=W; c.height=Hh; var x=c.getContext('2d');
+    x.fillStyle='#7d0e1c'; x.fillRect(0,0,W,Hh); x.fillStyle='#f7ece8'; x.textAlign='center';
+    x.font='400 34px "Familjen Grotesk",sans-serif'; x.fillText('Your place at our table',W/2,300);
+    x.font='400 130px "Gloock",serif'; x.fillText(t.name,W/2,520,900);
+    x.font='400 40px "Familjen Grotesk",sans-serif'; if(t.plus)x.fillText(t.plus,W/2,600,900);
+    x.font='400 150px "Pinyon Script",cursive'; x.fillText('Maria & Victor',W/2,900,960);
+    x.font='400 40px "Familjen Grotesk",sans-serif'; x.fillText('Saturday, 19 June 2027  ·  4 pm',W/2,1100); x.fillText('Palazzo Rosso',W/2,1160);
+    c.toBlob(function(b){ var f=new File([b],'our-table.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Maria & Victor'}).catch(function(){});}
+      else{var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='our-table.png'; a.click();} },'image/png');
+  });
+  document.getElementById('again').addEventListener('click',function(){box.classList.remove('is-sent'); box.querySelector('.t').textContent='Will you be there?'; dockSync(); form.name.focus();});
+
+
+  /* плавающая кнопка ответа: после первого экрана, пока не видна анкета */
+  var dock=document.getElementById('dock'), rsvp=document.getElementById('rsvp'), vis={rsvp:false};
+  function dockSync(){ dock.classList.toggle('is-on',scrollY>innerHeight*.9&&!vis.rsvp&&!box.classList.contains('is-sent')); }
+  addEventListener('scroll',function(){requestAnimationFrame(dockSync);},{passive:true});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){vis.rsvp=es[0].isIntersecting; dockSync();},{threshold:0}).observe(rsvp);
+})();
+</script>
+</body>
+</html>

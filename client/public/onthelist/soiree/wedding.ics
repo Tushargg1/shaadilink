@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//invitations agency//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:sofia-20271120-soiree@invitations-agency
+DTSTAMP:20261005T090000Z
+DTSTART:20271120T190000
+DTEND:20271121T010000
+SUMMARY:Sofia's birthday celebration
+LOCATION:Palazzo Velluto, 3 Via del Teatro, Milan
+DESCRIPTION:An evening to remember. Champagne from seven.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Sofia's birthday celebration
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT3H
+ACTION:DISPLAY
+DESCRIPTION:In three hours: Sofia's birthday celebration
+END:VALARM
+END:VEVENT
+END:VCALENDAR

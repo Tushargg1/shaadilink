@@ -28,6 +28,7 @@ import { FallingPetals } from '../components/FallingPetals';
 import { MuhuratCountdown } from '../components/MuhuratCountdown';
 import { CinematicVideoBackground, VIDEO_PRESETS } from '../components/CinematicVideoBackground';
 import { TirupatiBalajiThemeView } from '../components/TirupatiBalajiThemeView';
+import { OnTheListThemeView, ONTHELIST_SLUGS } from '../components/OnTheListThemeView';
 
 interface CardData {
   tenant: {
@@ -363,6 +364,18 @@ export function WeddingSite({
 
   const groomFamily = card?.familyMembers.filter((f) => f.side === 'GROOM') ?? [];
   const brideFamily = card?.familyMembers.filter((f) => f.side === 'BRIDE') ?? [];
+
+  if ((ONTHELIST_SLUGS as readonly string[]).includes(activePresetId)) {
+    return (
+      <OnTheListThemeView
+        presetId={activePresetId}
+        groomName={tenant.groomName}
+        brideName={tenant.brideName}
+        weddingDate={tenant.weddingDate}
+        city={tenant.city}
+      />
+    );
+  }
 
   return (
     <div className="relative min-h-screen text-stone-100 selection:bg-amber-400 selection:text-black">

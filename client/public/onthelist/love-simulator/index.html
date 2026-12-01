@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Madison &amp; Tyler · Wedding</title>
+<meta name="description" content="Madison and Tyler are getting married. Saturday, June 12, 2027 · Magnolia Hill Estate, Savannah">
+<meta name="theme-color" content="#59d2f1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Madison &amp; Tyler are getting married">
+<meta property="og:description" content="Saturday, June 12, 2027 · Magnolia Hill Estate, Savannah, Georgia">
+<meta property="og:image" content="https://invitations-agency.netlify.app/template-21/media/og.jpg">
+<meta property="og:url" content="https://invitations-agency.netlify.app/template-21/">
+<link rel="preload" href="fonts/Nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/crystal-first.jpg" as="image" fetchpriority="high">
+<style>
+@font-face{font-family:Nunito;src:url(fonts/Nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:Fredoka;src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{
+  --ink:#14306e; --ink2:#3a5487; --blue:#1f56b8; --blue2:#2f86e8; --sky:#7cc1f8; --mint:#6ff0c8;
+  --green:#5fd21d; --green2:#2fa80c; --pink:#ff3ea5; --pink2:#ff7cc4; --cloud:#f4f9ff; --rim:#8fb8e0;
+  --pop:cubic-bezier(.3,1.55,.5,1); --ease:cubic-bezier(.2,.7,.2,1);
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;background:#7cc1f8}
+html.is-intro{overflow:hidden}
+body{margin:0;min-height:100vh;color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background:linear-gradient(180deg,#59d2f1 0%,#59f4ca 22%,#9ff7cf 50%,#d6fbe6 75%,#f4fff2 100%) fixed}
+html.is-intro body{overflow:hidden}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ===== плюмбоб ===== */
+.pb{display:inline-block;width:22px;height:44px;color:var(--green);filter:drop-shadow(0 4px 6px rgba(20,90,30,.25))}
+.pb svg{width:100%;height:100%;display:block;animation:pbShine 4.5s ease-in-out infinite}
+.pb--bob{animation:pbBob 4.2s ease-in-out infinite}
+@keyframes pbShine{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12) saturate(1.08)}}
+@keyframes pbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* ===== кнопки-пилюли как в пай-меню ===== */
+.pill{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 18px;border-radius:999px;
+  background:linear-gradient(#fff 0%,#f6f8fb 52%,#e2e8ef 100%);border:1px solid #c6d0dc;color:var(--blue);
+  font:800 14.5px/1.1 Nunito,sans-serif;letter-spacing:.01em;white-space:nowrap;text-decoration:none;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -2px 0 rgba(140,160,185,.22),0 3px 10px rgba(10,40,90,.28);
+  transition:transform .18s var(--pop),box-shadow .2s}
+.pill:active,.pill.is-press{transform:scale(.94)}
+.pill--green{color:#22a21e}
+.pill--ic{padding-left:40px}
+.pill--ic .ic{position:absolute;left:7px;top:50%;width:26px;height:26px;margin-top:-13px;display:grid;place-items:center;font-size:19px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.pill--love{padding-left:30px;overflow:hidden}
+.pill--love::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:linear-gradient(#ff8ccc,#ff3ea5 60%,#e2278d);box-shadow:inset -1px 0 0 rgba(0,0,0,.08)}
+.pill--back{padding-left:34px;overflow:hidden}
+.pill--back::before{content:"";position:absolute;left:0;top:0;bottom:0;width:24px;background:linear-gradient(#f3f5f8,#c3ccd6);border-right:1px solid #b7c2ce}
+.pill--back::after{content:"";position:absolute;left:7px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:9px solid #6d7c8d;border-left:0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 8px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid #c9d6e3;
+  font:800 12.5px/1 Nunito;color:var(--blue);box-shadow:0 2px 8px rgba(10,40,90,.2);white-space:nowrap}
+.chip .e{font-size:16px}
+
+/* ===== синие стеклянные кнопки ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 26px;border-radius:999px;border:2px solid #fff;
+  background:linear-gradient(#6cc0ff 0%,#2b84ea 55%,#1d64c8 100%);color:#fff;font:800 16px/1.1 Nunito;letter-spacing:.02em;text-decoration:none;
+  text-shadow:0 1px 0 rgba(0,40,110,.35);box-shadow:0 0 0 1.5px #1b5fbf,0 6px 14px rgba(20,70,160,.32),inset 0 2px 0 rgba(255,255,255,.55);
+  transition:transform .18s var(--pop),filter .2s}
+.btn:active{transform:translateY(1px) scale(.97)}
+.btn--green{background:linear-gradient(#a9f06a 0%,#55c81c 55%,#33a10e 100%);box-shadow:0 0 0 1.5px #2e8f0c,0 6px 14px rgba(40,130,20,.32),inset 0 2px 0 rgba(255,255,255,.55);text-shadow:0 1px 0 rgba(20,80,0,.35)}
+.btn--pink{background:linear-gradient(#ff9fd5 0%,#ff4fae 55%,#e02a8c 100%);box-shadow:0 0 0 1.5px #c8227c,0 6px 14px rgba(200,30,120,.3),inset 0 2px 0 rgba(255,255,255,.55);text-shadow:0 1px 0 rgba(120,0,60,.3)}
+.btn--ghost{background:#fff;color:var(--blue);text-shadow:none;box-shadow:0 0 0 1.5px #a8c4e2,0 4px 10px rgba(20,70,160,.15)}
+.btn--wide{width:100%}
+
+/* ===== стеклянные панели ===== */
+.panel{position:relative;background:linear-gradient(180deg,#fbfdff,#e6f1fb);border:2px solid #fff;border-radius:20px;
+  box-shadow:0 0 0 1.5px var(--rim),0 12px 28px rgba(20,60,120,.2),inset 0 1px 0 #fff}
+.panel__head{display:flex;align-items:center;gap:8px;margin:-2px -2px 0;padding:10px 16px;border-radius:18px 18px 0 0;
+  background:linear-gradient(#58adf5,#2477dc 60%,#1c63c6);color:#fff;font:800 12.5px/1.1 Nunito;letter-spacing:.09em;text-transform:uppercase;
+  text-shadow:0 1px 0 rgba(0,40,110,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.panel__head .pb{width:11px;height:22px;filter:none}
+.panel__head .x{margin-left:auto;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:13px}
+.panel__body{padding:18px}
+
+/* ===== полоски потребностей ===== */
+.bar{position:relative;height:13px;border-radius:99px;background:#cfdbe8;box-shadow:inset 0 1px 3px rgba(0,30,80,.22);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:linear-gradient(#c3f78a,#69d82a 55%,#3fae12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65);transition:width 1.6s var(--ease)}
+.bar--pink i{background:linear-gradient(#ffb3dd,#ff4fae 55%,#e02a8c)}
+.bar--yellow i{background:linear-gradient(#fff3a0,#f4cf2a 55%,#dba80f)}
+.bar i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.22) 0 8px,transparent 8px 16px);animation:barMove 1.2s linear infinite}
+@keyframes barMove{to{background-position:32px 0}}
+
+/* ===== раскладка ===== */
+.page{position:relative;max-width:480px;margin:0 auto;background:var(--cloud);box-shadow:0 0 60px rgba(20,60,120,.18)}
+.sec{position:relative;padding:72px 20px 80px;text-align:center}
+.s-sky{background:linear-gradient(180deg,#7cc1f8 0%,#7ad5f2 40%,#7ff0d4 100%)}
+.s-mint{background:linear-gradient(180deg,#8df3d2 0%,#c9fae6 100%)}
+.s-cloud{background:var(--cloud)}
+.s-cloud::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cpath d='M23 15l4 8-4 8-4-8z' fill='%2378aee0' fill-opacity='.12'/%3E%3C/svg%3E")}
+.sec>*{position:relative}
+.cloud-edge{position:absolute;left:0;right:0;top:-1px;height:34px;transform:translateY(-99%);pointer-events:none;z-index:2}
+.cloud-edge svg{width:100%;height:100%;display:block}
+.h2{margin:10px 0 6px;font:600 36px/1.04 Fredoka,Nunito,sans-serif;color:var(--ink);letter-spacing:-.005em}
+.h2 small{display:block;margin-top:8px;font:800 12px/1.2 Nunito;letter-spacing:.18em;text-transform:uppercase;color:var(--blue2)}
+.lead{margin:12px auto 0;max-width:330px;font:600 16px/1.55 Nunito;color:var(--ink2)}
+.kicker{display:inline-block;font:800 11.5px/1 Nunito;letter-spacing:.2em;text-transform:uppercase;color:var(--blue2)}
+
+/* появление «поп» */
+.rv{opacity:0;transform:translateY(26px) scale(.96)}
+.rv.is-in{opacity:1;transform:none;transition:opacity .6s ease,transform .8s var(--pop)}
+.rv.d1.is-in{transition-delay:.08s}.rv.d2.is-in{transition-delay:.16s}.rv.d3.is-in{transition-delay:.24s}.rv.d4.is-in{transition-delay:.32s}
+
+/* ===== 0 · Заставка с кристаллом ===== */
+.stage{position:absolute;inset:0;container-type:size;overflow:hidden}
+.box{position:absolute;left:50%;top:50%;width:max(100cqw,56.25cqh);height:max(100cqh,177.7778cqw);transform:translate(-50%,-50%)}
+.box>img,.box>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.intro{position:fixed;inset:0;z-index:100;cursor:pointer;background:linear-gradient(180deg,#59d2f1 0%,#59f4ca 20%,#7dffba 40%,#b0ffd1 60%,#ebfeeb 80%,#f8fef0 100%);
+  transition:opacity .9s ease}
+@media (min-aspect-ratio:3/4){ .intro .box{width:56.25cqh;height:100cqh} }
+.intro video{opacity:0;transition:opacity .2s}
+.intro.is-spin video{opacity:1}
+.intro.is-gone{opacity:0;pointer-events:none}
+.intro.is-done{display:none}
+.intro__glow{position:absolute;left:50%;top:47.4%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,236,250,.55) 30%,rgba(255,255,255,0) 68%);mix-blend-mode:screen;animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.35;transform:translate(-50%,-50%) scale(.86)}50%{opacity:.9;transform:translate(-50%,-50%) scale(1.06)}}
+.intro.is-spin .intro__glow{animation:glowGo 2.1s ease-in forwards}
+@keyframes glowGo{0%{opacity:.6;transform:translate(-50%,-50%) scale(1)}70%{opacity:.75;transform:translate(-50%,-50%) scale(1.3)}100%{opacity:1;transform:translate(-50%,-50%) scale(2.2)}}
+.intro__ring{position:absolute;left:50%;top:47.4%;width:24%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.9);transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none}
+.intro.is-spin .intro__ring{animation:ring 1.1s var(--ease) forwards}
+.intro.is-spin .intro__ring.r2{animation-delay:.18s}
+@keyframes ring{0%{opacity:.9;transform:translate(-50%,-50%) scale(.6)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.2)}}
+.intro__top{position:absolute;left:0;right:0;top:calc(9.5vh + var(--safe-t));text-align:center;color:#fff;text-shadow:0 2px 10px rgba(10,80,140,.3);transition:opacity .5s,transform .6s var(--ease)}
+.intro__top .kicker{color:#fff;opacity:.95}
+.intro__top b{display:block;margin-top:12px;font:600 clamp(30px,9vw,44px)/1 Fredoka;letter-spacing:.005em}
+.intro__to{display:block;margin-top:10px;font:700 15px/1.2 Nunito;opacity:.95}
+.intro__tap{position:absolute;left:50%;top:66%;transform:translateX(-50%);transition:opacity .4s}
+.intro__tap .pill{animation:tapPulse 1.8s ease-in-out infinite}
+@keyframes tapPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.intro__load{position:absolute;left:50%;bottom:calc(6.5vh + var(--safe-b));width:min(78vw,300px);transform:translateX(-50%);text-align:center;transition:opacity .4s}
+.intro__load .bar{height:11px}
+.intro__tip{display:flex;align-items:center;justify-content:center;gap:8px;min-height:22px;margin-top:10px;font:700 13.5px/1.2 Nunito;color:#2b6b74}
+.intro__tip .pb{width:9px;height:18px;filter:none}
+.intro__tip span{transition:opacity .35s,transform .35s}
+.intro__tip span.is-out{opacity:0;transform:translateY(-6px)}
+.intro.is-spin .intro__top,.intro.is-spin .intro__tap,.intro.is-spin .intro__load{opacity:0;transform:translateX(-50%) translateY(8px)}
+.intro.is-spin .intro__top{transform:translateY(-10px)}
+.flash{position:fixed;inset:0;z-index:120;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 47%,#fff 0%,#fffdf6 30%,rgba(255,255,255,.96) 60%,rgba(240,255,250,.94) 100%);transition:opacity .9s ease}
+.flash.is-on{opacity:1;transition:opacity .38s ease-in}
+
+/* ===== 1 · Первый экран: пара ===== */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#7cc1f8}
+
+.hero .stage{cursor:pointer}
+.hero video{opacity:1}
+.hero .fx{position:absolute;inset:0;pointer-events:none;z-index:4}
+.mood{position:absolute;top:calc(14px + var(--safe-t));left:14px;right:14px;display:flex;justify-content:space-between;z-index:6;pointer-events:none}
+.mood .chip{opacity:0;transform:translateY(-14px) scale(.8)}
+.hero.is-names .mood .chip{opacity:1;transform:none;transition:opacity .4s,transform .6s var(--pop)}
+.hero.is-names .mood .chip+.chip{transition-delay:.15s}
+.rel{position:absolute;left:12px;right:12px;bottom:calc(14px + var(--safe-b));z-index:6;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;text-align:left;
+  opacity:0;transform:translateY(40px) scale(.94)}
+.hero.is-names .rel{opacity:1;transform:none;transition:opacity .5s,transform .9s var(--pop)}
+.rel__faces{position:relative;flex:none;width:78px;height:56px}
+.rel__faces img{position:absolute;top:0;width:52px;height:52px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,30,80,.25);object-fit:cover;background:#cfe6f8}
+.rel__faces img:first-child{left:0}
+.rel__faces img+img{left:28px}
+.rel__faces .h{position:absolute;left:30px;bottom:-6px;font-size:18px;animation:beat 1.1s ease-in-out infinite;z-index:2}
+@keyframes beat{0%,100%{transform:scale(1)}20%{transform:scale(1.25)}40%{transform:scale(1)}}
+.rel__txt{flex:1;min-width:0}
+.rel__names{display:block;font:600 27px/1 Fredoka;color:var(--ink);white-space:nowrap}
+.rel__sub{display:block;margin-top:3px;font:800 13px/1.2 Nunito;color:var(--blue2)}
+.rel .bar{margin-top:8px;height:10px}
+.rel__lab{display:flex;justify-content:space-between;margin-top:5px;font:800 11px/1 Nunito;letter-spacing:.06em;text-transform:uppercase;color:#c2277f}
+.rel__lab span:last-child{color:var(--ink2)}
+.hero.is-names .rel .bar i{width:100%;transition-delay:.5s}
+
+/* пай-меню */
+.pie{position:absolute;inset:0;z-index:5;pointer-events:none}
+.pie .pill{position:absolute;top:calc(var(--y) + var(--safe-t));transform:translate(0,-50%) translate(var(--dx,0),var(--dy,0)) scale(.2);opacity:0;
+  transition:transform .28s ease-in,opacity .2s ease-in;font-size:13.5px;min-height:32px;padding:6px 14px}
+.pie .pill--ic{padding-left:36px}
+.pie .pill--love{padding-left:28px}
+.pie .pill--ic .ic{width:24px;height:24px;margin-top:-12px;font-size:18px;left:7px}
+.pie.is-open{pointer-events:auto}
+.pie .pill.l{left:var(--o)}.pie .pill.r{right:var(--o)}
+.pie.is-open .pill{transform:translate(0,-50%);opacity:1;transition:transform .5s var(--pop) calc(var(--i)*45ms),opacity .22s ease calc(var(--i)*45ms)}
+.pie.is-open .pill:active{transform:translate(0,-50%) scale(.93);transition:transform .12s}
+.pie .pill.is-pick{transform:translate(0,-50%) scale(1.08)!important;opacity:1!important;transition:transform .2s!important;z-index:3}
+.pie__c{z-index:2}
+.hint{position:absolute;left:50%;top:calc(66px + var(--safe-t));transform:translateX(-50%);z-index:6;opacity:0;pointer-events:none;transition:opacity .4s}
+.hero.is-closed .hint{opacity:1;animation:hintBob 2.4s ease-in-out infinite}
+@keyframes hintBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(4px)}}
+.float{position:absolute;pointer-events:none;font:800 15px/1 Nunito;color:#ff3ea5;text-shadow:0 1px 0 #fff,0 0 8px #fff;white-space:nowrap;animation:floatUp 1.6s ease-out forwards}
+.float.e{font-size:26px;color:inherit}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--sx,0px)),-120px) scale(.9)}}
+
+/* ===== 2 · Статус ===== */
+.hud{margin:0 auto;text-align:left}
+.hud__top{display:flex;align-items:center;gap:14px;padding:16px 18px 6px}
+.hud__mood{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:38px;
+  background:radial-gradient(circle at 35% 30%,#e9ffd1,#9ee85c 60%,#5fc21e);box-shadow:0 0 0 3px #fff,0 0 0 4.5px #7fc24a,0 6px 14px rgba(40,120,20,.28);animation:beat 2.2s ease-in-out infinite}
+.hud__mt b{display:block;font:600 23px/1.05 Fredoka;color:#2a9b14}
+.hud__mt span{display:block;font:700 13.5px/1.3 Nunito;color:var(--ink2)}
+.hud__moodlets{display:flex;flex-wrap:wrap;gap:7px;padding:10px 18px 4px}
+.mlet{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:10px;background:#fff;border:1px solid #cfe0f0;font:800 12px/1 Nunito;color:var(--ink2);box-shadow:0 2px 4px rgba(20,60,120,.08)}
+.mlet .e{font-size:16px}
+.mlet em{font-style:normal;color:#2a9b14}
+.needs{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding:14px 18px 18px}
+.need{border:0;background:none;padding:0;text-align:left}
+.need__l{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;font:800 12.5px/1.1 Nunito;color:var(--ink)}
+.need__l .e{margin-right:4px}
+.need__l small{font:800 11px Nunito;color:var(--blue2)}
+.need.is-wig{animation:wig .5s}
+@keyframes wig{0%,100%{transform:none}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.hud__foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid #d3e3f2;background:linear-gradient(#eaf3fc,#dbe9f7);border-radius:0 0 18px 18px}
+.clock{font:600 19px/1 Fredoka;color:var(--ink)}
+.clock small{display:block;margin-top:3px;font:800 10.5px/1 Nunito;letter-spacing:.12em;text-transform:uppercase;color:var(--blue2)}
+.speed{display:flex;gap:4px;padding:3px;border-radius:999px;background:#c7d9ec;box-shadow:inset 0 1px 3px rgba(0,30,80,.2)}
+.speed button{width:42px;height:30px;padding:0;border:0;border-radius:999px;background:linear-gradient(#fff,#e3eaf2);color:#5a6f86;display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,30,80,.2)}
+.speed button svg{width:26px;height:14px;display:block}
+.speed button[aria-pressed="true"]{background:linear-gradient(#bff583,#5fd21d 60%,#3fae12);color:#fff;filter:drop-shadow(0 1px 0 rgba(20,80,0,.25))}
+
+/* ===== 3 · Приветствие ===== */
+.note{margin:26px auto 0;text-align:left;overflow:hidden}
+.note__in{display:flex;gap:14px;padding:16px}
+.note__ph{position:relative;flex:none;width:112px}
+.note__ph img{width:112px;height:128px;object-fit:cover;border-radius:14px;border:3px solid #fff;box-shadow:0 4px 12px rgba(20,60,120,.25);transform:rotate(-3deg)}
+.note__ph .st{position:absolute;font-size:24px;animation:beat 1.4s ease-in-out infinite}
+.note__ph .st.a{left:-8px;top:-10px}.note__ph .st.b{right:-6px;bottom:-8px;animation-delay:.4s}
+.note p{margin:0;font:600 15px/1.55 Nunito;color:var(--ink2)}
+.note p b{color:var(--ink)}
+.think{display:flex;justify-content:center;gap:16px;margin-top:34px}
+.bub{position:relative;width:88px;height:74px}
+.bub__c{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;background:#fff;border-radius:46% 54% 50% 50%/56% 52% 48% 44%;
+  box-shadow:0 6px 16px rgba(20,60,120,.18),inset 0 -4px 0 rgba(170,195,225,.35);transform:scale(0)}
+.bub__c::before,.bub__c::after{content:"";position:absolute;background:#fff;border-radius:50%;box-shadow:0 3px 8px rgba(20,60,120,.14)}
+.bub__c::before{width:16px;height:16px;left:8px;bottom:-14px}
+.bub__c::after{width:9px;height:9px;left:0;bottom:-26px}
+.bub.is-in .bub__c{transform:scale(1);transition:transform .6s var(--pop) var(--d,0s)}
+.bub .bub__c span{animation:pbBob 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+
+/* ===== 4 · Дата ===== */
+.date{margin:26px 0 0;font:600 clamp(50px,15vw,66px)/1 Fredoka;color:var(--ink);letter-spacing:.01em;display:flex;justify-content:center;align-items:center;gap:8px}
+.date i{font-style:normal;color:var(--pink);font-size:.45em;animation:beat 1.2s ease-in-out infinite}
+.date+.lead{margin-top:8px}
+.cal{margin:28px auto 0;max-width:360px;text-align:left}
+.cal__m{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px;font:600 21px/1 Fredoka;color:var(--ink)}
+.cal__m span{font:800 11px/1 Nunito;letter-spacing:.12em;text-transform:uppercase;color:var(--blue2)}
+.cal__g{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:8px 14px 16px}
+.cal__g b{font:800 10.5px/1 Nunito;letter-spacing:.08em;color:#8aa0bb;text-align:center;padding:6px 0}
+.cal__g span{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:10px;font:700 14px/1 Nunito;color:var(--ink2);background:#fff;border:1px solid #dbe7f3}
+.cal__g span.o{visibility:hidden}
+.cal__g span.w{color:#fff;border:0;background:linear-gradient(#ff9fd5,#ff3ea5);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #ff7cc4,0 6px 14px rgba(255,62,165,.35);font-weight:900;z-index:1;animation:calW 2s ease-in-out infinite}
+.cal__g span.w .pb{position:absolute;top:-13px;right:-5px;width:11px;height:22px;color:var(--pink);filter:drop-shadow(0 3px 4px rgba(200,30,120,.3))}
+@keyframes calW{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.cal__ev{display:flex;align-items:center;gap:10px;margin:0 14px 16px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #f6c4e1;font:800 13.5px/1.25 Nunito;color:var(--ink)}
+.cal__ev .e{font-size:24px}
+.cal__ev small{display:block;font:700 12px/1.2 Nunito;color:#c2277f}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}
+
+/* ===== 5 · Программа как цели события ===== */
+.ev{margin:26px auto 0;text-align:left;overflow:hidden}
+.medals{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}
+.medals .bar{flex:1;height:14px}
+.medal{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 13px/1 Nunito;color:#fff;filter:grayscale(1) opacity(.45);transition:filter .5s,transform .5s var(--pop)}
+.medal.b{background:radial-gradient(circle at 35% 30%,#f5c79b,#c47a3a)}.medal.s{background:radial-gradient(circle at 35% 30%,#fff,#a9b5c2)}.medal.g{background:radial-gradient(circle at 35% 30%,#fff3b0,#e2a90d)}
+.medal.is-on{filter:none;transform:scale(1.15)}
+.medals__t{padding:0 18px;font:800 12px/1.2 Nunito;color:var(--blue2);letter-spacing:.04em}
+.goals{list-style:none;margin:8px 0 0;padding:0 10px 12px}
+.goal{display:flex;align-items:center;gap:12px;padding:12px 8px;border-top:1px dashed #cadcee}
+.goal:first-child{border-top:0}
+.goal__ck{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid #b5cbe2;background:#fff;display:grid;place-items:center;transition:all .4s var(--pop)}
+.goal__ck svg{width:16px;height:16px;stroke:#fff;stroke-width:3.4;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .45s ease .15s}
+.goal.is-done .goal__ck{border-color:#3fae12;background:linear-gradient(#a9f06a,#4fc319);transform:scale(1.12)}
+.goal.is-done .goal__ck svg{stroke-dashoffset:0}
+.goal__t{flex:1;min-width:0}
+.goal__t b{display:block;font:600 19px/1.1 Fredoka;color:var(--ink)}
+.goal__t span{display:block;margin-top:2px;font:700 13px/1.3 Nunito;color:var(--ink2)}
+.goal__time{flex:none;padding:6px 10px;border-radius:10px;background:#e7f1fb;font:800 13px/1 Nunito;color:var(--blue)}
+.goal__e{font-size:22px;flex:none}
+.gold{display:none;align-items:center;justify-content:center;gap:10px;margin:0 14px 16px;padding:12px;border-radius:14px;background:linear-gradient(#fff8d6,#ffeaa0);border:1px solid #f0cd55;font:800 14px/1.2 Nunito;color:#8a5f00}
+.ev.is-gold .gold{display:flex;animation:popIn .7s var(--pop)}
+@keyframes popIn{0%{transform:scale(.5);opacity:0}100%{transform:none;opacity:1}}
+
+/* ===== 6 · Площадка ===== */
+.s-build{background:#e3f1fd;overflow:hidden}
+.s-build::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(47,134,232,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(47,134,232,.16) 1px,transparent 1px);background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+  clip-path:inset(0 0 100% 0);transition:clip-path 2.4s var(--ease)}
+.s-build.is-grid::before{clip-path:inset(0 0 0 0)}
+.lot{margin:26px auto 0;text-align:left;overflow:hidden}
+.lot__map{position:relative;height:250px;margin:14px 14px 0;border-radius:14px;overflow:hidden;background:#a9d98a;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--rim)}
+.lot__map iframe{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);border:0;filter:saturate(1.35) hue-rotate(-8deg) contrast(1.04);opacity:0;transition:opacity .6s}
+.lot__map iframe.is-ready{opacity:1}
+.lot__wait{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);transition:opacity .4s}
+.lot__map iframe.is-ready~.lot__wait{opacity:0}
+.lot__map{background:#cfe8c0 linear-gradient(90deg,rgba(255,255,255,.55) 2px,transparent 2px) 0 0/34px 34px,linear-gradient(rgba(255,255,255,.55) 2px,transparent 2px) 0 0/34px 34px}
+.lot__pin{position:absolute;left:50%;top:50%;margin:-58px 0 0 -12px;width:24px;height:48px;color:var(--green);pointer-events:none;animation:pinDrop 1s var(--pop) both paused}
+.lot.is-in .lot__pin{animation-play-state:running}
+.lot__pin .pb{width:24px;height:48px;animation:pbBob 2.2s ease-in-out infinite}
+.lot__pin::after{content:"";position:absolute;left:50%;bottom:-14px;width:22px;height:7px;margin-left:-11px;border-radius:50%;background:rgba(0,40,0,.25);filter:blur(1px)}
+@keyframes pinDrop{0%{transform:translateY(-140px);opacity:0}100%{transform:none;opacity:1}}
+.lot__in{padding:16px 18px 18px}
+.lot__n{font:600 25px/1.05 Fredoka;color:var(--ink)}
+.lot__a{margin-top:4px;font:700 14px/1.35 Nunito;color:var(--ink2)}
+.lot__rows{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0;font:700 13px/1.3 Nunito}
+.lot__rows dt{color:#7f97b2;text-transform:uppercase;letter-spacing:.08em;font-size:11px;padding-top:2px}
+.lot__rows dd{margin:0;color:var(--ink)}
+.traits{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.trait{display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 7px;border-radius:12px;background:#fff;border:1px solid #cfe0f0;font:800 12.5px/1 Nunito;color:var(--ink)}
+.trait .e{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:linear-gradient(#e2f2ff,#bfdcf7);font-size:14px}
+.lot .btns{margin-top:18px;justify-content:flex-start}
+
+/* ===== 7 · Дресс-код ===== */
+.cas{margin:26px auto 0;overflow:hidden}
+.cas__stage{position:relative;height:250px;margin:14px 14px 0;border-radius:16px;background:radial-gradient(ellipse at 50% 100%,#ffffff 0%,#e4f4ff 45%,#c3e3fb 100%);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--rim)}
+.cas__stage::after{content:"";position:absolute;left:18%;right:18%;bottom:16px;height:18px;border-radius:50%;background:rgba(40,90,150,.18);filter:blur(3px)}
+.cas__pair{position:absolute;left:50%;bottom:14px;height:232px;width:auto;z-index:1;opacity:0;transform:translateX(-50%) translateY(8px) scale(.97);transition:opacity .45s ease,transform .6s var(--pop)}
+.cas__pair.on{opacity:1;transform:translateX(-50%)}
+@keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+.cas__pb{position:absolute;left:50%;top:14px;margin-left:-10px;width:20px;height:40px;color:var(--outfit,#9fe6cf);transition:color .5s;z-index:2}
+.cas__tabs{display:flex;justify-content:center;gap:8px;margin:16px 14px 0;flex-wrap:wrap}
+.cas__tabs span{padding:7px 12px;border-radius:999px;font:800 12px/1 Nunito;background:#fff;border:1px solid #cfe0f0;color:var(--ink2)}
+.cas__tabs span.on{background:linear-gradient(#58adf5,#1f6fd1);color:#fff;border-color:#1f6fd1}
+.sw{display:flex;justify-content:center;gap:12px;padding:20px 10px 6px}
+.sw button{width:46px;height:74px;border:0;background:none;padding:0;color:var(--c);position:relative;transition:transform .35s var(--pop)}
+.sw button .pb{width:100%;height:100%;color:inherit}
+.sw button[aria-pressed="true"]{transform:translateY(-8px) scale(1.12)}
+.sw button[aria-pressed="true"]::after{content:"";position:absolute;left:50%;bottom:-10px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--blue2)}
+.sw__n{min-height:22px;margin:10px 16px 18px;font:800 14px/1.4 Nunito;color:var(--ink2)}
+
+/* ===== 8 · Пожелания ===== */
+.wish{display:grid;grid-template-columns:1fr;gap:34px;margin:34px auto 0;max-width:380px}
+.wb{position:relative;padding:22px 20px 20px;background:#fff;border-radius:42% 46% 40% 44%/22% 24% 20% 22%;text-align:center;
+  box-shadow:0 10px 24px rgba(20,60,120,.14),inset 0 -5px 0 rgba(170,195,225,.3)}
+.wb::before,.wb::after{content:"";position:absolute;background:#fff;border-radius:50%;box-shadow:0 4px 10px rgba(20,60,120,.12)}
+.wb::before{width:22px;height:22px;bottom:-18px;left:22%}
+.wb::after{width:12px;height:12px;bottom:-34px;left:16%}
+.wb:nth-child(even)::before{left:auto;right:22%}.wb:nth-child(even)::after{left:auto;right:16%}
+.wb__e{display:block;font-size:40px;line-height:1;margin:-46px auto 8px;width:64px;height:64px;border-radius:50%;background:linear-gradient(#fff,#e6f2fd);display:grid;place-items:center;box-shadow:0 4px 12px rgba(20,60,120,.18);animation:pbBob 3s ease-in-out infinite}
+.wb:nth-child(2) .wb__e{animation-delay:-.8s}.wb:nth-child(3) .wb__e{animation-delay:-1.6s}.wb:nth-child(4) .wb__e{animation-delay:-2.2s}
+.wb b{display:block;font:600 21px/1.1 Fredoka;color:var(--ink)}
+.wb p{margin:8px 0 0;font:600 14.5px/1.5 Nunito;color:var(--ink2)}
+.coin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2a6,#e8b416);color:#7a5600;font:900 13px/1 Nunito;vertical-align:-4px;animation:coin 2.4s ease-in-out infinite}
+@keyframes coin{0%,60%,100%{transform:scaleX(1)}80%{transform:scaleX(-1)}}
+
+/* ===== 9 · Анкета ===== */
+.dlg{margin:26px auto 0;text-align:left;overflow:hidden}
+.dlg__intro{display:flex;gap:12px;align-items:center;padding:16px 18px 4px}
+.dlg__intro img{flex:none;width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--rim)}
+.dlg__intro p{margin:0;font:700 14.5px/1.45 Nunito;color:var(--ink2)}
+.dlg__intro p b{color:var(--ink)}
+form{padding:10px 18px 20px}
+.f{margin:16px 0 0;padding:0;border:0;min-width:0}
+.f>label,.f>legend{display:block;margin-bottom:7px;padding:0;font:800 13px/1.2 Nunito;color:var(--ink)}
+.f small{display:block;margin-top:5px;font:600 12px/1.35 Nunito;color:#7f97b2}
+.in{width:100%;min-height:46px;padding:11px 14px;border-radius:14px;border:1.5px solid #c3d6ea;background:#fff;color:var(--ink);font:700 16px/1.3 Nunito;
+  box-shadow:inset 0 2px 3px rgba(20,60,120,.08);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+.in:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(47,134,232,.2)}
+.in[aria-invalid="true"]{border-color:#e0457b}
+textarea.in{min-height:90px;resize:vertical}
+.err{margin:6px 0 0;font:800 12.5px/1.3 Nunito;color:#d5336f}
+.choice{display:grid;gap:8px}
+.choice--two{grid-template-columns:1fr 1fr}
+.opt{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 14px 9px 10px;border-radius:999px;cursor:pointer;
+  background:linear-gradient(#fff,#f1f5f9 60%,#e3e9f0);border:1px solid #c9d3de;font:800 14px/1.2 Nunito;color:var(--blue);
+  box-shadow:inset 0 2px 0 #fff,0 2px 6px rgba(10,40,90,.14);transition:transform .2s var(--pop),background .2s,color .2s}
+.opt input{flex:none;width:22px;height:22px;margin:0;border-radius:50%;border:2px solid #a9c2dc;background:#fff;-webkit-appearance:none;appearance:none;display:grid;place-items:center;transition:all .25s}
+.opt input[type=checkbox]{border-radius:7px}
+.opt input:checked{border-color:#3fae12;background:radial-gradient(circle,#fff 0 28%,transparent 30%),linear-gradient(#a9f06a,#4fc319)}
+.opt input[type=checkbox]:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat,linear-gradient(#a9f06a,#4fc319)}
+.opt:has(input:checked){background:linear-gradient(#f2ffe6,#dcf6c6);border-color:#8fd35f;color:#1f7d10;transform:scale(1.02)}
+.opt input:focus-visible{outline:3px solid rgba(47,134,232,.4);outline-offset:2px}
+.only-yes{display:none}
+.dlg[data-come="yes"] .only-yes{display:block;animation:popIn .5s var(--pop)}
+.step{display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:999px;background:#dbe8f5}
+.step button{width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(#fff,#e3eaf2);color:var(--blue);font:900 20px/1 Nunito;box-shadow:0 1px 3px rgba(0,30,80,.2)}
+.step output{min-width:32px;text-align:center;font:900 17px/1 Nunito;color:var(--ink)}
+.kids{display:grid;gap:8px;margin-top:8px}
+form .btn{margin-top:22px}
+.done{display:none;padding:22px 18px 22px;text-align:center}
+.dlg.is-sent form,.dlg.is-sent .dlg__intro{display:none}
+.dlg.is-sent .done{display:block;animation:popIn .7s var(--pop)}
+.done__ck{width:84px;height:84px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#e9ffd1,#7fdc3a 60%,#3fae12);box-shadow:0 0 0 4px #fff,0 0 0 6px #7fc24a,0 10px 24px rgba(40,120,20,.3)}
+.done__ck svg{width:42px;height:42px;stroke:#fff;stroke-width:4;fill:none;stroke-dasharray:40;stroke-dashoffset:40}
+.dlg.is-sent .done__ck svg{animation:draw .6s ease .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.done__t{margin:16px 0 4px;font:600 27px/1.1 Fredoka;color:var(--ink)}
+.done p{margin:0 auto;max-width:300px;font:700 14.5px/1.5 Nunito;color:var(--ink2)}
+.rup{margin:18px auto 0;max-width:300px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #f6c4e1;text-align:left}
+.rup__l{display:flex;justify-content:space-between;margin-bottom:6px;font:800 12.5px/1.2 Nunito;color:var(--ink)}
+.rup__l em{font-style:normal;color:#c2277f}
+.rup .bar i{width:var(--r,62%)}
+.ticket{position:relative;margin:20px auto 0;max-width:310px;padding:18px 18px 16px;border-radius:18px;text-align:left;color:#fff;
+  background:linear-gradient(150deg,#58adf5,#1f6fd1);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1b5fbf,0 12px 26px rgba(20,70,160,.3)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:62%;width:22px;height:22px;border-radius:50%;background:#eaf3fc}
+.ticket::before{left:-11px}.ticket::after{right:-11px}
+.ticket__k{font:800 11px/1 Nunito;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+.ticket__n{display:block;margin-top:8px;font:600 26px/1.05 Fredoka}
+.ticket__p{display:block;margin-top:3px;font:700 13px/1.3 Nunito;opacity:.9}
+.ticket dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0;padding-top:14px;border-top:2px dashed rgba(255,255,255,.45)}
+.ticket dt{font:800 10px/1 Nunito;letter-spacing:.14em;opacity:.8}
+.ticket dd{margin:4px 0 0;font:800 14px/1.2 Nunito}
+.ticket .w{grid-column:1/-1}
+.ticket .pb{position:absolute;right:16px;top:14px;width:16px;height:32px;filter:none}
+.done .btns{margin-top:18px}
+
+/* ===== 10 · Подсказки ===== */
+.faq{margin:26px auto 0;display:grid;gap:12px;text-align:left}
+.tip{border-radius:16px;background:#fff;border:1.5px solid #cfe0f0;box-shadow:0 4px 12px rgba(20,60,120,.08);overflow:hidden}
+.tip summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;font:800 15px/1.3 Nunito;color:var(--ink)}
+.tip summary::-webkit-details-marker{display:none}
+.tip summary .e{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#fff6c2,#ffd84a);font-size:16px;box-shadow:0 2px 4px rgba(150,110,0,.25)}
+.tip summary::after{content:"+";margin-left:auto;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#e7f1fb;color:var(--blue);font:900 18px/1 Nunito;transition:transform .3s var(--pop)}
+.tip[open] summary::after{transform:rotate(45deg)}
+.tip p{margin:0;padding:0 16px 16px 58px;font:600 14.5px/1.55 Nunito;color:var(--ink2)}
+.tip[open] p{animation:popIn .4s var(--ease)}
+
+/* ===== 11 · Обратный отсчёт и финал ===== */
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:24px auto 0;max-width:360px}
+.cd div{padding:14px 4px 10px;border-radius:16px;background:linear-gradient(#fff,#e6f1fb);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--rim),0 6px 14px rgba(20,60,120,.15)}
+.cd b{display:block;font:600 30px/1 Fredoka;color:var(--ink)}
+.cd b.tick{animation:tick .4s var(--pop)}
+@keyframes tick{0%{transform:translateY(-6px) scale(1.15);color:var(--pink)}100%{transform:none}}
+.cd span{display:block;margin-top:6px;font:800 10px/1 Nunito;letter-spacing:.14em;text-transform:uppercase;color:var(--blue2)}
+.cd-sp{display:flex;justify-content:center;margin-top:16px}
+.fin{position:relative;margin:34px auto 0;max-width:360px;border-radius:24px;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--rim),0 16px 34px rgba(20,60,120,.25)}
+.fin img{width:100%;aspect-ratio:9/14;object-fit:cover;object-position:50% 20%}
+.fin__t{position:absolute;left:0;right:0;bottom:0;padding:60px 16px 18px;background:linear-gradient(180deg,rgba(20,48,110,0),rgba(20,48,110,.75));color:#fff}
+.fin__t b{display:block;font:600 34px/1 Fredoka;text-shadow:0 2px 10px rgba(0,20,60,.35)}
+.fin__t span{display:block;margin-top:6px;font:800 13px/1.3 Nunito;opacity:.95}
+.fin .hearts{position:absolute;inset:0;pointer-events:none}
+.fin .hearts i{position:absolute;bottom:-20px;font-style:normal;font-size:20px;animation:rise 6s linear infinite}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:1}100%{transform:translateY(-520px) scale(1.1);opacity:0}}
+.made{display:block;padding:26px 20px calc(110px + var(--safe-b));text-align:center;font:700 12.5px/1.4 Nunito;color:#5f7a96;background:var(--cloud)}
+.made a{color:var(--blue)}
+
+/* ===== уведомления как в игре ===== */
+.toasts{position:fixed;z-index:90;top:calc(12px + var(--safe-t));right:max(12px,calc(50vw - 228px));width:min(300px,calc(100vw - 24px));display:grid;gap:8px;pointer-events:none}
+.toast{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:16px;background:linear-gradient(#ffffff,#eef5fc);border:2px solid #fff;
+  box-shadow:0 0 0 1.5px var(--rim),0 10px 24px rgba(20,60,120,.28);transform:translateX(120%);opacity:0;transition:transform .55s var(--pop),opacity .3s}
+.toast.is-on{transform:none;opacity:1}
+.toast .e{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(#e2f2ff,#bfdcf7)}
+.toast .tt{flex:1;min-width:0}
+.toast b{display:block;font:800 13.5px/1.25 Nunito;color:var(--ink)}
+.toast .tt span{display:block;margin-top:2px;font:700 12.5px/1.35 Nunito;color:var(--ink2)}
+
+/* ===== плавающие кнопки ===== */
+.dock{position:fixed;left:50%;bottom:calc(16px + var(--safe-b));z-index:80;transform:translate(-50%,140%);transition:transform .55s var(--pop)}
+.dock.is-on{transform:translate(-50%,0)}
+.dock .pill{min-height:46px;padding:10px 24px 10px 34px;font-size:15.5px}
+  background:linear-gradient(#ffb3dd,#ff4fae 60%,#e02a8c);color:#fff;box-shadow:0 0 0 1.5px #c8227c,0 6px 14px rgba(200,30,120,.3);opacity:0;pointer-events:none;transition:opacity .5s}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .rv{opacity:1;transform:none}
+}
+@media (max-width:360px){
+  .h2{font-size:31px}
+  .rel__names{font-size:23px}
+  .pie .pill{font-size:13px}
+  .needs{gap:10px 12px}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pb" viewBox="0 0 40 80">
+    <path d="M20 0L40 34L20 80L0 34Z" fill="currentColor"/>
+    <path d="M20 0L0 34L17 39Z" fill="#fff" fill-opacity=".5"/>
+    <path d="M20 0L17 39L40 34Z" fill="#fff" fill-opacity=".14"/>
+    <path d="M0 34L17 39L20 80Z" fill="#000" fill-opacity=".06"/>
+    <path d="M17 39L40 34L20 80Z" fill="#000" fill-opacity=".26"/>
+    <path d="M19 6L6 30L12 31Z" fill="#fff" fill-opacity=".55"/>
+    <path d="M20 0L40 34L20 80L0 34Z" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".8"/>
+  </symbol>
+  <symbol id="sp-0" viewBox="0 0 30 16"><rect x="10" y="2.5" width="3.6" height="11" rx="1.2" fill="currentColor"/><rect x="16.4" y="2.5" width="3.6" height="11" rx="1.2" fill="currentColor"/></symbol>
+  <symbol id="sp-1" viewBox="0 0 30 16"><path d="M11.5 2.5l8.5 5.5-8.5 5.5z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+  <symbol id="sp-2" viewBox="0 0 30 16"><path d="M7 2.8l7.5 5.2L7 13.2zM15 2.8l7.5 5.2L15 13.2z" fill="currentColor" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></symbol>
+  <symbol id="sp-3" viewBox="0 0 30 16"><path d="M3 3.2l7 4.8-7 4.8zM11.5 3.2l7 4.8-7 4.8zM20 3.2l7 4.8-7 4.8z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- 0 · Заставка: кристалл -->
+<div class="intro" id="intro" role="button" tabindex="0" aria-label="Tap to open the invitation" data-block="intro" data-block-name="0 · Заставка с кристаллом">
+  <div class="stage">
+    <div class="box">
+      <img src="media/crystal-first.jpg" alt="" fetchpriority="high">
+      <video id="crystal" src="media/crystal.mp4" muted playsinline webkit-playsinline preload="auto" poster="media/crystal-first.jpg"></video>
+      <span class="intro__glow"></span>
+      <span class="intro__ring"></span><span class="intro__ring r2"></span>
+    </div>
+  </div>
+  <div class="intro__top">
+    <span class="kicker">A wedding invitation</span>
+    <b>Madison &amp; Tyler</b>
+    <span class="intro__to" id="introTo" hidden></span>
+  </div>
+  <div class="intro__tap"><span class="pill pill--green">Tap the plumbob to begin</span></div>
+  <div class="intro__load">
+    <div class="bar"><i id="loadBar"></i></div>
+    <div class="intro__tip"><span class="pb"><svg><use href="#pb"/></svg></span><span id="tip">Polishing the plumbob…</span></div>
+  </div>
+</div>
+<div class="flash" id="flash"></div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+
+<main class="page" id="page">
+
+  <!-- 1 · Первый экран -->
+  <section class="hero" id="hero" data-block="hero" data-block-name="1 · Первый экран: пара и меню">
+    <div class="stage" id="heroStage" aria-label="Madison and Tyler. Tap to open the menu">
+      <div class="box">
+        <img src="media/couple-last.jpg" alt="" id="heroLast">
+        <video id="film" src="media/couple.mp4" muted playsinline webkit-playsinline preload="auto" poster="media/couple-first.jpg"></video>
+      </div>
+    </div>
+    <div class="fx" id="fx"></div>
+    <div class="mood" aria-hidden="true">
+      <span class="chip"><span class="e">💍</span>Engaged</span>
+      <span class="chip"><span class="e">💞</span>In Love</span>
+    </div>
+    <span class="hint chip" aria-hidden="true"><span class="e">👆</span>Tap the couple for options</span>
+
+    <nav class="pie" id="pie" aria-label="Invitation menu">
+      <button class="pill pill--ic l" type="button" data-go="date" style="--o:30px;--y:41%"><span class="ic">💌</span>The Date</button>
+      <button class="pill pill--ic l" type="button" data-go="plan" style="--o:16px;--y:49.5%"><span class="ic">🎉</span>The Plan</button>
+      <button class="pill pill--ic l" type="button" data-go="wish" style="--o:30px;--y:58%"><span class="ic">🎁</span>Details</button>
+      <button class="pill pill--love r" type="button" data-go="rsvp" style="--o:30px;--y:41%">RSVP…</button>
+      <button class="pill pill--ic r" type="button" data-go="venue" style="--o:16px;--y:49.5%"><span class="ic">🗺️</span>Venue</button>
+      <button class="pill pill--ic r" type="button" data-go="dress" style="--o:30px;--y:58%"><span class="ic">👗</span>Dress Code</button>
+    </nav>
+
+    <div class="rel panel" id="rel">
+      <div class="rel__faces"><img src="media/face-her.jpg" alt=""><img src="media/face-him.jpg" alt=""><span class="h">❤️</span></div>
+      <div class="rel__txt">
+        <h1 class="rel__names">Madison &amp; Tyler</h1>
+        <span class="rel__sub">are getting married · 06.12.2027</span>
+        <div class="bar bar--pink"><i></i></div>
+        <div class="rel__lab"><span>Soulmates</span><span>100%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Статус пары -->
+  <section class="sec s-sky" data-block="status" data-block-name="2 · Статус пары">
+    <div class="hud panel rv" id="hud">
+      <div class="panel__head"><span class="pb"><svg><use href="#pb"/></svg></span>Household status<span class="x">✕</span></div>
+      <div class="hud__top">
+        <div class="hud__mood">😊</div>
+        <div class="hud__mt"><b>Very Happy</b><span>Both Sims are glowing. Something big is coming.</span></div>
+      </div>
+      <div class="hud__moodlets">
+        <span class="mlet"><span class="e">💍</span>Engaged <em>+3</em></span>
+        <span class="mlet"><span class="e">🗓️</span>Wedding Soon <em>+2</em></span>
+        <span class="mlet"><span class="e">🥂</span>Party Ready <em>+2</em></span>
+      </div>
+      <div class="needs">
+        <button class="need" type="button" data-v="100"><div class="need__l"><span><span class="e">💗</span>Love</span><small>100</small></div><div class="bar bar--pink"><i></i></div></button>
+        <button class="need" type="button" data-v="96"><div class="need__l"><span><span class="e">🎈</span>Fun</span><small>96</small></div><div class="bar"><i></i></div></button>
+        <button class="need" type="button" data-v="92"><div class="need__l"><span><span class="e">💬</span>Social</span><small>92</small></div><div class="bar"><i></i></div></button>
+        <button class="need" type="button" data-v="100"><div class="need__l"><span><span class="e">✨</span>Excitement</span><small>100</small></div><div class="bar"><i></i></div></button>
+        <button class="need" type="button" data-v="38"><div class="need__l"><span><span class="e">🍰</span>Appetite</span><small>saving room</small></div><div class="bar bar--yellow"><i></i></div></button>
+        <button class="need" type="button" data-v="88"><div class="need__l"><span><span class="e">💃</span>Energy</span><small>88</small></div><div class="bar"><i></i></div></button>
+      </div>
+      <div class="hud__foot">
+        <div class="clock" id="clock">Sat 3:30 PM<small>Wedding day</small></div>
+        <div class="speed" role="group" aria-label="Game speed">
+          <button type="button" data-sp="0" aria-pressed="false" aria-label="Pause"><svg><use href="#sp-0"/></svg></button>
+          <button type="button" data-sp="1" aria-pressed="true" aria-label="Normal speed"><svg><use href="#sp-1"/></svg></button>
+          <button type="button" data-sp="6" aria-pressed="false" aria-label="Fast"><svg><use href="#sp-2"/></svg></button>
+          <button type="button" data-sp="30" aria-pressed="false" aria-label="Ultra fast"><svg><use href="#sp-3"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Приветствие -->
+  <section class="sec s-cloud" id="hello" data-block="letter" data-block-name="3 · Приветствие">
+    <span class="cloud-edge"><svg viewBox="0 0 480 34" preserveAspectRatio="none"><path fill="#f4f9ff" d="M0 34V22c18-14 40-14 56 0 12-18 40-20 56-4 14-16 42-16 56 2 14-18 44-18 58 0 14-16 40-16 54 2 14-18 44-18 58-2 14-14 38-14 52 2 16-16 42-16 54 0 12-10 26-12 36-6V34z"/></svg></span>
+    <span class="pb pb--bob rv"><svg><use href="#pb"/></svg></span>
+    <h2 class="h2 rv d1" id="helloT">Sul sul, dear guests!<small>That is “hello” in Simlish</small></h2>
+    <div class="note panel rv d2">
+      <div class="panel__head"><span class="pb"><svg><use href="#pb"/></svg></span>New life event<span class="x">✕</span></div>
+      <div class="note__in">
+        <div class="note__ph"><img src="media/kiss.jpg" alt="Madison and Tyler"><span class="st a">💗</span><span class="st b">💞</span></div>
+        <p><b>Madison and Tyler</b> are ready for their biggest life event. We would love you to be there when our little household becomes a family, and to share the brightest moments of that day with us.</p>
+      </div>
+    </div>
+    <div class="think" aria-hidden="true">
+      <div class="bub" style="--d:.0s"><div class="bub__c"><span>💍</span></div></div>
+      <div class="bub" style="--d:.2s"><div class="bub__c"><span>💞</span></div></div>
+      <div class="bub" style="--d:.4s"><div class="bub__c"><span>🎂</span></div></div>
+    </div>
+  </section>
+
+  <!-- 4 · Дата -->
+  <section class="sec s-mint" id="date" data-block="calendar" data-block-name="4 · Дата и календарь">
+    <span class="kicker rv">Save the date</span>
+    <div class="date rv d1" aria-label="June 12, 2027"><span>06</span><i>◆</i><span>12</span><i>◆</i><span>27</span></div>
+    <p class="lead rv d2">Saturday. On this beautiful day we will be waiting for you.</p>
+    <div class="cal panel rv d3">
+      <div class="panel__head"><span class="pb"><svg><use href="#pb"/></svg></span>Calendar</div>
+      <div class="cal__m"><span id="calY">2027</span><b id="calM">June</b><span>Week 2</span></div>
+      <div class="cal__g" id="calG"></div>
+      <div class="cal__ev"><span class="e">💒</span><div>Wedding Party<small>Saturday · 3:30 PM to 11:00 PM</small></div></div>
+    </div>
+    <div class="btns rv d4"><button class="btn" id="calAdd" type="button">📅 Add to my calendar</button></div>
+  </section>
+
+  <!-- 5 · Программа -->
+  <section class="sec s-cloud" id="plan" data-block="plan" data-block-name="5 · Программа как цели события">
+    <span class="cloud-edge"><svg viewBox="0 0 480 34" preserveAspectRatio="none"><path fill="#f4f9ff" d="M0 34V24c14-12 36-14 50-2 14-18 42-18 58-2 12-14 38-16 52 0 16-18 46-18 60 0 12-14 36-14 50 0 16-16 44-16 58 0 14-14 38-14 52 0 14-16 40-16 54 0 12-12 30-14 46-4V34z"/></svg></span>
+    <span class="pb pb--bob rv"><svg><use href="#pb"/></svg></span>
+    <h2 class="h2 rv d1">The party plan<small>Social event · Wedding party</small></h2>
+    <div class="ev panel rv d2" id="ev">
+      <div class="panel__head"><span class="pb"><svg><use href="#pb"/></svg></span>Event goals</div>
+      <div class="medals"><span class="medal b" id="mB">B</span><div class="bar bar--yellow"><i id="medBar"></i></div><span class="medal s" id="mS">S</span><span class="medal g" id="mG">G</span></div>
+      <div class="medals__t" id="medT">Scroll to complete the goals</div>
+      <ol class="goals">
+        <li class="goal"><span class="goal__ck"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg></span><div class="goal__t"><b>Greet the guests</b><span>Welcome drinks in the garden</span></div><span class="goal__time">3:30 PM</span></li>
+        <li class="goal"><span class="goal__ck"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg></span><div class="goal__t"><b>Exchange vows</b><span>Ceremony under the magnolias</span></div><span class="goal__time">4:00 PM</span></li>
+        <li class="goal"><span class="goal__ck"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg></span><div class="goal__t"><b>Toast the newlyweds</b><span>Dinner and speeches</span></div><span class="goal__time">5:00 PM</span></li>
+        <li class="goal"><span class="goal__ck"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg></span><div class="goal__t"><b>Slow dance together</b><span>Our first dance as a family</span></div><span class="goal__time">7:00 PM</span></li>
+        <li class="goal"><span class="goal__ck"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg></span><div class="goal__t"><b>Cut the wedding cake</b><span>Three tiers, zero leftovers</span></div><span class="goal__time">8:30 PM</span></li>
+        <li class="goal"><span class="goal__ck"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg></span><div class="goal__t"><b>Sparkler send off</b><span>Say dag dag to the couple</span></div><span class="goal__time">11:00 PM</span></li>
+      </ol>
+      <div class="gold">🏆 Gold medal! This party will be legendary</div>
+    </div>
+  </section>
+
+  <!-- 6 · Место -->
+  <section class="sec s-build" id="venue" data-block="venue" data-block-name="6 · Место (лот на карте)">
+    <span class="pb pb--bob rv"><svg><use href="#pb"/></svg></span>
+    <h2 class="h2 rv d1">Travel to the lot<small>Where it all happens</small></h2>
+    <div class="lot panel rv d2" id="lot">
+      <div class="panel__head"><span class="pb"><svg><use href="#pb"/></svg></span>Lot info</div>
+      <div class="lot__map"><iframe id="map" title="Map: Magnolia Hill Estate" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe><span class="lot__wait chip">Loading the map…</span><span class="lot__pin"><span class="pb"><svg><use href="#pb"/></svg></span></span></div>
+      <div class="lot__in">
+        <div class="lot__n">Magnolia Hill Estate</div>
+        <div class="lot__a">1840 Magnolia Lane, Savannah, Georgia</div>
+        <dl class="lot__rows">
+          <dt>Lot type</dt><dd>Wedding venue</dd>
+          <dt>Lot size</dt><dd>64 × 64, garden and ballroom</dd>
+          <dt>Parking</dt><dd>Free, right at the gates</dd>
+        </dl>
+        <div class="traits">
+          <span class="trait"><span class="e">💗</span>Romantic Aura</span>
+          <span class="trait"><span class="e">🎶</span>Great Acoustics</span>
+          <span class="trait"><span class="e">🌸</span>Magnolia Garden</span>
+          <span class="trait"><span class="e">🌙</span>Night Lights</span>
+        </div>
+        <div class="btns"><a class="btn" id="route" href="#" target="_blank" rel="noopener">🚗 Travel here</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · Дресс-код -->
+  <section class="sec s-cloud" id="dress" data-block="dress" data-block-name="7 · Дресс-код (создание образа)">
+    <span class="cloud-edge"><svg viewBox="0 0 480 34" preserveAspectRatio="none"><path fill="#f4f9ff" d="M0 34V22c18-14 40-14 56 0 12-18 40-20 56-4 14-16 42-16 56 2 14-18 44-18 58 0 14-16 40-16 54 2 14-18 44-18 58-2 14-14 38-14 52 2 16-16 42-16 54 0 12-10 26-12 36-6V34z"/></svg></span>
+    <span class="pb pb--bob rv"><svg><use href="#pb"/></svg></span>
+    <h2 class="h2 rv d1">Dress code<small>Create a guest</small></h2>
+    <p class="lead rv d2">We would be happy if you support the look of our evening and choose an outfit in one of these shades.</p>
+    <div class="cas panel rv d3" id="cas">
+      <div class="panel__head"><span class="pb"><svg><use href="#pb"/></svg></span>Create a Sim · Outfit</div>
+      <div class="cas__stage">
+        <span class="cas__pb"><span class="pb"><svg><use href="#pb"/></svg></span></span>
+        <img class="cas__pair" data-k="sage" src="media/dress-sage.webp" alt="Guests in sage green" loading="lazy">
+        <img class="cas__pair" data-k="sky" src="media/dress-sky.webp" alt="Guests in sky blue" loading="lazy">
+        <img class="cas__pair" data-k="pink" src="media/dress-pink.webp" alt="Guests in blush pink" loading="lazy">
+        <img class="cas__pair" data-k="lilac" src="media/dress-lilac.webp" alt="Guests in lilac" loading="lazy">
+        <img class="cas__pair" data-k="butter" src="media/dress-butter.webp" alt="Guests in butter yellow" loading="lazy">
+      </div>
+      <div class="cas__tabs"><span class="on">Formal</span><span class="on">Pastel</span><span>White is for the bride</span></div>
+      <div class="sw" id="sw" role="group" aria-label="Our colours">
+        <button type="button" data-n="Sage green" data-k="sage" style="--c:#a9c79b" aria-pressed="false"><span class="pb"><svg><use href="#pb"/></svg></span><span class="vh">Sage green</span></button>
+        <button type="button" data-n="Sky blue" data-k="sky" style="--c:#9cc4f0" aria-pressed="false"><span class="pb"><svg><use href="#pb"/></svg></span><span class="vh">Sky blue</span></button>
+        <button type="button" data-n="Blush pink" data-k="pink" style="--c:#f6b6c8" aria-pressed="true"><span class="pb"><svg><use href="#pb"/></svg></span><span class="vh">Blush pink</span></button>
+        <button type="button" data-n="Lilac" data-k="lilac" style="--c:#c3a5f2" aria-pressed="false"><span class="pb"><svg><use href="#pb"/></svg></span><span class="vh">Lilac</span></button>
+        <button type="button" data-n="Butter yellow" data-k="butter" style="--c:#f7e37c" aria-pressed="false"><span class="pb"><svg><use href="#pb"/></svg></span><span class="vh">Butter yellow</span></button>
+      </div>
+      <div class="sw__n" id="swN" aria-live="polite">Blush pink is one of our colours. Tap a plumbob to try another</div>
+    </div>
+  </section>
+
+  <!-- 8 · Пожелания -->
+  <section class="sec s-sky" id="wish" data-block="details" data-block-name="8 · Пожелания (облачка мыслей)">
+    <span class="pb pb--bob rv"><svg><use href="#pb"/></svg></span>
+    <h2 class="h2 rv d1">A few wishes<small>What our Sims are thinking about</small></h2>
+    <div class="wish">
+      <div class="wb rv"><span class="wb__e">🎁</span><b>Gifts</b><p>Your company is the best gift. If you would like to add something, a few <span class="coin">§</span> Simoleons in an envelope will help us build our dream house.</p></div>
+      <div class="wb rv"><span class="wb__e">🎟️</span><b>Instead of flowers</b><p>We love flowers, but they will not last until the end of the night. A lottery ticket would make us smile. Maybe luck will smile back!</p></div>
+      <div class="wb rv"><span class="wb__e">📸</span><b>Photos</b><p>Our photographer has the day covered. Share your shots with us using #MadisonAndTyler.</p></div>
+      <div class="wb rv"><span class="wb__e">🧸</span><b>Little Sims</b><p>Children are welcome. Tell us about them in the reply form so we can prepare a kids corner.</p></div>
+    </div>
+  </section>
+
+  <!-- 9 · Анкета -->
+  <section class="sec s-cloud" id="rsvp" data-block="rsvp" data-block-name="9 · Анкета гостя (приглашение на событие)">
+    <span class="cloud-edge"><svg viewBox="0 0 480 34" preserveAspectRatio="none"><path fill="#f4f9ff" d="M0 34V24c14-12 36-14 50-2 14-18 42-18 58-2 12-14 38-16 52 0 16-18 46-18 60 0 12-14 36-14 50 0 16-16 44-16 58 0 14-14 38-14 52 0 14-16 40-16 54 0 12-12 30-14 46-4V34z"/></svg></span>
+    <span class="pb pb--bob rv" style="color:var(--pink)"><svg><use href="#pb"/></svg></span>
+    <h2 class="h2 rv d1">Will you join us?<small>Kindly reply by May 1</small></h2>
+    <div class="dlg panel rv d2" id="dlg">
+      <div class="panel__head"><span class="pb"><svg><use href="#pb"/></svg></span>Event invitation<span class="x">✕</span></div>
+      <div class="dlg__intro"><img src="media/pair.jpg" alt=""><p><b>Madison and Tyler</b> have invited you to their Wedding Party on Saturday, June 12. Will you attend?</p></div>
+      <form id="form" novalidate>
+        <div class="f">
+          <label for="gName">Your full name</label>
+          <input class="in" id="gName" name="name" autocomplete="name" required aria-describedby="gNameErr">
+          <p class="err" id="gNameErr" hidden>Please write your name so we know who replied</p>
+        </div>
+        <fieldset class="f">
+          <legend>Will you come?</legend>
+          <div class="choice">
+            <label class="opt"><input type="radio" name="come" value="yes"> Accept, with pleasure</label>
+            <label class="opt"><input type="radio" name="come" value="no"> Sadly, I can’t make it</label>
+            <label class="opt"><input type="radio" name="come" value="later"> I’ll reply a bit later</label>
+          </div>
+          <p class="err" id="comeErr" hidden>Please choose one option</p>
+        </fieldset>
+        <div class="only-yes">
+          <fieldset class="f">
+            <legend>Which parts will you join?</legend>
+            <div class="choice">
+              <label class="opt"><input type="checkbox" name="parts" value="Ceremony" checked> Ceremony, 4:00 PM</label>
+              <label class="opt"><input type="checkbox" name="parts" value="Dinner" checked> Dinner</label>
+              <label class="opt"><input type="checkbox" name="parts" value="Party" checked> Party and dancing</label>
+            </div>
+          </fieldset>
+          <div class="f">
+            <label for="plus">Coming with me</label>
+            <input class="in" id="plus" name="plus" placeholder="Partner’s full name" autocomplete="off">
+            <small>Leave empty if you are coming alone</small>
+          </div>
+          <div class="f">
+            <label id="kidsL">Little Sims (children)</label>
+            <div class="step" role="group" aria-labelledby="kidsL">
+              <button type="button" data-kids="-1" aria-label="Fewer children">−</button>
+              <output id="kidsN" aria-live="polite">0</output>
+              <button type="button" data-kids="1" aria-label="More children">+</button>
+            </div>
+            <div class="kids" id="kids"></div>
+          </div>
+          <fieldset class="f">
+            <legend>Your main course</legend>
+            <div class="choice choice--two">
+              <label class="opt"><input type="radio" name="menu" value="Meat"> Meat</label>
+              <label class="opt"><input type="radio" name="menu" value="Fish"> Fish</label>
+              <label class="opt"><input type="radio" name="menu" value="Vegetarian"> Veggie</label>
+              <label class="opt"><input type="radio" name="menu" value="Vegan"> Vegan</label>
+            </div>
+          </fieldset>
+          <div class="f">
+            <label for="food">Allergies or dietary needs</label>
+            <input class="in" id="food" name="food" placeholder="For example, no nuts, gluten free">
+          </div>
+          <fieldset class="f">
+            <legend>What would you like to drink?</legend>
+            <div class="choice choice--two">
+              <label class="opt"><input type="checkbox" name="drink" value="Champagne"> Champagne</label>
+              <label class="opt"><input type="checkbox" name="drink" value="Wine"> Wine</label>
+              <label class="opt"><input type="checkbox" name="drink" value="Cocktails"> Cocktails</label>
+              <label class="opt"><input type="checkbox" name="drink" value="Beer"> Beer</label>
+              <label class="opt"><input type="checkbox" name="drink" value="Spirits"> Spirits</label>
+              <label class="opt"><input type="checkbox" name="drink" value="No alcohol"> No alcohol</label>
+            </div>
+          </fieldset>
+          <fieldset class="f">
+            <legend>How will you get there?</legend>
+            <div class="choice">
+              <label class="opt"><input type="checkbox" name="trip" value="By car, need parking"> By car, I need parking</label>
+              <label class="opt"><input type="checkbox" name="trip" value="Shuttle there"> Shuttle from downtown</label>
+              <label class="opt"><input type="checkbox" name="trip" value="Shuttle back"> Shuttle back after the party</label>
+            </div>
+          </fieldset>
+          <div class="f">
+            <label for="song">A song that gets you dancing</label>
+            <input class="in" id="song" name="song" placeholder="Artist and song">
+          </div>
+        </div>
+        <div class="f">
+          <label for="phone">Phone or messenger for reminders</label>
+          <input class="in" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 000 000 0000">
+          <small>Only for a reminder a week before and the photos after the wedding</small>
+        </div>
+        <div class="f">
+          <label for="msg">A wish for the couple</label>
+          <textarea class="in" id="msg" name="msg"></textarea>
+        </div>
+        <button class="btn btn--green btn--wide" type="submit">✔ Send my reply</button>
+      </form>
+      <div class="done" id="done" role="status" tabindex="-1">
+        <div class="done__ck"><svg viewBox="0 0 40 40"><path d="M9 21l8 8 15-17"/></svg></div>
+        <div class="done__t" id="doneT">See you there!</div>
+        <p id="doneP">We will send you a reminder a week before the wedding.</p>
+        <div class="rup" id="rup"><div class="rup__l"><span>Relationship with Madison &amp; Tyler</span><em id="rupE">+30</em></div><div class="bar bar--pink"><i></i></div></div>
+        <div class="ticket" id="ticket" hidden>
+          <span class="pb"><svg><use href="#pb"/></svg></span>
+          <span class="ticket__k">Event pass</span>
+          <span class="ticket__n" id="tkName"></span>
+          <span class="ticket__p" id="tkPlus"></span>
+          <dl>
+            <div><dt>DATE</dt><dd>06.12.2027</dd></div>
+            <div><dt>ARRIVE</dt><dd>3:30 PM</dd></div>
+            <div class="w"><dt>LOT</dt><dd>Magnolia Hill Estate, Savannah</dd></div>
+          </dl>
+        </div>
+        <div class="btns">
+          <button class="btn btn--wide" id="tkSave" type="button" hidden>Save the pass to my phone</button>
+          <button class="btn btn--ghost" id="again" type="button">Change my reply</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · Подсказки -->
+  <section class="sec s-mint" id="faq" data-block="faq" data-block-name="10 · Вопросы (подсказки)">
+    <span class="pb pb--bob rv" style="color:#f4cf2a"><svg><use href="#pb"/></svg></span>
+    <h2 class="h2 rv d1">Tips and tricks<small>Good to know</small></h2>
+    <div class="faq">
+      <details class="tip rv"><summary><span class="e">💡</span>What time should I arrive?</summary><p>Guests arrive at 3:30 PM for welcome drinks. The ceremony starts at 4:00 PM sharp, so give yourself a little extra time.</p></details>
+      <details class="tip rv"><summary><span class="e">💡</span>Can I bring a plus one?</summary><p>Of course, if their name is in your invitation. Add them in the reply form so we save a seat.</p></details>
+      <details class="tip rv"><summary><span class="e">💡</span>Is there parking?</summary><p>Yes, free parking right at the gates. A shuttle also runs from downtown Savannah at 2:45 PM and back after the party.</p></details>
+      <details class="tip rv"><summary><span class="e">💡</span>Will there be food for every diet?</summary><p>Yes. Choose your main course in the form and tell us about any allergies. The chef will take care of the rest.</p></details>
+      <details class="tip rv"><summary><span class="e">💡</span>Who do I call on the day?</summary><p>Our coordinator Ashley will help with anything: +1 912 555 0142.</p></details>
+    </div>
+  </section>
+
+  <!-- 11 · Обратный отсчёт и финал -->
+  <section class="sec s-cloud" id="count" data-block="end" data-block-name="11 · Обратный отсчёт и финал">
+    <span class="cloud-edge"><svg viewBox="0 0 480 34" preserveAspectRatio="none"><path fill="#f4f9ff" d="M0 34V22c18-14 40-14 56 0 12-18 40-20 56-4 14-16 42-16 56 2 14-18 44-18 58 0 14-16 40-16 54 2 14-18 44-18 58-2 14-14 38-14 52 2 16-16 42-16 54 0 12-10 26-12 36-6V34z"/></svg></span>
+    <span class="pb pb--bob rv"><svg><use href="#pb"/></svg></span>
+    <h2 class="h2 rv d1">Time until the party<small>Sim time runs at its own speed</small></h2>
+    <div class="cd rv d2">
+      <div><b data-cd="d">0</b><span>days</span></div>
+      <div><b data-cd="h">0</b><span>hours</span></div>
+      <div><b data-cd="m">0</b><span>min</span></div>
+      <div><b data-cd="s">0</b><span>sec</span></div>
+    </div>
+    <div class="cd-sp rv d3"><div class="speed" id="cdSpeed" role="group" aria-label="Try to speed up time">
+      <button type="button" aria-pressed="true" aria-label="Normal speed"><svg><use href="#sp-1"/></svg></button>
+      <button type="button" aria-pressed="false" aria-label="Fast"><svg><use href="#sp-2"/></svg></button>
+      <button type="button" aria-pressed="false" aria-label="Ultra fast"><svg><use href="#sp-3"/></svg></button>
+    </div></div>
+    <div class="fin rv d3">
+      <img src="media/wed.jpg" alt="Madison and Tyler in wedding outfits" loading="lazy">
+      <div class="hearts" id="hearts"></div>
+      <div class="fin__t"><b>Dag dag!</b><span>That is “see you soon” in Simlish. With love, Madison &amp; Tyler</span></div>
+    </div>
+  </section>
+  <small class="made">Made with <a href="#" id="madeLink">invitations agency</a>. Want one like this?</small>
+</main>
+
+<div class="dock" id="dock"><a class="pill pill--love" href="#rsvp">RSVP…</a></div>
+
+<script>
+/* Данные пары: менеджер меняет только этот объект */
+var EVENT={
+  start:'2027-06-12T15:30:00', end:'2027-06-12T23:00:00',   // местное время площадки
+  title:'Madison & Tyler wedding',
+  place:'Magnolia Hill Estate, 1840 Magnolia Lane, Savannah, Georgia',
+  map:'32.0809,-81.0912',   // точка площадки для карты и маршрута. Сейчас демо-точка в Саванне
+  music:''   // ссылка на mp3, пусто = без музыки
+};
+
+(function(){
+  var H=document.documentElement, q=new URLSearchParams(location.search);
+  var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var $=function(s){return document.querySelector(s);};
+  function buzz(ms){ try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){} }
+
+  /* именное приглашение: ?g=Olivia */
+  var guest=(q.get('g')||'').trim().slice(0,60);
+  if(guest){ var it=$('#introTo'); it.textContent='For '+guest; it.hidden=false;
+    $('#helloT').firstChild.textContent='Sul sul, '+guest+'!'; $('#gName').value=guest; }
+
+  /* ===== уведомления ===== */
+  var tq=[], tBusy=false, shown={};
+  function toast(e,b,s,key){ if(key){ if(shown[key]||tBusy)return; shown[key]=1; } if(tq.length>1)tq.shift(); tq.push([e,b,s]); if(!tBusy)nextToast(); }
+  function nextToast(){ var t=tq.shift(); if(!t){tBusy=false;return;} tBusy=true;
+    var el=document.createElement('div'); el.className='toast'; el.innerHTML='<span class="e"></span><div class="tt"><b></b><span></span></div>';
+    el.querySelector('.e').textContent=t[0]; el.querySelector('.tt b').textContent=t[1]; el.querySelector('.tt span').textContent=t[2];
+    $('#toasts').appendChild(el); requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('is-on');});});
+    setTimeout(function(){ el.classList.remove('is-on'); setTimeout(function(){ el.remove(); nextToast(); },450); },3400); }
+
+  var audio=new Audio(); if(EVENT.music){ audio.src=EVENT.music; audio.loop=true; }
+  function playMusic(on){ if(!EVENT.music)return; if(on){ audio.volume=.55; var p=audio.play(); if(p&&p.catch)p.catch(function(){}); } else audio.pause(); }
+
+  /* ===== 0 · заставка: кристалл → засвет → пара ===== */
+  var intro=$('#intro'), cv=$('#crystal'), fv=$('#film'), flash=$('#flash'), hero=$('#hero');
+  H.classList.add('is-intro');
+  var tips=['Polishing the plumbob…','Steaming the veil…','Teaching the band to sing in Simlish…','Counting chairs and cousins…','Frosting all three tiers…','Reticulating splines…','Hanging the fairy lights…'], ti=0, tipEl=$('#tip');
+  var tipT=setInterval(function(){ tipEl.classList.add('is-out'); setTimeout(function(){ ti=(ti+1)%tips.length; tipEl.textContent=tips[ti]; tipEl.classList.remove('is-out'); },350); },1700);
+  var lb=$('#loadBar'), lp=0;
+  function loadTick(){ var b=0; try{ if(cv.buffered.length&&cv.duration)b=cv.buffered.end(cv.buffered.length-1)/cv.duration; }catch(e){}
+    lp=Math.min(1,Math.max(lp+.012,b*.9)); lb.style.width=(lp*100).toFixed(1)+'%'; if(lp<1&&!started)setTimeout(loadTick,120); }
+  loadTick();
+
+  var started=false, flashed=false, filmGo=false, menuDone=false;
+  /* разблокировка видео пары в жесте: потом iOS даст запустить его без касания */
+  function unlockFilm(){ try{ var p=fv.play(); if(p&&p.then)p.then(function(){ if(!filmGo){ fv.pause(); fv.currentTime=0; } }).catch(function(){}); }catch(e){} }
+  fv.addEventListener('playing',function(){ if(!filmGo){ fv.pause(); try{fv.currentTime=0;}catch(e){} } });
+  function start(){ if(started)return; started=true; setTimeout(loadMap,300); clearInterval(tipT); lb.style.width='100%';
+    unlockFilm(); playMusic(true); buzz(15);
+    if(still){ goFlash(); return; }
+    intro.classList.add('is-spin');
+    var p; try{ p=cv.play(); }catch(e){}
+    if(p&&p.catch)p.catch(function(){ setTimeout(goFlash,900); });
+    var t0=performance.now();
+    (function watch(){ if(flashed)return; var d=cv.duration||2.1;
+      if(cv.currentTime>=d-.3||cv.ended){ goFlash(); return; }
+      if(performance.now()-t0>2500&&cv.currentTime<.05){ goFlash(); return; } /* видео не пошло */
+      if(performance.now()-t0>4500){ goFlash(); return; }
+      requestAnimationFrame(watch); })(); }
+  intro.addEventListener('click',start);
+  intro.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); start(); } });
+  function goFlash(){ if(flashed)return; flashed=true; flash.classList.add('is-on'); buzz(25);
+    setTimeout(function(){
+      intro.classList.add('is-gone'); H.classList.remove('is-intro'); H.classList.add('is-open'); scrollTo(0,0);
+      startFilm(); flash.classList.remove('is-on');
+      setTimeout(function(){ intro.classList.add('is-done'); cv.pause(); },950);
+    },420); }
+
+  /* ===== 1 · пара: имена во время ролика, меню после остановки ===== */
+  function startFilm(){ filmGo=true;
+    if(still){ fv.style.opacity=0; names(); openMenu(); return; }
+    try{ fv.currentTime=0; }catch(e){}
+    var p; try{ p=fv.play(); }catch(e){}
+    if(p&&p.catch)p.catch(function(){ fv.style.opacity=0; names(); openMenu(); });
+    var t0=performance.now(), last=-1, lastMove=performance.now();
+    (function watch(){ if(menuDone)return; var t=fv.currentTime||0, d=fv.duration||6;
+      if(t!==last){ last=t; lastMove=performance.now(); }
+      if(t>=3.9)names();
+      if(fv.ended||t>=d-.06){ openMenu(); return; }
+      if(performance.now()-lastMove>4000){ fv.style.opacity=0; names(); openMenu(); return; } /* ролик завис: показываем последний кадр */
+      requestAnimationFrame(watch); })(); }
+  function names(){ hero.classList.add('is-names'); }
+
+  var pie=$('#pie'), pills=[].slice.call(pie.querySelectorAll('.pill'));
+  pills.forEach(function(p,i){ p.style.setProperty('--i',i); });
+  /* кнопки вылетают из точки между головами пары */
+  function layoutPie(){ var r=pie.getBoundingClientRect(), cx=r.width*.5, cy=r.height*.495;
+    pills.forEach(function(p){ var x=p.offsetLeft, y=p.offsetTop, w=p.offsetWidth;
+      p.style.setProperty('--dx',(cx-x-w/2).toFixed(0)+'px'); p.style.setProperty('--dy',(cy-y).toFixed(0)+'px'); }); }
+  function openMenu(){ menuDone=true; names(); layoutPie(); pie.classList.add('is-open'); hero.classList.remove('is-closed'); pie.removeAttribute('inert'); buzz(10); }
+  function closeMenu(){ pie.classList.remove('is-open'); hero.classList.add('is-closed'); pie.setAttribute('inert',''); }
+  addEventListener('resize',layoutPie);
+  $('#heroStage').addEventListener('click',function(e){ if(!menuDone)return; pie.classList.contains('is-open')?closeMenu():openMenu(); });
+  pie.addEventListener('click',function(e){
+    var b=e.target.closest('.pill'); if(!b){ closeMenu(); return; }
+        b.classList.add('is-pick'); buzz(10);
+    setTimeout(function(){ closeMenu(); b.classList.remove('is-pick'); var t=document.getElementById(b.dataset.go); if(t)t.scrollIntoView({behavior:still?'auto':'smooth'}); },230); });
+  var fx=$('#fx');
+  function puff(x,y,txt,cls,sx,delay){ var s=document.createElement('span'); s.className='float'+(cls?' '+cls:''); s.textContent=txt;
+    s.style.left=x+'px'; s.style.top=y+'px'; s.style.setProperty('--sx',sx+'px'); s.style.animationDelay=delay+'s'; fx.appendChild(s); setTimeout(function(){s.remove();},2000+delay*1000); }
+  function kiss(b){ b.classList.add('is-pick'); setTimeout(function(){b.classList.remove('is-pick');},250); buzz([15,30,15]);
+    var r=fx.getBoundingClientRect(), x=r.width*.47, y=r.height*.27;
+    puff(x,y,'+ Romance','',0,0);
+    for(var i=0;i<7;i++)puff(x+(Math.random()-.5)*90,y+20+Math.random()*30,['💗','💞','💖','💋'][i%4],'e',(Math.random()-.5)*120,i*.09);
+    toast('💞','Soulmates forever','Madison and Tyler shared a kiss. Romance is at maximum.'); }
+
+  /* ===== появление блоков ===== */
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('is-in'); io.unobserve(e.target); } }); },{rootMargin:'0px 0px -8% 0px'}):null;
+  document.querySelectorAll('.rv,.bub,.lot').forEach(function(el){ io?io.observe(el):el.classList.add('is-in'); });
+  function onView(el,fn,m){ if(!io){fn();return;} new IntersectionObserver(function(es,o){ if(es[0].isIntersecting){ fn(); o.disconnect(); } },{rootMargin:m||'0px 0px -20% 0px'}).observe(el); }
+
+  /* ===== 2 · статус: полоски и часы ===== */
+  var needs=[].slice.call(document.querySelectorAll('.need'));
+  onView($('#hud'),function(){ needs.forEach(function(n,i){ setTimeout(function(){ n.querySelector('.bar i').style.width=n.dataset.v+'%'; },150+i*120); });
+    toast('😊','Mood changed: Very Happy','Madison and Tyler can’t stop smiling.','mood'); });
+  needs.forEach(function(n){ n.addEventListener('click',function(){ var i=n.querySelector('.bar i'); n.classList.remove('is-wig'); void n.offsetWidth; n.classList.add('is-wig');
+    i.style.width='100%'; buzz(8); var r=n.getBoundingClientRect(); }); });
+  var clk=$('#clock'), mins=15*60+30, speed=1;
+  function fmt(m){ m=((m%1440)+1440)%1440; var h=Math.floor(m/60), mm=Math.floor(m%60); return (h%12||12)+':'+(mm<10?'0':'')+mm+' '+(h<12?'AM':'PM'); }
+  function drawClock(){ clk.firstChild.textContent='Sat '+fmt(mins); }
+  setInterval(function(){ mins+=speed; drawClock(); },1000);
+  document.querySelectorAll('[data-sp]').forEach(function(b){ b.addEventListener('click',function(){
+    document.querySelectorAll('[data-sp]').forEach(function(x){x.setAttribute('aria-pressed','false');}); b.setAttribute('aria-pressed','true'); speed=+b.dataset.sp; buzz(8); }); });
+  drawClock();
+
+  /* ===== 3 · облачка мыслей ===== */
+
+  /* ===== 4 · календарь ===== */
+  var W0=new Date(EVENT.start), wy=W0.getFullYear(), wm=W0.getMonth(), wd=W0.getDate();
+  var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  $('#calM').textContent=MN[wm]; $('#calY').textContent=wy;
+  var g=$('#calG'), html=''; ['S','M','T','W','T','F','S'].forEach(function(d){ html+='<b>'+d+'</b>'; });
+  var first=new Date(wy,wm,1).getDay(), days=new Date(wy,wm+1,0).getDate();
+  for(var i=0;i<first;i++)html+='<span class="o"></span>';
+  for(var d=1;d<=days;d++)html+=d===wd?'<span class="w" aria-label="Wedding day">'+d+'<span class="pb"><svg><use href="#pb"/></svg></span></span>':'<span>'+d+'</span>';
+  g.innerHTML=html;
+  onView(g,function(){ toast('💒','New life event','Wedding Party is on your calendar for Saturday.','cal'); });
+  var isApple=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent), gd=function(d){return d.replace(/[-:]/g,'').slice(0,15);};
+  var gUrl='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(EVENT.title)+'&dates='+gd(EVENT.start)+'/'+gd(EVENT.end)+
+    '&location='+encodeURIComponent(EVENT.place)+'&details='+encodeURIComponent('Our wedding invitation: '+location.href.split(/[?#]/)[0]);
+  $('#calAdd').addEventListener('click',function(){ if(isApple)location.href='wedding.ics'; else window.open(gUrl,'_blank','noopener');
+    toast('📅','Event scheduled','We will see you on June 12.'); });
+
+  /* ===== 5 · цели события ===== */
+  var goals=[].slice.call(document.querySelectorAll('.goal')), done=0, ev=$('#ev');
+  function medals(){ var p=done/goals.length; $('#medBar').style.width=(p*100)+'%';
+    $('#mB').classList.toggle('is-on',done>=2); $('#mS').classList.toggle('is-on',done>=4); $('#mG').classList.toggle('is-on',done>=6);
+    $('#medT').textContent=done>=6?'All goals complete':done>=4?'Silver reached, keep going':done>=2?'Bronze reached':'Scroll to complete the goals';
+    if(done>=goals.length&&!ev.classList.contains('is-gold')){ ev.classList.add('is-gold'); buzz([20,40,20]); toast('🏆','Gold medal event!','Every goal is planned. This party will be legendary.','gold'); } }
+  goals.forEach(function(gl){ onView(gl,function(){ gl.classList.add('is-done'); done++; medals(); buzz(6); },'0px 0px -35% 0px'); });
+
+  /* ===== 6 · карта ===== */
+  var vsec=$('#venue'); onView(vsec,function(){ vsec.classList.add('is-grid'); },'0px 0px -10% 0px');
+  var mq=encodeURIComponent(EVENT.map||EVENT.place), mapEl=$('#map');
+  mapEl.addEventListener('load',function(){ if(mapEl.src.indexOf('google')>-1)mapEl.classList.add('is-ready'); });
+  function loadMap(){ if(mapEl.dataset.on)return; mapEl.dataset.on=1; mapEl.src='https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s'+mq+'!6i15'; }
+  /* карта грузится в фоне сразу после открытия приглашения, а если гость сразу листает, то тут же */
+  window.addEventListener('load',function(){ setTimeout(loadMap,2500); });
+  addEventListener('scroll',function sc(){ loadMap(); removeEventListener('scroll',sc); },{passive:true});
+  $('#route').href='https://www.google.com/maps/dir/?api=1&destination='+mq;
+  onView($('#lot'),function(){ toast('🗺️','Lot discovered','Magnolia Hill Estate has been added to your map.','lot'); });
+
+  /* ===== 7 · дресс-код ===== */
+  var cas=$('#cas'), swN=$('#swN');
+  function pick(b){ document.querySelectorAll('#sw button').forEach(function(x){x.setAttribute('aria-pressed','false');}); b.setAttribute('aria-pressed','true');
+    cas.style.setProperty('--outfit',b.style.getPropertyValue('--c')); cas.querySelectorAll('.cas__pair').forEach(function(i){ i.classList.toggle('on',i.dataset.k===b.dataset.k); }); swN.textContent=b.dataset.n+' is one of our colours'; }
+  document.querySelectorAll('#sw button').forEach(function(b){ b.addEventListener('click',function(){ pick(b); buzz(8); }); });
+  pick($('#sw [aria-pressed="true"]')); swN.textContent='Blush pink is one of our colours. Tap a plumbob to try another';
+
+  /* ===== 11 · отсчёт ===== */
+  var t0=new Date(EVENT.start).getTime(), cells={};
+  document.querySelectorAll('[data-cd]').forEach(function(b){cells[b.dataset.cd]=b;});
+  function set(el,v){ v=String(v); if(el.textContent!==v){ el.textContent=v; if(!still){el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');} } }
+  function cdTick(){ var s=Math.max(0,Math.floor((t0-Date.now())/1000));
+    set(cells.d,Math.floor(s/86400)); set(cells.h,Math.floor(s%86400/3600)); set(cells.m,Math.floor(s%3600/60)); set(cells.s,s%60); }
+  cdTick(); setInterval(cdTick,1000);
+  var cdb=[].slice.call(document.querySelectorAll('#cdSpeed button'));
+  cdb.forEach(function(b,i){ b.addEventListener('click',function(){ cdb.forEach(function(x){x.setAttribute('aria-pressed','false');}); b.setAttribute('aria-pressed','true'); buzz(8);
+    if(i>0){ toast('⏳','Nice try!','Real time cannot be sped up. We are counting the days too.'); setTimeout(function(){ cdb.forEach(function(x){x.setAttribute('aria-pressed','false');}); cdb[0].setAttribute('aria-pressed','true'); },1400); } }); });
+  var hearts=$('#hearts'); if(!still)for(var k=0;k<9;k++){ var hi=document.createElement('i'); hi.textContent=['💗','💞','✨'][k%3]; hi.style.left=(6+k*11)+'%'; hi.style.animationDelay=(k*.7)+'s'; hi.style.animationDuration=(5+k%3)+'s'; hearts.appendChild(hi); }
+
+  /* ===== 9 · анкета ===== */
+  var box=$('#dlg'), form=$('#form'), kidsN=0, kids=$('#kids');
+  function field(id,bad){document.getElementById(id+'Err').hidden=!bad;}
+  form.addEventListener('change',function(e){ if(e.target.name==='come'){ box.dataset.come=e.target.value; field('come',false); } });
+  form.name.addEventListener('input',function(){ if(form.name.value.trim()){ field('gName',false); form.name.setAttribute('aria-invalid','false'); } });
+  document.querySelectorAll('[data-kids]').forEach(function(b){ b.addEventListener('click',function(){
+    kidsN=Math.max(0,Math.min(6,kidsN+ +b.dataset.kids)); $('#kidsN').textContent=kidsN;
+    while(kids.children.length<kidsN){ var i=document.createElement('input'); i.className='in'; i.name='kid'; i.placeholder='Child '+(kids.children.length+1)+': name and age'; i.setAttribute('aria-label',i.placeholder); kids.appendChild(i); }
+    while(kids.children.length>kidsN)kids.lastChild.remove(); }); });
+  form.addEventListener('submit',function(e){ e.preventDefault();
+    var name=form.name.value.trim(), come=(form.querySelector('[name=come]:checked')||{}).value;
+    form.name.setAttribute('aria-invalid',name?'false':'true'); field('gName',!name); field('come',!come);
+    if(!name){form.name.focus();return;} if(!come){form.querySelector('[name=come]').focus();return;}
+    var data={name:name,come:come,at:new Date().toISOString()};
+    new FormData(form).forEach(function(v,k){ if(k==='name'||k==='come'||!v)return; data[k]=data[k]?[].concat(data[k],v):v; });
+    /* ДЕМО: ответ сохраняется в браузере. В боевом шаблоне уходит в таблицу ответов пары */
+    try{localStorage.setItem('inv-rsvp',JSON.stringify(data));}catch(x){}
+    var yes=come==='yes';
+    $('#doneT').textContent=yes?'See you there!':come==='no'?'We will miss you':'We will wait for you';
+    $('#doneP').textContent=come==='no'?'Thank you for letting us know. We will raise a glass to you.':'We will send you a reminder a week before the wedding.';
+    $('#rupE').textContent=yes?'+30':'+10';
+    var rb=$('#rup .bar i'); rb.style.transition='none'; rb.style.width='62%'; void rb.offsetWidth; rb.style.transition=''; setTimeout(function(){ rb.style.width=yes?'100%':'78%'; },500);
+    var tk=$('#ticket'), tks=$('#tkSave'); tk.hidden=!yes; tks.hidden=!yes;
+    if(yes){ $('#tkName').textContent=name;
+      var extra=[]; if(data.plus)extra.push('with '+data.plus); var kn=[].concat(data.kid||[]).length; if(kn)extra.push(kn+(kn>1?' little Sims':' little Sim'));
+      $('#tkPlus').textContent=extra.join(' and '); window.vbTicket={name:name,plus:extra.join(' and ')}; buzz([20,40,20]); burst(); }
+    toast(yes?'💗':'💌',yes?'Relationship increased':'Reply sent',yes?'Madison and Tyler are thrilled you are coming!':'Madison and Tyler got your answer.');
+    box.classList.add('is-sent'); dockSync(); $('#done').focus({preventScroll:true}); box.scrollIntoView({behavior:still?'auto':'smooth',block:'start'}); });
+  /* плюмбобы-конфетти после ответа */
+  function burst(){ if(still)return; var c=document.createElement('div'); c.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden';
+    document.body.appendChild(c); var cols=['#5fd21d','#ff4fae','#2f86e8','#f4cf2a','#b9a4f4','#7fe3c4'];
+    for(var i=0;i<34;i++){ var s=document.createElement('span'), x=Math.random()*100, dur=1.8+Math.random()*1.4;
+      s.innerHTML='<svg viewBox="0 0 40 80" width="14" height="28"><use href="#pb"/></svg>'; s.style.cssText='position:absolute;top:-40px;left:'+x+'%;color:'+cols[i%6]+';transform:rotate('+(Math.random()*60-30)+'deg)';
+      s.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY('+(innerHeight+80)+'px) rotate('+(Math.random()*540-270)+'deg)'}],{duration:dur*1000,delay:Math.random()*500,easing:'cubic-bezier(.3,.6,.5,1)',fill:'forwards'});
+      c.appendChild(s); }
+    setTimeout(function(){c.remove();},3800); }
+  /* пропуск картинкой: на телефоне «Поделиться / Сохранить изображение», иначе скачивается PNG */
+  $('#tkSave').addEventListener('click',function(){ var t=window.vbTicket; if(!t)return;
+    var W=1080,Hh=1500,c=document.createElement('canvas'); c.width=W; c.height=Hh; var x=c.getContext('2d');
+    var bg=x.createLinearGradient(0,0,0,Hh); bg.addColorStop(0,'#59d2f1'); bg.addColorStop(.5,'#7ff0d4'); bg.addColorStop(1,'#f4fff2'); x.fillStyle=bg; x.fillRect(0,0,W,Hh);
+    function rr(X,Y,w,h,r){ x.beginPath(); x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h); }
+    rr(90,130,900,1240,56); x.fillStyle='#fff'; x.fill();
+    var tg=x.createLinearGradient(0,150,0,1350); tg.addColorStop(0,'#58adf5'); tg.addColorStop(1,'#1f6fd1'); rr(110,150,860,1200,44); x.fillStyle=tg; x.fill();
+    x.fillStyle='#5fd21d'; x.beginPath(); x.moveTo(W/2,210); x.lineTo(W/2+40,278); x.lineTo(W/2,370); x.lineTo(W/2-40,278); x.closePath(); x.fill();
+    x.fillStyle='rgba(255,255,255,.5)'; x.beginPath(); x.moveTo(W/2,210); x.lineTo(W/2-40,278); x.lineTo(W/2-6,288); x.closePath(); x.fill();
+    x.fillStyle='#fff'; x.textAlign='center';
+    x.font='800 30px Nunito,sans-serif'; x.fillText('E V E N T   P A S S',W/2,450);
+    x.font='600 96px Fredoka,sans-serif'; x.fillText(t.name,W/2,580,800);
+    x.font='700 40px Nunito,sans-serif'; if(t.plus)x.fillText(t.plus,W/2,650,800);
+    x.setLineDash([16,14]); x.strokeStyle='rgba(255,255,255,.5)'; x.lineWidth=4; x.beginPath(); x.moveTo(170,730); x.lineTo(910,730); x.stroke(); x.setLineDash([]);
+    x.font='800 28px Nunito,sans-serif'; x.globalAlpha=.8; x.fillText('DATE',W/2,820); x.fillText('ARRIVE',W/2,980); x.fillText('LOT',W/2,1140); x.globalAlpha=1;
+    x.font='600 62px Fredoka,sans-serif'; x.fillText('06.12.2027',W/2,890); x.fillText('3:30 PM',W/2,1050); x.font='600 46px Fredoka,sans-serif'; x.fillText('Magnolia Hill Estate, Savannah',W/2,1205,820);
+    x.font='700 36px Nunito,sans-serif'; x.fillText('Madison & Tyler',W/2,1300);
+    c.toBlob(function(b){ var f=new File([b],'wedding-pass.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Madison & Tyler'}).catch(function(){});}
+      else{var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='wedding-pass.png'; a.click();} },'image/png'); });
+  $('#again').addEventListener('click',function(){ box.classList.remove('is-sent'); dockSync(); form.name.focus(); });
+
+  /* ===== плавающая кнопка ответа ===== */
+  var dock=$('#dock'), rsvp=$('#rsvp'), rsvpVis=false, pastFirst=false;
+  function dockSync(){ dock.classList.toggle('is-on',flashed&&pastFirst&&!rsvpVis&&!box.classList.contains('is-sent')); }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ rsvpVis=es[0].isIntersecting; dockSync(); }).observe(rsvp);
+    new IntersectionObserver(function(es){ pastFirst=!es[0].isIntersecting; dockSync(); },{threshold:.35}).observe(hero);
+    new IntersectionObserver(function(es){ H.classList.toggle('is-top',es[0].isIntersecting); },{rootMargin:'0px 0px -75% 0px'}).observe(hero); }
+})();
+</script>
+</body>
+</html>

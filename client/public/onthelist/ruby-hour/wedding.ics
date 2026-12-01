@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//invitations agency//template 24//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:aurelia-sebastian-20270612@invitations-agency
+DTSTAMP:20261030T120000Z
+DTSTART:20270612T173000
+DTEND:20270613T003000
+SUMMARY:Aurelia & Sebastian wedding
+LOCATION:The Hartwell Ballroom\, 88 Lakeshore Drive\, Chicago\, Illinois
+DESCRIPTION:Welcome drinks at 5:30 pm. Ceremony at 6 pm. Kindly reply by 1 May.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Aurelia & Sebastian wedding is tomorrow
+END:VALARM
+END:VEVENT
+END:VCALENDAR

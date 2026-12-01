@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//invitations agency//template 22//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:evelyn-grayson-20270214@invitations-agency
+DTSTAMP:20261029T120000Z
+DTSTART:20270214T180000
+DTEND:20270215T010000
+SUMMARY:Evelyn & Grayson wedding
+LOCATION:Hollowell House\, 1201 Second Avenue\, Seattle\, Washington
+DESCRIPTION:Black tie and masks. Guests arrive at 6:00 pm\, ceremony at 6:30 pm. Kindly reply by January 10.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Evelyn & Grayson wedding is tomorrow
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT3H
+ACTION:DISPLAY
+DESCRIPTION:Evelyn & Grayson wedding starts in 3 hours
+END:VALARM
+END:VEVENT
+END:VCALENDAR

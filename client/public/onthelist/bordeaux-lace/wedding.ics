@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//invitations agency//template 20//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:charlotte-james-20270918@invitations-agency
+DTSTAMP:20261028T120000Z
+DTSTART:20270918T163000
+DTEND:20270919T000000
+SUMMARY:Charlotte & James wedding
+LOCATION:Larkspur Manor\, 1200 Vineyard Lane\, Napa\, California
+DESCRIPTION:Ceremony at 4:30 pm. Kindly reply by 1 August.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Charlotte & James wedding is tomorrow
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT3H
+ACTION:DISPLAY
+DESCRIPTION:Charlotte & James wedding starts in 3 hours
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//invitations agency//template 26//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:margot-30-20270814@invitations-agency
+DTSTAMP:20260929T120000Z
+DTSTART:20270814T190000
+DTEND:20270815T010000
+SUMMARY:Margot turns thirty
+LOCATION:Villa Azzurra\, Via Regina 12\, Lake Como
+DESCRIPTION:Welcome cocktails at 7 pm. Every shade of blue. Kindly reply by 15 July.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Margot birthday party is tomorrow
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT3H
+ACTION:DISPLAY
+DESCRIPTION:Margot birthday party starts in 3 hours
+END:VALARM
+END:VEVENT
+END:VCALENDAR

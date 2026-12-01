@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//invitations agency//template 7//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:mila-leon-20270911@invitations-agency
+DTSTAMP:20261002T120000Z
+DTSTART:20270911T160000
+DTEND:20270912T000000
+SUMMARY:Mila & Leon: the wedding show
+LOCATION:The Glass Atelier, 14 Gallery Lane
+DESCRIPTION:You are invited to the show. Doors open at 3:30 pm.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Tomorrow: Mila & Leon, the wedding show
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT3H
+ACTION:DISPLAY
+DESCRIPTION:In three hours: Mila & Leon, the wedding show
+END:VALARM
+END:VEVENT
+END:VCALENDAR
