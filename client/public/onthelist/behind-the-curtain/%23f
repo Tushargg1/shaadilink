@@ -607,7 +607,6 @@ form .btn{margin-top:30px}
     <div class="fin rv d2"><img src="media/door.jpg" alt="A door hanger on an antique handle: every love story has a secret, ours is behind this door" loading="lazy">
       <div class="fin__t"><b>Laters, baby</b><span class="cap">Evelyn &amp; Grayson</span></div></div>
   </section>
-  <small class="made">Made with <a href="#" id="madeLink">invitations agency</a>. Want one like this?</small>
 </main>
 
 <div class="dock" id="dock"><a class="btn" href="#rsvp">Sign the agreement</a></div>
