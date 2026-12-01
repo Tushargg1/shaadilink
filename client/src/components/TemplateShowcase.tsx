@@ -8,6 +8,7 @@ import {
   Check,
 } from 'lucide-react';
 import { THE_DIGITAL_YES_ITEMS } from '../lib/theDigitalYesCatalog';
+import { MISSING_PIECE_ITEMS } from '../lib/missingPieceCatalog';
 
 export interface TemplateItem {
   slug: string;
@@ -23,7 +24,8 @@ export interface TemplateItem {
     | 'tdy-3d-bridesmaid'
     | 'tdy-3d-birthday'
     | 'tdy-3d-baby'
-    | 'webgency';
+    | 'webgency'
+    | 'missingpiece';
   categoryLabel: string;
   icon: string;
   screen1: string;
@@ -565,11 +567,31 @@ export const TEMPLATES_DATA: TemplateItem[] = [
     desc: 'Shake or tap to develop the dark polaroid photo and reveal your wedding date.',
     features: ['Shake-to-Develop Polaroid', 'Midnight Navy & Gold', 'Background Music Track', 'Interactive Photo Reveal'],
   },
+  ...MISSING_PIECE_ITEMS.map((item) => ({
+    slug: item.slug,
+    name: item.name,
+    category: 'missingpiece' as const,
+    categoryLabel: item.categoryLabel,
+    icon: item.icon,
+    screen1: item.poster,
+    screen2: item.poster,
+    desc: item.desc,
+    features: ['Parallax Artwork Layers', 'Floating Lanterns / Petals', 'Faith-Specific Invocation', 'Schedule, Map & Countdown'],
+  })),
 ];
 
 export function TemplateShowcase() {
   const [filter, setFilter] = useState<
-    'all' | 'traditional' | 'modern' | 'onthelist-wedding' | 'onthelist-birthday' | 'tdy-wedding' | 'tdy-std' | 'tdy-3d' | 'webgency'
+    | 'all'
+    | 'traditional'
+    | 'modern'
+    | 'onthelist-wedding'
+    | 'onthelist-birthday'
+    | 'tdy-wedding'
+    | 'tdy-std'
+    | 'tdy-3d'
+    | 'webgency'
+    | 'missingpiece'
   >('all');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
@@ -702,6 +724,17 @@ export function TemplateShowcase() {
               }`}
             >
               🌸 Webgency Luxury (12)
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('missingpiece')}
+              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
+                filter === 'missingpiece'
+                  ? 'bg-rose-900 text-white shadow-md scale-105'
+                  : 'text-stone-700 hover:text-stone-950'
+              }`}
+            >
+              🧩 Missing Piece (14)
             </button>
           </div>
         </div>

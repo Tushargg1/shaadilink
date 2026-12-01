@@ -32,6 +32,8 @@ import { OnTheListThemeView, ONTHELIST_SLUGS } from '../components/OnTheListThem
 import { TheDigitalYesThemeView } from '../components/TheDigitalYesThemeView';
 import { THE_DIGITAL_YES_MAP } from '../lib/theDigitalYesCatalog';
 import { WebgencyThemeView, WEBGENCY_SLUGS } from '../components/WebgencyThemeView';
+import { MissingPieceThemeView } from '../components/MissingPieceThemeView';
+import { MISSING_PIECE_MAP } from '../lib/missingPieceCatalog';
 
 interface CardData {
   tenant: {
@@ -392,6 +394,10 @@ export function WeddingSite({
         brideName={tenant.brideName}
       />
     );
+  }
+
+  if (MISSING_PIECE_MAP[activePresetId]) {
+    return <MissingPieceThemeView presetId={activePresetId} />;
   }
 
   return (
