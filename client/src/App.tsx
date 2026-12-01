@@ -84,6 +84,10 @@ export default function App() {
       <Routes>
         <Route path="/" element={<PlatformLanding />} />
         <Route
+          path="/couple/*"
+          element={<CouplePortal data={bootstrap} onAuthChange={loadBootstrap} />}
+        />
+        <Route
           path="/admin/*"
           element={
             <AdminPortal

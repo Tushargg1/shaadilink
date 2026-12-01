@@ -226,14 +226,18 @@ export function AdminPortal({
     await loadAdminData();
   }
 
-  async function handleStatusToggle(tenant: TenantRow) {
-    const nextStatus = tenant.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+  async function handleSetStatus(tenant: TenantRow, nextStatus: 'ACTIVE' | 'SUSPENDED') {
     await apiFetch(`/api/admin/tenants/${tenant.id}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status: nextStatus }),
     });
     setFeedback(`Site ${tenant.slug} is now ${nextStatus}`);
     await loadAdminData();
+  }
+
+  async function handleStatusToggle(tenant: TenantRow) {
+    const nextStatus = tenant.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+    await handleSetStatus(tenant, nextStatus);
   }
 
   async function handleOverrideFeature(tenant: TenantRow, key: FeatureKey, value: boolean | null) {
@@ -394,6 +398,52 @@ export function AdminPortal({
           </div>
         )}
 
+        {tenants.some((t) => t.status === 'PENDING') && (
+          <div className="rounded-2xl border border-amber-300 bg-amber-50/70 p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold text-amber-950">
+                Pending Couple Approvals ({tenants.filter((t) => t.status === 'PENDING').length})
+              </h2>
+              <span className="text-xs text-amber-800">
+                Approve couples so they can log in, choose a template, and fill in their wedding details.
+              </span>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              {tenants
+                .filter((t) => t.status === 'PENDING')
+                .map((t) => (
+                  <div
+                    key={t.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-white p-4"
+                  >
+                    <div>
+                      <div className="font-semibold text-stone-900">{t.title}</div>
+                      <div className="text-xs text-stone-500">
+                        {t.groom_name} &amp; {t.bride_name} • {t.slug}.wedding.com • {t.city || 'India'}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSetStatus(t, 'ACTIVE')}
+                        className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                      >
+                        Approve Couple
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSetStatus(t, 'SUSPENDED')}
+                        className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
         {showCreate && (
           <form onSubmit={handleCreateTenant} className="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm space-y-4">
             <h2 className="text-lg font-bold text-stone-900">Create New Couple Wedding Site</h2>
@@ -474,7 +524,11 @@ export function AdminPortal({
                     <div className="text-xs text-stone-500">{t.slug}.wedding.com • {t.city || 'India'}</div>
                   </div>
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                    t.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
+                    t.status === 'ACTIVE'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : t.status === 'PENDING'
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-red-100 text-red-800'
                   }`}>
                     {t.status}
                   </span>

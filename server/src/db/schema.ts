@@ -25,9 +25,17 @@ export function applySchema(db: DatabaseSync): void {
       groom_name TEXT NOT NULL,
       bride_name TEXT NOT NULL,
       wedding_date TEXT NOT NULL DEFAULT '',
+      wedding_time TEXT NOT NULL DEFAULT '',
       city TEXT NOT NULL DEFAULT '',
-      theme_preset TEXT NOT NULL DEFAULT 'ROYAL_MAROON'
-        CHECK (theme_preset IN ('ROYAL_MAROON', 'MARIGOLD_DUSK', 'KALYANA_MANDAPAM', 'MIDNIGHT_NIKAH', 'MINIMALIST_IVORY')),
+      venue_name TEXT NOT NULL DEFAULT '',
+      venue_address TEXT NOT NULL DEFAULT '',
+      map_url TEXT NOT NULL DEFAULT '',
+      latitude REAL,
+      longitude REAL,
+      hero_image_url TEXT NOT NULL DEFAULT '',
+      groom_image_url TEXT NOT NULL DEFAULT '',
+      bride_image_url TEXT NOT NULL DEFAULT '',
+      theme_preset TEXT NOT NULL DEFAULT 'ROYAL_MAROON',
       reveal_style TEXT NOT NULL DEFAULT 'CURTAIN'
         CHECK (reveal_style IN ('CURTAIN', 'ENVELOPE', 'NONE')),
       music_enabled INTEGER NOT NULL DEFAULT 0 CHECK (music_enabled IN (0, 1)),
@@ -44,7 +52,7 @@ export function applySchema(db: DatabaseSync): void {
       admin_feature_overrides_json TEXT NOT NULL DEFAULT '{}',
       couple_feature_toggles_json TEXT NOT NULL DEFAULT '{}',
       gating_config_json TEXT NOT NULL DEFAULT '${DEFAULT_GATING_JSON}',
-      status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'SUSPENDED')),
+      status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('PENDING', 'ACTIVE', 'SUSPENDED')),
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -239,4 +247,88 @@ export function applySchema(db: DatabaseSync): void {
     CREATE INDEX IF NOT EXISTS idx_passes_tenant_rsvp ON entrance_passes(tenant_id, rsvp_id, member_index);
     CREATE INDEX IF NOT EXISTS idx_passes_tenant_guest ON entrance_passes(tenant_id, guest_id);
   `);
+
+  // Ensure new columns exist on older SQLite databases
+  const cols = db.prepare(`PRAGMA table_info(tenants)`).all() as Array<{ name: string }>;
+  const colSet = new Set(cols.map((c) => c.name));
+  const extraCols: Array<[string, string]> = [
+    ['wedding_time', "TEXT NOT NULL DEFAULT ''"],
+    ['venue_name', "TEXT NOT NULL DEFAULT ''"],
+    ['venue_address', "TEXT NOT NULL DEFAULT ''"],
+    ['map_url', "TEXT NOT NULL DEFAULT ''"],
+    ['latitude', 'REAL'],
+    ['longitude', 'REAL'],
+    ['hero_image_url', "TEXT NOT NULL DEFAULT ''"],
+    ['groom_image_url', "TEXT NOT NULL DEFAULT ''"],
+    ['bride_image_url', "TEXT NOT NULL DEFAULT ''"],
+  ];
+  for (const [colName, colDef] of extraCols) {
+    if (!colSet.has(colName)) {
+      db.exec(`ALTER TABLE tenants ADD COLUMN ${colName} ${colDef}`);
+    }
+  }
+
+  // Migrate legacy CHECK constraints on tenants (theme_preset enum / status without PENDING)
+  const ddlRow = db.prepare(`SELECT sql FROM sqlite_master WHERE type='table' AND name='tenants'`).get() as { sql?: string } | undefined;
+  if (ddlRow?.sql && (ddlRow.sql.includes("CHECK (theme_preset IN") || !ddlRow.sql.includes("'PENDING'"))) {
+    db.exec(`
+      PRAGMA foreign_keys = OFF;
+      CREATE TABLE tenants_new (
+        id TEXT PRIMARY KEY,
+        slug TEXT NOT NULL UNIQUE,
+        title TEXT NOT NULL,
+        groom_name TEXT NOT NULL,
+        bride_name TEXT NOT NULL,
+        wedding_date TEXT NOT NULL DEFAULT '',
+        wedding_time TEXT NOT NULL DEFAULT '',
+        city TEXT NOT NULL DEFAULT '',
+        venue_name TEXT NOT NULL DEFAULT '',
+        venue_address TEXT NOT NULL DEFAULT '',
+        map_url TEXT NOT NULL DEFAULT '',
+        latitude REAL,
+        longitude REAL,
+        hero_image_url TEXT NOT NULL DEFAULT '',
+        groom_image_url TEXT NOT NULL DEFAULT '',
+        bride_image_url TEXT NOT NULL DEFAULT '',
+        theme_preset TEXT NOT NULL DEFAULT 'ROYAL_MAROON',
+        reveal_style TEXT NOT NULL DEFAULT 'CURTAIN' CHECK (reveal_style IN ('CURTAIN', 'ENVELOPE', 'NONE')),
+        music_enabled INTEGER NOT NULL DEFAULT 0 CHECK (music_enabled IN (0, 1)),
+        music_url TEXT,
+        hashtag TEXT NOT NULL DEFAULT '',
+        blessing_text TEXT NOT NULL DEFAULT '',
+        hero_subtitle TEXT NOT NULL DEFAULT '',
+        story_text TEXT NOT NULL DEFAULT '',
+        groom_bio TEXT NOT NULL DEFAULT '',
+        groom_photo_media_id TEXT REFERENCES media_assets(id) ON DELETE SET NULL,
+        bride_bio TEXT NOT NULL DEFAULT '',
+        bride_photo_media_id TEXT REFERENCES media_assets(id) ON DELETE SET NULL,
+        plan_id TEXT NOT NULL REFERENCES subscription_plans(id) ON DELETE RESTRICT,
+        admin_feature_overrides_json TEXT NOT NULL DEFAULT '{}',
+        couple_feature_toggles_json TEXT NOT NULL DEFAULT '{}',
+        gating_config_json TEXT NOT NULL DEFAULT '${DEFAULT_GATING_JSON}',
+        status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('PENDING', 'ACTIVE', 'SUSPENDED')),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      INSERT INTO tenants_new (
+        id, slug, title, groom_name, bride_name, wedding_date, wedding_time, city,
+        venue_name, venue_address, map_url, latitude, longitude, hero_image_url, groom_image_url, bride_image_url,
+        theme_preset, reveal_style, music_enabled, music_url, hashtag, blessing_text, hero_subtitle, story_text,
+        groom_bio, groom_photo_media_id, bride_bio, bride_photo_media_id, plan_id,
+        admin_feature_overrides_json, couple_feature_toggles_json, gating_config_json, status, created_at, updated_at
+      )
+      SELECT
+        id, slug, title, groom_name, bride_name, wedding_date, wedding_time, city,
+        venue_name, venue_address, map_url, latitude, longitude, hero_image_url, groom_image_url, bride_image_url,
+        theme_preset, reveal_style, music_enabled, music_url, hashtag, blessing_text, hero_subtitle, story_text,
+        groom_bio, groom_photo_media_id, bride_bio, bride_photo_media_id, plan_id,
+        admin_feature_overrides_json, couple_feature_toggles_json, gating_config_json, status, created_at, updated_at
+      FROM tenants;
+      DROP TABLE tenants;
+      ALTER TABLE tenants_new RENAME TO tenants;
+      CREATE INDEX IF NOT EXISTS idx_tenants_plan_id ON tenants(plan_id);
+      CREATE INDEX IF NOT EXISTS idx_tenants_status ON tenants(status);
+      PRAGMA foreign_keys = ON;
+    `);
+  }
 }

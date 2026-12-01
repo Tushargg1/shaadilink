@@ -17,14 +17,15 @@ export type UserRole = 'PLATFORM_ADMIN' | 'GROOM' | 'BRIDE' | 'SCANNER';
 export type SessionScope = 'PLATFORM' | 'COUPLE' | 'GUEST';
 export type SessionRole = UserRole | 'GUEST';
 
-export type TenantStatus = 'ACTIVE' | 'SUSPENDED';
+export type TenantStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED';
 
 export type ThemePreset =
   | 'ROYAL_MAROON'
   | 'MARIGOLD_DUSK'
   | 'KALYANA_MANDAPAM'
   | 'MIDNIGHT_NIKAH'
-  | 'MINIMALIST_IVORY';
+  | 'MINIMALIST_IVORY'
+  | (string & {});
 
 export type RevealStyle = 'CURTAIN' | 'ENVELOPE' | 'NONE';
 
@@ -120,7 +121,16 @@ export interface TenantDto {
   groomName: string;
   brideName: string;
   weddingDate: string;
+  weddingTime?: string;
   city: string;
+  venueName?: string;
+  venueAddress?: string;
+  mapUrl?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  heroImageUrl?: string;
+  groomImageUrl?: string;
+  brideImageUrl?: string;
   themePreset: ThemePreset;
   revealStyle: RevealStyle;
   musicEnabled: boolean;
@@ -149,7 +159,16 @@ export interface PublicTenantSummary {
   groomName: string;
   brideName: string;
   weddingDate: string;
+  weddingTime?: string;
   city: string;
+  venueName?: string;
+  venueAddress?: string;
+  mapUrl?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  heroImageUrl?: string;
+  groomImageUrl?: string;
+  brideImageUrl?: string;
   themePreset: ThemePreset;
   revealStyle: RevealStyle;
   musicEnabled: boolean;

@@ -29,10 +29,20 @@ export function MissingPieceThemeView({
   presetId,
   groomName = 'Baman',
   brideName = 'Priyanka',
+  venueName,
+  city,
+  mapUrl,
+  heroImageUrl,
 }: {
   presetId: string;
   groomName?: string;
   brideName?: string;
+  weddingDate?: string;
+  weddingTime?: string;
+  venueName?: string;
+  city?: string;
+  mapUrl?: string;
+  heroImageUrl?: string;
 }) {
   const item = MISSING_PIECE_MAP[presetId];
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -66,14 +76,27 @@ export function MissingPieceThemeView({
             changed = true;
           }
         }
+        const venueDisplay =
+          venueName && city && !venueName.includes(city)
+            ? `${venueName}, ${city}`
+            : venueName || city || 'Rambagh Palace, Jaipur';
         for (const v of MP_DEMO_VENUES) {
           const rv = new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
           if (rv.test(val)) {
-            val = val.replace(rv, 'Rambagh Palace, Jaipur');
+            val = val.replace(rv, venueDisplay);
             changed = true;
           }
         }
         if (changed) node.nodeValue = val;
+      }
+      if (mapUrl) {
+        doc.querySelectorAll('a[href*="maps.google"], a[href*="google.com/maps"]').forEach((a) => {
+          a.setAttribute('href', mapUrl);
+        });
+      }
+      if (heroImageUrl) {
+        const heroImg = doc.querySelector('img') as HTMLImageElement | null;
+        if (heroImg) heroImg.src = heroImageUrl;
       }
       doc.title = `${groomName} & ${brideName}`;
     } catch {

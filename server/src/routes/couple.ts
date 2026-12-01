@@ -51,14 +51,23 @@ const updateWeddingDetailsSchema = z.object({
   groomName: z.string().min(1).max(100).optional(),
   brideName: z.string().min(1).max(100).optional(),
   weddingDate: z.string().optional(),
+  weddingTime: z.string().optional(),
   city: z.string().optional(),
+  venueName: z.string().optional(),
+  venueAddress: z.string().optional(),
+  mapUrl: z.string().optional(),
+  latitude: z.number().nullable().optional(),
+  longitude: z.number().nullable().optional(),
+  heroImageUrl: z.string().optional(),
+  groomImageUrl: z.string().optional(),
+  brideImageUrl: z.string().optional(),
   hashtag: z.string().optional(),
   blessingText: z.string().optional(),
   heroSubtitle: z.string().optional(),
   storyText: z.string().optional(),
   groomBio: z.string().optional(),
   brideBio: z.string().optional(),
-  themePreset: z.enum(['ROYAL_MAROON', 'MARIGOLD_DUSK', 'KALYANA_MANDAPAM', 'MIDNIGHT_NIKAH', 'MINIMALIST_IVORY']).optional(),
+  themePreset: z.string().min(1).max(120).optional(),
   musicEnabled: z.boolean().optional(),
   musicUrl: z.string().url().nullable().optional(),
 });
@@ -174,7 +183,16 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     if (d.groomName !== undefined) { fields.push('groom_name=?'); vals.push(d.groomName); }
     if (d.brideName !== undefined) { fields.push('bride_name=?'); vals.push(d.brideName); }
     if (d.weddingDate !== undefined) { fields.push('wedding_date=?'); vals.push(d.weddingDate); }
+    if (d.weddingTime !== undefined) { fields.push('wedding_time=?'); vals.push(d.weddingTime); }
     if (d.city !== undefined) { fields.push('city=?'); vals.push(d.city); }
+    if (d.venueName !== undefined) { fields.push('venue_name=?'); vals.push(d.venueName); }
+    if (d.venueAddress !== undefined) { fields.push('venue_address=?'); vals.push(d.venueAddress); }
+    if (d.mapUrl !== undefined) { fields.push('map_url=?'); vals.push(d.mapUrl); }
+    if (d.latitude !== undefined) { fields.push('latitude=?'); vals.push(d.latitude); }
+    if (d.longitude !== undefined) { fields.push('longitude=?'); vals.push(d.longitude); }
+    if (d.heroImageUrl !== undefined) { fields.push('hero_image_url=?'); vals.push(d.heroImageUrl); }
+    if (d.groomImageUrl !== undefined) { fields.push('groom_image_url=?'); vals.push(d.groomImageUrl); }
+    if (d.brideImageUrl !== undefined) { fields.push('bride_image_url=?'); vals.push(d.brideImageUrl); }
     if (d.hashtag !== undefined) { fields.push('hashtag=?'); vals.push(d.hashtag); }
     if (d.blessingText !== undefined) { fields.push('blessing_text=?'); vals.push(d.blessingText); }
     if (d.heroSubtitle !== undefined) { fields.push('hero_subtitle=?'); vals.push(d.heroSubtitle); }

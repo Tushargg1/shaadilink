@@ -1,6 +1,17 @@
 import { THE_DIGITAL_YES_MAP } from '../lib/theDigitalYesCatalog';
 
-export function TheDigitalYesThemeView({ presetId }: { presetId: string }) {
+export function TheDigitalYesThemeView({
+  presetId,
+}: {
+  presetId: string;
+  groomName?: string;
+  brideName?: string;
+  weddingDate?: string;
+  weddingTime?: string;
+  venueName?: string;
+  city?: string;
+  heroImageUrl?: string;
+}) {
   const item = THE_DIGITAL_YES_MAP[presetId];
   if (!item) return null;
 

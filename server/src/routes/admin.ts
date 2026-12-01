@@ -26,11 +26,11 @@ const createTenantSchema = z.object({
   groomPassword: z.string().min(6),
   brideEmail: z.string().email(),
   bridePassword: z.string().min(6),
-  themePreset: z.enum(['ROYAL_MAROON','MARIGOLD_DUSK','KALYANA_MANDAPAM','MIDNIGHT_NIKAH','MINIMALIST_IVORY']).optional().default('ROYAL_MAROON'),
+  themePreset: z.string().min(1).max(120).optional().default('ROYAL_MAROON'),
 });
 
 const updateTenantStatusSchema = z.object({
-  status: z.enum(['ACTIVE','SUSPENDED']),
+  status: z.enum(['PENDING','ACTIVE','SUSPENDED']),
 });
 
 const updateFeatureOverridesSchema = z.object({

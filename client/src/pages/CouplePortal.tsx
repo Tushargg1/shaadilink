@@ -8,9 +8,12 @@ import {
   ExternalLink,
   Image as ImageIcon,
   LogOut,
+  MapPin,
   Plus,
+  Search,
   Settings,
   Trash2,
+  Upload,
   UserCheck,
   Users,
   Utensils,
@@ -23,6 +26,15 @@ import {
   type TenantBootstrapResponse,
 } from '@shared/types';
 import { ApiClientError, apiFetch, toTenantHref } from '../lib/api';
+import { TEMPLATES_DATA } from '../components/TemplateShowcase';
+
+function extractCoordsFromMapUrl(url: string): { lat: number; lng: number } | null {
+  const m = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || url.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+}
 
 type TabKey =
   | 'details'
@@ -61,13 +73,25 @@ export function CouplePortal({
   data: TenantBootstrapResponse;
   onAuthChange: () => Promise<void>;
 }) {
-  const tenant = data.tenant!;
+  const tenant = data.tenant;
   const coupleUser = data.auth.coupleUser;
 
+  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [regGroom, setRegGroom] = useState('');
+  const [regBride, setRegBride] = useState('');
+  const [regSlug, setRegSlug] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regDate, setRegDate] = useState('2026-12-11');
+  const [regCity, setRegCity] = useState('Jaipur');
+  const [regNotice, setRegNotice] = useState<string | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const [templateSearch, setTemplateSearch] = useState('');
+  const [templateCat, setTemplateCat] = useState('all');
 
   const [activeTab, setActiveTab] = useState<TabKey>('details');
   const [message, setMessage] = useState<string | null>(null);
@@ -93,6 +117,8 @@ export function CouplePortal({
   const [evtVenue, setEvtVenue] = useState('');
   const [evtAddress, setEvtAddress] = useState('');
   const [evtMapUrl, setEvtMapUrl] = useState('');
+  const [evtLat, setEvtLat] = useState('');
+  const [evtLng, setEvtLng] = useState('');
   const [evtDress, setEvtDress] = useState('');
   const [evtDesc, setEvtDesc] = useState('');
 
@@ -150,19 +176,74 @@ export function CouplePortal({
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
     setLoginError(null);
+    setRegNotice(null);
     setSubmitting(true);
     try {
-      await apiFetch('/api/auth/couple/login', {
+      const res = await apiFetch<{ user: any; tenantSlug?: string | null }>('/api/auth/couple/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
       setPassword('');
+      if (!tenant && res.tenantSlug) {
+        window.location.href = `/t/${res.tenantSlug}/couple`;
+        return;
+      }
       await onAuthChange();
     } catch (err) {
       setLoginError(err instanceof ApiClientError ? err.message : 'Login failed');
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleRegister(e: FormEvent) {
+    e.preventDefault();
+    setLoginError(null);
+    setRegNotice(null);
+    setSubmitting(true);
+    try {
+      const autoSlug = (regSlug || `${regGroom}-${regBride}`)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      const res = await apiFetch<{ message: string; slug: string }>('/api/auth/couple/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          groomName: regGroom.trim(),
+          brideName: regBride.trim(),
+          slug: autoSlug,
+          email: regEmail.trim(),
+          password: regPassword,
+          weddingDate: regDate,
+          city: regCity.trim(),
+        }),
+      });
+      setRegNotice(`${res.message} Your wedding URL will be /t/${res.slug}.`);
+      setRegPassword('');
+      setAuthTab('login');
+      setEmail(regEmail.trim());
+    } catch (err) {
+      setLoginError(err instanceof ApiClientError ? err.message : 'Registration failed');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleUploadDetailImage(
+    field: 'hero_image_url' | 'groom_image_url' | 'bride_image_url',
+    file: File,
+  ) {
+    setError(null);
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('bucket', 'MAIN_GALLERY');
+    fd.append('caption', field);
+    const res = await apiFetch<{ url: string }>('/api/couple/media/upload', {
+      method: 'POST',
+      body: fd,
+    });
+    setDetails((prev: any) => ({ ...prev, [field]: res.url }));
+    setMessage('Image uploaded! Click Save Wedding Details to apply.');
   }
 
   async function handleLogout() {
@@ -185,7 +266,16 @@ export function CouplePortal({
         groomName: details.groom_name,
         brideName: details.bride_name,
         weddingDate: details.wedding_date,
+        weddingTime: details.wedding_time || '',
         city: details.city,
+        venueName: details.venue_name || '',
+        venueAddress: details.venue_address || '',
+        mapUrl: details.map_url || '',
+        latitude: details.latitude !== '' && details.latitude !== null && details.latitude !== undefined ? Number(details.latitude) : null,
+        longitude: details.longitude !== '' && details.longitude !== null && details.longitude !== undefined ? Number(details.longitude) : null,
+        heroImageUrl: details.hero_image_url || '',
+        groomImageUrl: details.groom_image_url || '',
+        brideImageUrl: details.bride_image_url || '',
         hashtag: details.hashtag,
         blessingText: details.blessing_text,
         heroSubtitle: details.hero_subtitle,
@@ -215,6 +305,8 @@ export function CouplePortal({
         venueName: evtVenue,
         venueAddress: evtAddress,
         mapUrl: evtMapUrl,
+        latitude: evtLat ? Number(evtLat) : null,
+        longitude: evtLng ? Number(evtLng) : null,
         dressCode: evtDress,
         description: evtDesc,
         sortOrder: events.length + 1,
@@ -400,59 +492,142 @@ export function CouplePortal({
     await onAuthChange();
   }
 
-  if (!coupleUser) {
+  if (!coupleUser || !tenant) {
     return (
-      <div className="min-h-screen bg-stone-50 px-6 py-12">
-        <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+      <div className="min-h-screen bg-[#FAF7F2] px-6 py-12">
+        <div className="mx-auto max-w-lg rounded-2xl border border-[#E6DDD0] bg-white p-8 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
               <span className="text-xs font-semibold uppercase tracking-widest text-rose-800">
-                {tenant.slug}.wedding.com
+                {tenant ? `${tenant.slug}.wedding.com` : 'ShaadiLink Couple Studio'}
               </span>
               <h1 className="mt-1 text-xl font-bold text-stone-900">
-                Groom &amp; Bride Portal Login
+                {authTab === 'login' ? 'Couple Portal Login' : 'Register Your Wedding Site'}
               </h1>
             </div>
-            <Link to={toTenantHref('/')} className="text-sm font-medium text-rose-800 hover:underline">
-              View Card
+            <Link
+              to={tenant ? toTenantHref('/') : '/'}
+              className="text-sm font-medium text-rose-800 hover:underline"
+            >
+              {tenant ? 'View Card' : 'Home'}
             </Link>
           </div>
 
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            {loginError && (
-              <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-                {loginError}
-              </div>
-            )}
-            <div>
-              <label className="block text-sm font-medium text-stone-700">Groom or Bride Email</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={`groom@${tenant.slug}.in or bride@${tenant.slug}.in`}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-stone-700">Password</label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              />
-            </div>
+          <div className="mt-5 flex rounded-xl bg-stone-100 p-1">
             <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-lg bg-rose-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800"
+              type="button"
+              onClick={() => { setAuthTab('login'); setLoginError(null); }}
+              className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${
+                authTab === 'login' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
+              }`}
             >
-              {submitting ? 'Signing in...' : 'Sign In to Couple Studio'}
+              Sign In (Approved Couples)
             </button>
-          </form>
+            <button
+              type="button"
+              onClick={() => { setAuthTab('register'); setLoginError(null); }}
+              className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${
+                authTab === 'register' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
+              }`}
+            >
+              Register New Couple
+            </button>
+          </div>
+
+          {regNotice && (
+            <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              {regNotice}
+            </div>
+          )}
+          {loginError && (
+            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {loginError}
+            </div>
+          )}
+
+          {authTab === 'login' ? (
+            <form onSubmit={handleLogin} className="mt-5 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-stone-700">Couple Email</label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={tenant ? `groom@${tenant.slug}.in` : 'you@example.com'}
+                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700">Password</label>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full rounded-lg bg-rose-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800"
+              >
+                {submitting ? 'Signing in...' : 'Sign In to Couple Studio'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleRegister} className="mt-5 space-y-3.5">
+              <p className="text-xs text-stone-600">
+                Submit your couple details for Admin approval. Once approved, you can log in, pick any of our 236+ templates, and customize all names, images, venue, date, time, and location pin.
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Groom Name</label>
+                  <input required value={regGroom} onChange={(e) => setRegGroom(e.target.value)} placeholder="Baman" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Bride Name</label>
+                  <input required value={regBride} onChange={(e) => setRegBride(e.target.value)} placeholder="Priyanka" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Desired Wedding Site Slug</label>
+                <input
+                  required
+                  value={regSlug || (regGroom && regBride ? `${regGroom}-${regBride}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '')}
+                  onChange={(e) => setRegSlug(e.target.value)}
+                  placeholder="baman-priyanka"
+                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Wedding Date</label>
+                  <input type="date" value={regDate} onChange={(e) => setRegDate(e.target.value)} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">City</label>
+                  <input value={regCity} onChange={(e) => setRegCity(e.target.value)} placeholder="Jaipur" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Email</label>
+                <input type="email" required value={regEmail} onChange={(e) => setRegEmail(e.target.value)} placeholder="couple@example.com" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Password (min 6 chars)</label>
+                <input type="password" required minLength={6} value={regPassword} onChange={(e) => setRegPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full rounded-lg bg-rose-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800"
+              >
+                {submitting ? 'Submitting...' : 'Request Admin Approval'}
+              </button>
+            </form>
+          )}
         </div>
       </div>
     );
@@ -543,52 +718,246 @@ export function CouplePortal({
           </div>
         )}
 
-        {/* TAB 1: DETAILS */}
+        {/* TAB 1: DETAILS & TEMPLATE */}
         {activeTab === 'details' && details && (
-          <form onSubmit={handleSaveDetails} className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
-            <h2 className="text-lg font-bold text-stone-900">Customize Wedding Invitation</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div>
-                <label className="block text-xs font-medium text-stone-700">Invitation Title</label>
-                <input value={details.title} onChange={(e) => setDetails({ ...details, title: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+          <form onSubmit={handleSaveDetails} className="space-y-6">
+            {/* Template Picker */}
+            <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-stone-900">1. Choose Your Wedding Template</h2>
+                  <p className="text-xs text-stone-500">
+                    Selected: <span className="font-semibold text-rose-900">{details.theme_preset}</span>
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-stone-400" />
+                    <input
+                      value={templateSearch}
+                      onChange={(e) => setTemplateSearch(e.target.value)}
+                      placeholder="Search 236+ templates..."
+                      className="rounded-lg border border-stone-300 pl-8 pr-3 py-1.5 text-xs"
+                    />
+                  </div>
+                  <select
+                    value={templateCat}
+                    onChange={(e) => setTemplateCat(e.target.value)}
+                    className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
+                  >
+                    <option value="all">All Categories</option>
+                    <option value="traditional">Traditional</option>
+                    <option value="modern">Modern</option>
+                    <option value="onthelist-wedding">Interactive 3D &amp; Luxury</option>
+                    <option value="webgency">Editorial &amp; Classic</option>
+                    <option value="missingpiece">Bespoke Studio</option>
+                    <option value="tdy-wedding">Digital Cards</option>
+                    <option value="zareqia">Royal &amp; Heritage</option>
+                    <option value="aika-book">Storybook</option>
+                  </select>
+                </div>
               </div>
-              <div>
-                <label className="block text-xs font-medium text-stone-700">Theme Preset</label>
-                <select value={details.theme_preset} onChange={(e) => setDetails({ ...details, theme_preset: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
-                  <option value="ROYAL_MAROON">Royal Maroon &amp; Gold</option>
-                  <option value="MARIGOLD_DUSK">Marigold Dusk</option>
-                  <option value="KALYANA_MANDAPAM">Kalyana Mandapam</option>
-                  <option value="MIDNIGHT_NIKAH">Midnight Nikah</option>
-                  <option value="MINIMALIST_IVORY">Minimalist Ivory</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-stone-700">Groom Name</label>
-                <input value={details.groom_name} onChange={(e) => setDetails({ ...details, groom_name: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-stone-700">Bride Name</label>
-                <input value={details.bride_name} onChange={(e) => setDetails({ ...details, bride_name: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-stone-700">Wedding Date</label>
-                <input type="date" value={details.wedding_date} onChange={(e) => setDetails({ ...details, wedding_date: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-stone-700">City</label>
-                <input value={details.city} onChange={(e) => setDetails({ ...details, city: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-xs font-medium text-stone-700">Blessing Text</label>
-                <input value={details.blessing_text} onChange={(e) => setDetails({ ...details, blessing_text: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-xs font-medium text-stone-700">Our Story</label>
-                <textarea rows={3} value={details.story_text} onChange={(e) => setDetails({ ...details, story_text: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+
+              <div className="grid max-h-72 grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {TEMPLATES_DATA.filter((t) => {
+                  const matchCat = templateCat === 'all' || t.category === templateCat;
+                  const q = templateSearch.trim().toLowerCase();
+                  const matchQ = !q || t.name.toLowerCase().includes(q) || t.slug.toLowerCase().includes(q) || t.categoryLabel.toLowerCase().includes(q);
+                  return matchCat && matchQ;
+                }).map((tpl) => {
+                  const isSelected = details.theme_preset === tpl.slug;
+                  return (
+                    <button
+                      key={tpl.slug}
+                      type="button"
+                      onClick={() => setDetails({ ...details, theme_preset: tpl.slug })}
+                      className={`group overflow-hidden rounded-xl border text-left transition ${
+                        isSelected
+                          ? 'border-rose-800 ring-2 ring-rose-700/30 bg-rose-50/40'
+                          : 'border-stone-200 hover:border-amber-400 bg-white'
+                      }`}
+                    >
+                      <div className="aspect-[9/12] w-full overflow-hidden bg-stone-100">
+                        <img
+                          src={tpl.screen1}
+                          alt={tpl.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="p-2">
+                        <div className="truncate text-xs font-semibold text-stone-900">{tpl.name}</div>
+                        <div className="truncate text-[10px] text-stone-500">{tpl.categoryLabel}</div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-            <button type="submit" className="rounded-lg bg-rose-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-800">
-              Save Wedding Details
+
+            {/* Names, Date, Time, Venue & Location Mark */}
+            <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+              <h2 className="text-lg font-bold text-stone-900">2. Names, Date, Time, Venue &amp; Location Mark</h2>
+              <div className="grid gap-4 md:grid-cols-3">
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Invitation Title</label>
+                  <input value={details.title || ''} onChange={(e) => setDetails({ ...details, title: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Groom Name</label>
+                  <input value={details.groom_name || ''} onChange={(e) => setDetails({ ...details, groom_name: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Bride Name</label>
+                  <input value={details.bride_name || ''} onChange={(e) => setDetails({ ...details, bride_name: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Wedding Date</label>
+                  <input type="date" value={details.wedding_date || ''} onChange={(e) => setDetails({ ...details, wedding_date: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Wedding Time</label>
+                  <input type="time" value={details.wedding_time || ''} onChange={(e) => setDetails({ ...details, wedding_time: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">City</label>
+                  <input value={details.city || ''} onChange={(e) => setDetails({ ...details, city: e.target.value })} placeholder="Jaipur" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Venue Name</label>
+                  <input value={details.venue_name || ''} onChange={(e) => setDetails({ ...details, venue_name: e.target.value })} placeholder="Rambagh Palace" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-stone-700">Venue Address</label>
+                  <input value={details.venue_address || ''} onChange={(e) => setDetails({ ...details, venue_address: e.target.value })} placeholder="Bhawani Singh Road, Jaipur, Rajasthan 302005" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div className="md:col-span-3 grid gap-3 rounded-xl border border-stone-200 bg-stone-50 p-4 md:grid-cols-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-medium text-stone-700">Google Maps Link</label>
+                    <div className="mt-1 flex gap-2">
+                      <input
+                        value={details.map_url || ''}
+                        onChange={(e) => setDetails({ ...details, map_url: e.target.value })}
+                        placeholder="https://maps.google.com/?q=26.8981,75.8079"
+                        className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const c = extractCoordsFromMapUrl(details.map_url || '');
+                          if (c) setDetails({ ...details, latitude: c.lat, longitude: c.lng });
+                        }}
+                        className="shrink-0 rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100"
+                      >
+                        Extract Pin
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-700">Location Mark Lat</label>
+                    <input
+                      type="number"
+                      step="any"
+                      value={details.latitude ?? ''}
+                      onChange={(e) => setDetails({ ...details, latitude: e.target.value })}
+                      placeholder="26.8981"
+                      className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-700">Location Mark Lng</label>
+                    <div className="mt-1 flex gap-1.5">
+                      <input
+                        type="number"
+                        step="any"
+                        value={details.longitude ?? ''}
+                        onChange={(e) => setDetails({ ...details, longitude: e.target.value })}
+                        placeholder="75.8079"
+                        className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
+                      />
+                      <button
+                        type="button"
+                        title="Use current GPS location"
+                        onClick={() => {
+                          navigator.geolocation?.getCurrentPosition((pos) => {
+                            const lat = Number(pos.coords.latitude.toFixed(6));
+                            const lng = Number(pos.coords.longitude.toFixed(6));
+                            setDetails({
+                              ...details,
+                              latitude: lat,
+                              longitude: lng,
+                              map_url: details.map_url || `https://maps.google.com/?q=${lat},${lng}`,
+                            });
+                          });
+                        }}
+                        className="shrink-0 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-rose-800 hover:bg-rose-100"
+                      >
+                        <MapPin className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Hashtag</label>
+                  <input value={details.hashtag || ''} onChange={(e) => setDetails({ ...details, hashtag: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-stone-700">Blessing Text</label>
+                  <input value={details.blessing_text || ''} onChange={(e) => setDetails({ ...details, blessing_text: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div className="md:col-span-3">
+                  <label className="block text-xs font-medium text-stone-700">Our Story</label>
+                  <textarea rows={3} value={details.story_text || ''} onChange={(e) => setDetails({ ...details, story_text: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+              </div>
+            </div>
+
+            {/* Couple & Hero Images */}
+            <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+              <h2 className="text-lg font-bold text-stone-900">3. Wedding Images (Hero Cover, Groom &amp; Bride Photos)</h2>
+              <div className="grid gap-4 md:grid-cols-3">
+                {(
+                  [
+                    { key: 'hero_image_url', label: 'Hero / Cover Image' },
+                    { key: 'groom_image_url', label: 'Groom Photo' },
+                    { key: 'bride_image_url', label: 'Bride Photo' },
+                  ] as const
+                ).map((item) => (
+                  <div key={item.key} className="rounded-xl border border-stone-200 p-3.5 space-y-2.5">
+                    <label className="block text-xs font-semibold text-stone-700">{item.label}</label>
+                    {details[item.key] && (
+                      <img
+                        src={details[item.key]}
+                        alt={item.label}
+                        className="h-32 w-full rounded-lg object-cover border border-stone-100"
+                      />
+                    )}
+                    <input
+                      value={details[item.key] || ''}
+                      onChange={(e) => setDetails({ ...details, [item.key]: e.target.value })}
+                      placeholder="Paste image URL or upload below"
+                      className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
+                    />
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100">
+                      <Upload className="h-3.5 w-3.5" />
+                      Upload Photo
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void handleUploadDetailImage(item.key, f);
+                        }}
+                      />
+                    </label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <button type="submit" className="rounded-xl bg-rose-900 px-6 py-3 text-sm font-semibold text-white hover:bg-rose-800 shadow-sm">
+              Save All Wedding Details &amp; Template
             </button>
           </form>
         )}
@@ -649,6 +1018,14 @@ export function CouplePortal({
                 <div>
                   <label className="block text-xs font-medium text-stone-700">Google Maps URL</label>
                   <input value={evtMapUrl} onChange={(e) => setEvtMapUrl(e.target.value)} placeholder="https://maps.google.com/?q=..." className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Location Mark Lat</label>
+                  <input type="number" step="any" value={evtLat} onChange={(e) => setEvtLat(e.target.value)} placeholder="26.8981" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Location Mark Lng</label>
+                  <input type="number" step="any" value={evtLng} onChange={(e) => setEvtLng(e.target.value)} placeholder="75.8079" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
                 </div>
                 <div className="md:col-span-3">
                   <label className="block text-xs font-medium text-stone-700">Description</label>

@@ -58,7 +58,16 @@ interface OnTheListThemeViewProps {
   groomName: string;
   brideName: string;
   weddingDate?: string;
+  weddingTime?: string;
   city?: string;
+  venueName?: string;
+  venueAddress?: string;
+  mapUrl?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  heroImageUrl?: string;
+  groomImageUrl?: string;
+  brideImageUrl?: string;
 }
 
 function cleanFirstName(full: string): string {
@@ -66,10 +75,26 @@ function cleanFirstName(full: string): string {
   return cleaned.split(/\s+/)[0] || full;
 }
 
+function formatDotDate(isoDate?: string): string | null {
+  if (!isoDate) return null;
+  const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  return `${m[3]}.${m[2]}.${m[1]}`;
+}
+
 export function OnTheListThemeView({
   presetId,
   groomName,
   brideName,
+  weddingDate,
+  weddingTime,
+  city,
+  venueName,
+  venueAddress,
+  mapUrl,
+  latitude,
+  longitude,
+  heroImageUrl,
 }: OnTheListThemeViewProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
@@ -88,6 +113,12 @@ export function OnTheListThemeView({
       if (!first || !second) return;
 
       const [demoA, demoB] = pair;
+      const venueDisplay =
+        venueName && city && !venueName.includes(city)
+          ? `${venueName}, ${city}`
+          : venueName || city || 'Rambagh Palace, Jaipur';
+      const dotDate = formatDotDate(weddingDate);
+
       const replaceInTextNodes = (root: Node) => {
         const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         const nodes: Text[] = [];
@@ -110,12 +141,21 @@ export function OnTheListThemeView({
             val = val.split(demoB).join(second);
             changed = true;
           }
-          // Unify venue/city to Rambagh Palace, Jaipur
+          if (dotDate && /\b14\.02\.2027\b/.test(val)) {
+            val = val.replace(/\b14\.02\.2027\b/g, dotDate);
+            changed = true;
+          }
+          if (weddingTime && /\b18:30\b/.test(val)) {
+            val = val.replace(/\b18:30\b/g, weddingTime);
+            changed = true;
+          }
           for (const v of [
             'Château de Tourreau',
             'Sarrians · France',
             'Lake Como',
             'Abu Dhabi',
+            'Rambagh Palace, Jaipur',
+            'Rambagh Palace',
             'Jaipur',
             'Lake Pichola',
             'Hartwell Hall',
@@ -123,7 +163,7 @@ export function OnTheListThemeView({
             'The Glass Atelier',
           ]) {
             if (val.includes(v)) {
-              val = val.split(v).join('Rambagh Palace, Jaipur');
+              val = val.split(v).join(venueDisplay);
               changed = true;
             }
           }
@@ -135,6 +175,39 @@ export function OnTheListThemeView({
 
       replaceInTextNodes(doc.body);
       doc.title = `${first} & ${second}`;
+
+      // Update map links if couple provided mapUrl or coordinates
+      const resolvedMapHref =
+        mapUrl ||
+        (latitude != null && longitude != null
+          ? `https://maps.google.com/?q=${latitude},${longitude}`
+          : '');
+      if (resolvedMapHref) {
+        doc.querySelectorAll('a[href*="maps.google"], a[href*="google.com/maps"], a[href*="maps.apple"]').forEach((a) => {
+          a.setAttribute('href', resolvedMapHref);
+        });
+      }
+
+      // Update EVENT object if present on iframe window
+      const win = iframe.contentWindow as any;
+      if (win?.EVENT) {
+        win.EVENT.title = `${first} & ${second} wedding`;
+        win.EVENT.place = venueAddress ? `${venueDisplay}, ${venueAddress}` : venueDisplay;
+        if (latitude != null && longitude != null) {
+          win.EVENT.map = `${latitude},${longitude}`;
+        }
+        if (weddingDate) {
+          win.EVENT.start = `${weddingDate}T${weddingTime || '18:30'}:00`;
+        }
+      }
+
+      // Update primary hero photo if couple uploaded/set heroImageUrl
+      if (heroImageUrl) {
+        const heroImg = doc.querySelector('.hero img, .first img, main img') as HTMLImageElement | null;
+        if (heroImg && !heroImg.src.includes('seal') && !heroImg.src.includes('lace')) {
+          heroImg.src = heroImageUrl;
+        }
+      }
     } catch {
       // ignore cross-frame edge cases
     }
@@ -143,7 +216,7 @@ export function OnTheListThemeView({
   useEffect(() => {
     const t = setTimeout(hydrateIframe, 600);
     return () => clearTimeout(t);
-  }, [presetId, groomName, brideName]);
+  }, [presetId, groomName, brideName, weddingDate, weddingTime, city, venueName, venueAddress, mapUrl, latitude, longitude, heroImageUrl]);
 
   return (
     <iframe

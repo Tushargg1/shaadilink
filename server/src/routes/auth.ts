@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
@@ -7,11 +8,26 @@ import {
   COUPLE_COOKIE_NAME,
   createSession,
   guestCookieName,
+  hashPassword,
   mapUserRowToDto,
   PLATFORM_COOKIE_NAME,
   revokeSessionByToken,
   verifyPassword,
 } from '../middleware/auth.js';
+
+const coupleRegisterSchema = z.object({
+  groomName: z.string().trim().min(1).max(100),
+  brideName: z.string().trim().min(1).max(100),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/, 'Slug must be 3-50 lowercase letters, numbers, or hyphens'),
+  email: z.string().trim().email(),
+  password: z.string().min(6).max(100),
+  weddingDate: z.string().optional().default(''),
+  city: z.string().optional().default(''),
+});
 
 const loginBodySchema = z.object({
   email: z.string().trim().email(),
@@ -94,15 +110,67 @@ export function createAuthRouter(db: DatabaseSync): Router {
     res.json({ user: mapUserRowToDto(row) });
   });
 
-  router.post('/auth/couple/login', (req, res) => {
-    if (!req.tenantCtx) {
+  router.post('/auth/couple/register', (req, res) => {
+    const parsed = coupleRegisterSchema.safeParse(req.body);
+    if (!parsed.success) {
       res.status(400).json({
-        error: 'TENANT_REQUIRED',
-        message: 'Couple login requires a couple wedding site context',
+        error: 'VALIDATION_ERROR',
+        message: parsed.error.issues[0]?.message || 'Invalid registration details',
+        details: parsed.error.flatten(),
       });
       return;
     }
 
+    const d = parsed.data;
+    const existingSlug = db.prepare(`SELECT id FROM tenants WHERE slug = ?`).get(d.slug);
+    if (existingSlug) {
+      res.status(409).json({ error: 'SLUG_TAKEN', message: 'This wedding URL slug is already taken. Please choose another.' });
+      return;
+    }
+    const existingEmail = db.prepare(`SELECT id FROM users WHERE LOWER(email) = LOWER(?)`).get(d.email);
+    if (existingEmail) {
+      res.status(409).json({ error: 'EMAIL_TAKEN', message: 'An account with this email already exists.' });
+      return;
+    }
+
+    const defaultPlan = (db.prepare(`SELECT id FROM subscription_plans WHERE is_active=1 ORDER BY price_inr DESC LIMIT 1`).get() as { id: string } | undefined);
+    if (!defaultPlan) {
+      res.status(500).json({ error: 'NO_PLAN', message: 'No active subscription plan available' });
+      return;
+    }
+
+    const tenantId = `ten_${crypto.randomUUID().replace(/-/g, '')}`;
+    const userId = `usr_${crypto.randomUUID().replace(/-/g, '')}`;
+    const now = new Date().toISOString();
+    const title = `${d.groomName} & ${d.brideName} — Shubh Vivah`;
+    const hashtag = `#${d.groomName.split(/\s+/)[0]}Ki${d.brideName.split(/\s+/)[0]}`;
+
+    db.prepare(`
+      INSERT INTO tenants (
+        id, slug, title, groom_name, bride_name, wedding_date, city,
+        theme_preset, reveal_style, music_enabled, music_url,
+        hashtag, blessing_text, hero_subtitle, story_text,
+        groom_bio, bride_bio, plan_id, status, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, 'ROYAL_MAROON', 'CURTAIN', 0, NULL, ?, '', '', '', '', '', ?, 'PENDING', ?, ?)
+    `).run(
+      tenantId, d.slug, title, d.groomName, d.brideName, d.weddingDate, d.city,
+      hashtag, defaultPlan.id, now, now
+    );
+
+    db.prepare(`
+      INSERT INTO users (id, tenant_id, email, name, role, password_hash, is_active, created_at)
+      VALUES (?, ?, ?, ?, 'GROOM', ?, 1, ?)
+    `).run(userId, tenantId, d.email, d.groomName, hashPassword(d.password), now);
+
+    res.status(201).json({
+      ok: true,
+      slug: d.slug,
+      status: 'PENDING',
+      message: 'Registration submitted! Once approved by the admin, you can log in, choose your template, and fill in all wedding details.',
+    });
+  });
+
+  router.post('/auth/couple/login', (req, res) => {
     const parsed = loginBodySchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -112,13 +180,47 @@ export function createAuthRouter(db: DatabaseSync): Router {
       return;
     }
 
-    const tenantId = req.tenantCtx.tenant.id;
-    const row = findCoupleUserStmt.get(tenantId, parsed.data.email) as
-      | UserAuthRow
-      | undefined;
+    let tenantId = req.tenantCtx?.tenant.id ?? null;
+    let tenantSlug = req.tenantCtx?.tenant.slug ?? null;
+    let row: UserAuthRow | undefined;
+
+    if (tenantId) {
+      row = findCoupleUserStmt.get(tenantId, parsed.data.email) as UserAuthRow | undefined;
+    } else {
+      const globalRow = db.prepare(`
+        SELECT u.id, u.tenant_id, u.email, u.name, u.role, u.password_hash, u.is_active, u.created_at,
+               t.slug AS t_slug, t.status AS t_status
+        FROM users u
+        JOIN tenants t ON t.id = u.tenant_id
+        WHERE LOWER(u.email) = LOWER(?)
+          AND u.role IN ('GROOM', 'BRIDE', 'SCANNER')
+        LIMIT 1
+      `).get(parsed.data.email) as (UserAuthRow & { t_slug: string; t_status: string }) | undefined;
+
+      if (globalRow) {
+        if (globalRow.t_status === 'PENDING') {
+          res.status(403).json({
+            error: 'PENDING_APPROVAL',
+            message: 'Your couple account is pending admin approval. Once approved, you can log in, choose your template, and fill in all details.',
+          });
+          return;
+        }
+        if (globalRow.t_status === 'SUSPENDED') {
+          res.status(403).json({
+            error: 'TENANT_SUSPENDED',
+            message: 'Your wedding site has been suspended. Please contact support.',
+          });
+          return;
+        }
+        row = globalRow;
+        tenantId = globalRow.tenant_id;
+        tenantSlug = globalRow.t_slug;
+      }
+    }
 
     if (
       !row ||
+      !tenantId ||
       row.is_active !== 1 ||
       !verifyPassword(parsed.data.password, row.password_hash)
     ) {
@@ -140,7 +242,7 @@ export function createAuthRouter(db: DatabaseSync): Router {
       buildSessionCookieOptions(req, ttlMs),
     );
 
-    res.json({ user: mapUserRowToDto(row) });
+    res.json({ user: mapUserRowToDto(row), tenantSlug });
   });
 
   router.post('/auth/logout', (req, res) => {

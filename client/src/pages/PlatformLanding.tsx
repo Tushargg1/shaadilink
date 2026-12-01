@@ -77,7 +77,7 @@ export function PlatformLanding() {
                 <ArrowRight className="h-4 w-4" />
               </a>
               <Link
-                to="/t/annu-aman/couple/login"
+                to="/couple"
                 className="rounded-xl border border-[#D8CFC2] bg-white px-5 py-3.5 text-sm font-semibold text-[#6E162B] hover:border-[#B88A44] hover:bg-[#FBF8F3] transition-colors"
               >
                 Couple Studio

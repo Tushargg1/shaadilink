@@ -55,7 +55,16 @@ interface TenantJoinRow {
   t_groom_name: string;
   t_bride_name: string;
   t_wedding_date: string;
+  t_wedding_time: string;
   t_city: string;
+  t_venue_name: string;
+  t_venue_address: string;
+  t_map_url: string;
+  t_latitude: number | null;
+  t_longitude: number | null;
+  t_hero_image_url: string;
+  t_groom_image_url: string;
+  t_bride_image_url: string;
   t_theme_preset: ThemePreset;
   t_reveal_style: RevealStyle;
   t_music_enabled: number;
@@ -232,7 +241,16 @@ function mapTenantJoinRow(row: TenantJoinRow): {
     groomName: row.t_groom_name,
     brideName: row.t_bride_name,
     weddingDate: row.t_wedding_date,
+    weddingTime: row.t_wedding_time || '',
     city: row.t_city,
+    venueName: row.t_venue_name || '',
+    venueAddress: row.t_venue_address || '',
+    mapUrl: row.t_map_url || '',
+    latitude: row.t_latitude ?? null,
+    longitude: row.t_longitude ?? null,
+    heroImageUrl: row.t_hero_image_url || '',
+    groomImageUrl: row.t_groom_image_url || '',
+    brideImageUrl: row.t_bride_image_url || '',
     themePreset: row.t_theme_preset,
     revealStyle: row.t_reveal_style,
     musicEnabled: row.t_music_enabled === 1,
@@ -265,7 +283,16 @@ export function toPublicTenantSummary(tenant: TenantDto): PublicTenantSummary {
     groomName: tenant.groomName,
     brideName: tenant.brideName,
     weddingDate: tenant.weddingDate,
+    weddingTime: tenant.weddingTime || '',
     city: tenant.city,
+    venueName: tenant.venueName || '',
+    venueAddress: tenant.venueAddress || '',
+    mapUrl: tenant.mapUrl || '',
+    latitude: tenant.latitude ?? null,
+    longitude: tenant.longitude ?? null,
+    heroImageUrl: tenant.heroImageUrl || '',
+    groomImageUrl: tenant.groomImageUrl || '',
+    brideImageUrl: tenant.brideImageUrl || '',
     themePreset: tenant.themePreset,
     revealStyle: tenant.revealStyle,
     musicEnabled: tenant.musicEnabled,
@@ -291,7 +318,16 @@ export function resolveTenant(db: DatabaseSync) {
       t.groom_name AS t_groom_name,
       t.bride_name AS t_bride_name,
       t.wedding_date AS t_wedding_date,
+      t.wedding_time AS t_wedding_time,
       t.city AS t_city,
+      t.venue_name AS t_venue_name,
+      t.venue_address AS t_venue_address,
+      t.map_url AS t_map_url,
+      t.latitude AS t_latitude,
+      t.longitude AS t_longitude,
+      t.hero_image_url AS t_hero_image_url,
+      t.groom_image_url AS t_groom_image_url,
+      t.bride_image_url AS t_bride_image_url,
       t.theme_preset AS t_theme_preset,
       t.reveal_style AS t_reveal_style,
       t.music_enabled AS t_music_enabled,
@@ -469,12 +505,15 @@ export function resolveTenant(db: DatabaseSync) {
       rewrittenPathname.startsWith('/admin/');
 
     if (row.t_status !== 'ACTIVE' && !isAdminExemptRoute) {
+      const isPending = row.t_status === 'PENDING';
       sendErrorResponse(
         res,
         isApi,
         403,
-        'TENANT_SUSPENDED',
-        `Wedding site "${resolvedSlug}" is currently suspended`,
+        isPending ? 'PENDING_APPROVAL' : 'TENANT_SUSPENDED',
+        isPending
+          ? `Wedding site "${resolvedSlug}" is pending admin approval. Once approved, you can log in to choose your template and fill in all details.`
+          : `Wedding site "${resolvedSlug}" is currently suspended`,
         { slug: resolvedSlug, status: row.t_status },
       );
       return;

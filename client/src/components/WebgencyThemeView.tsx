@@ -37,10 +37,18 @@ export function WebgencyThemeView({
   presetId,
   groomName,
   brideName,
+  venueName,
+  city,
+  heroImageUrl,
 }: {
   presetId: string;
   groomName: string;
   brideName: string;
+  weddingDate?: string;
+  weddingTime?: string;
+  venueName?: string;
+  city?: string;
+  heroImageUrl?: string;
 }) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const rawSlug = presetId.replace(/^wg-/, '');
@@ -80,13 +88,21 @@ export function WebgencyThemeView({
           val = val.split(demoB).join(second);
           changed = true;
         }
+        const venueDisplay =
+          venueName && city && !venueName.includes(city)
+            ? `${venueName}, ${city}`
+            : venueName || city || 'Rambagh Palace, Jaipur';
         for (const v of ['Château de Vaux-le-Vicomte, France', 'Central Park, New York', 'Mexico']) {
           if (val.includes(v)) {
-            val = val.split(v).join('Rambagh Palace, Jaipur');
+            val = val.split(v).join(venueDisplay);
             changed = true;
           }
         }
         if (changed) textNode.nodeValue = val;
+      }
+      if (heroImageUrl) {
+        const heroImg = doc.querySelector('img') as HTMLImageElement | null;
+        if (heroImg) heroImg.src = heroImageUrl;
       }
       doc.title = `${first} & ${second}`;
     } catch {

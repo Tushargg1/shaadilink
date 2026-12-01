@@ -86,14 +86,22 @@ export function WeddingSite({
   const [cardLocked, setCardLocked] = useState(false);
 
   // Active Wedding Template & Background Video Preset
+  const resolvePresetFromTenant = (preset: string) => {
+    if (!preset || preset === 'ROYAL_MAROON' || preset === 'MARIGOLD_DUSK' || preset === 'MIDNIGHT_NIKAH' || preset === 'MINIMALIST_IVORY') {
+      return 'diya-courtyard';
+    }
+    if (preset === 'KALYANA_MANDAPAM' || preset === 'EMERALD_DEVOTION') {
+      return 'balaji-temple';
+    }
+    return preset;
+  };
+
   const [activePresetId, setActivePresetId] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       const p = new URLSearchParams(window.location.search).get('theme');
       if (p) return p;
     }
-    const preset = tenant.themePreset || '';
-    if (preset === 'balaji-temple' || preset === 'EMERALD_DEVOTION') return 'balaji-temple';
-    return 'diya-courtyard';
+    return resolvePresetFromTenant(tenant.themePreset || '');
   });
 
   useEffect(() => {
@@ -104,12 +112,7 @@ export function WeddingSite({
         return;
       }
     }
-    const preset = tenant.themePreset || '';
-    if (preset === 'balaji-temple' || preset === 'EMERALD_DEVOTION') {
-      setActivePresetId('balaji-temple');
-    } else {
-      setActivePresetId('diya-courtyard');
-    }
+    setActivePresetId(resolvePresetFromTenant(tenant.themePreset || ''));
   }, [tenant.slug, tenant.themePreset]);
 
   // Royal Animation State
@@ -379,7 +382,16 @@ export function WeddingSite({
   const displayGroom = hasThemeOverride ? 'Baman' : tenant.groomName;
   const displayBride = hasThemeOverride ? 'Priyanka' : tenant.brideName;
   const displayDate = hasThemeOverride ? '2026-12-12' : tenant.weddingDate;
+  const displayTime = hasThemeOverride ? '19:00' : (tenant.weddingTime || '');
   const displayCity = hasThemeOverride ? 'Rambagh Palace, Jaipur' : tenant.city;
+  const displayVenue = hasThemeOverride ? 'Rambagh Palace' : (tenant.venueName || tenant.city);
+  const displayAddress = hasThemeOverride ? 'Bhawani Singh Road, Jaipur, Rajasthan 302005' : (tenant.venueAddress || '');
+  const displayMapUrl = hasThemeOverride ? 'https://maps.google.com/?q=26.8981,75.8079' : (tenant.mapUrl || '');
+  const displayLat = hasThemeOverride ? 26.8981 : (tenant.latitude ?? null);
+  const displayLng = hasThemeOverride ? 75.8079 : (tenant.longitude ?? null);
+  const displayHeroImg = hasThemeOverride ? '' : (tenant.heroImageUrl || '');
+  const displayGroomImg = hasThemeOverride ? '' : (tenant.groomImageUrl || '');
+  const displayBrideImg = hasThemeOverride ? '' : (tenant.brideImageUrl || '');
   const displayTitle = hasThemeOverride ? 'Baman & Priyanka — Shubh Vivah' : tenant.title;
   const displayHashtag = hasThemeOverride ? '#BamanWedsPriyanka' : card?.tenant.hashtag;
 
@@ -429,21 +441,50 @@ export function WeddingSite({
           groomName={displayGroom}
           brideName={displayBride}
           weddingDate={displayDate}
+          weddingTime={displayTime}
           city={displayCity}
+          venueName={displayVenue}
+          venueAddress={displayAddress}
+          mapUrl={displayMapUrl}
+          latitude={displayLat}
+          longitude={displayLng}
+          heroImageUrl={displayHeroImg}
+          groomImageUrl={displayGroomImg}
+          brideImageUrl={displayBrideImg}
         />
       ) : isTdyTheme ? (
-        <TheDigitalYesThemeView presetId={activePresetId} />
+        <TheDigitalYesThemeView
+          presetId={activePresetId}
+          groomName={displayGroom}
+          brideName={displayBride}
+          weddingDate={displayDate}
+          weddingTime={displayTime}
+          venueName={displayVenue}
+          city={displayCity}
+          heroImageUrl={displayHeroImg}
+        />
       ) : isWebgencyTheme ? (
         <WebgencyThemeView
           presetId={activePresetId}
           groomName={displayGroom}
           brideName={displayBride}
+          weddingDate={displayDate}
+          weddingTime={displayTime}
+          venueName={displayVenue}
+          city={displayCity}
+          heroImageUrl={displayHeroImg}
         />
       ) : isMissingPieceTheme ? (
         <MissingPieceThemeView
           presetId={activePresetId}
           groomName={displayGroom}
           brideName={displayBride}
+          weddingDate={displayDate}
+          weddingTime={displayTime}
+          venueName={displayVenue}
+          city={displayCity}
+          mapUrl={displayMapUrl}
+          heroImageUrl={displayHeroImg}
         />
       ) : isZareqiaTheme ? (
         <ZareqiaThemeView
