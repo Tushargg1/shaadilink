@@ -171,80 +171,64 @@ export function PlatformLanding() {
           </div>
         </section>
 
-        {/* Subscription Packages */}
+        {/* Single All-Inclusive Plan */}
         <section id="packages" className="scroll-mt-24 space-y-8">
-          <div className="max-w-2xl">
+          <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-editorial text-3xl md:text-4xl font-semibold tracking-[-0.02em] text-[#1E1614]">
-              Subscription Packages
+              Simple, All-Inclusive Pricing
             </h2>
             <p className="mt-2 text-sm md:text-base text-[#5C4E49] leading-relaxed">
-              One-time wedding packages with custom domain support and dedicated guest management.
+              One plan with every feature included. Your exact price depends on the template you choose.
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              {
-                name: 'Essential',
-                price: '₹4,999',
-                items: [
-                  'Custom Wedding Subdomain',
-                  'Haldi & Mehendi Toggles',
-                  'Family Details & Maps',
-                  'Guest List Gating & RSVP Passes',
-                  'Main Wedding Gallery',
-                ],
-              },
-              {
-                name: 'Premium',
-                price: '₹11,999',
-                highlight: true,
-                items: [
-                  'Everything in Essential',
-                  'Pre-Wedding Photo Shoot Album',
-                  'Live Baraat & Dinner Notifications',
-                  'Visitor Crowd-Sourced Gallery',
-                  'Up to 500 Guests & 300 Photos',
-                ],
-              },
-              {
-                name: 'Bespoke',
-                price: '₹24,999',
-                items: [
-                  'Everything in Premium',
-                  'Up to 2,500 Guests & 2,000 Photos',
-                  '25 Events & Sub-Ceremonies',
-                  'Dedicated Gatekeeper Scanner Accounts',
-                  'Priority Concierge Support',
-                ],
-              },
-            ].map((tier) => (
-              <div
-                key={tier.name}
-                className={`rounded-2xl border p-7 transition-shadow ${
-                  tier.highlight
-                    ? 'border-[#6E162B]/40 bg-[#F6EFE6] shadow-[0_18px_40px_-18px_rgba(110,22,43,0.22)]'
-                    : 'border-[#E2D9CB] bg-white'
-                }`}
-              >
-                <div className="flex items-baseline justify-between border-b border-[#E5DDD0] pb-4">
-                  <h3 className="font-editorial text-2xl font-semibold text-[#1E1614]">
-                    {tier.name}
-                  </h3>
-                  <span className="text-2xl font-bold tabular-nums text-[#6E162B]">
-                    {tier.price}
-                  </span>
-                </div>
-                <ul className="mt-5 space-y-3 text-sm text-[#4A3F3B]">
-                  {tier.items.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#6E162B]" strokeWidth={2} />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+          <div className="mx-auto max-w-2xl rounded-2xl border border-[#6E162B]/35 bg-[#F6EFE6] p-8 md:p-10 shadow-[0_18px_40px_-18px_rgba(110,22,43,0.22)]">
+            <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-[#E5DDD0] pb-5">
+              <div>
+                <h3 className="font-editorial text-3xl font-semibold text-[#1E1614]">
+                  Complete Wedding Plan
+                </h3>
+                <p className="mt-1 text-xs font-medium text-[#6E162B]">
+                  Price depends on selected template
+                </p>
               </div>
-            ))}
+              <div className="text-3xl md:text-4xl font-bold tabular-nums text-[#6E162B]">
+                ₹999 – ₹3,999
+              </div>
+            </div>
+
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2 text-sm text-[#4A3F3B]">
+              {[
+                'Custom Wedding Subdomain',
+                'Choice of Any Interactive Template',
+                'Haldi, Mehendi & Sangeet Toggles',
+                'Family Details & Google Maps',
+                'Live Baraat & Dinner Alerts',
+                'Name + Phone Guest-List Gating',
+                'Main & Visitor Photo Galleries',
+                'Plate-Count RSVPs & QR Passes',
+                'Dedicated Gate Scanner Portal',
+                'Couple Studio & Live Controls',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#6E162B]" strokeWidth={2} />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DDD0] pt-6">
+              <span className="text-xs text-[#5C4E49]">
+                One-time payment per wedding · All features unlocked
+              </span>
+              <a
+                href="#templates"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#6E162B] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#FBF8F3] hover:bg-[#581022] transition-colors"
+              >
+                <span>Choose Your Template</span>
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
           </div>
         </section>
       </main>
