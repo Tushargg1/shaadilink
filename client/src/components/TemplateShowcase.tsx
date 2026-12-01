@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { THE_DIGITAL_YES_ITEMS } from '../lib/theDigitalYesCatalog';
 import { MISSING_PIECE_ITEMS } from '../lib/missingPieceCatalog';
+import { ZAREQIA_ITEMS } from '../lib/zareqiaCatalog';
 
 export interface TemplateItem {
   slug: string;
@@ -25,7 +26,8 @@ export interface TemplateItem {
     | 'tdy-3d-birthday'
     | 'tdy-3d-baby'
     | 'webgency'
-    | 'missingpiece';
+    | 'missingpiece'
+    | 'zareqia';
   categoryLabel: string;
   icon: string;
   screen1: string;
@@ -578,6 +580,22 @@ export const TEMPLATES_DATA: TemplateItem[] = [
     desc: item.desc,
     features: ['Parallax Artwork Layers', 'Floating Lanterns / Petals', 'Faith-Specific Invocation', 'Schedule, Map & Countdown'],
   })),
+  ...ZAREQIA_ITEMS.map((item) => ({
+    slug: item.slug,
+    name: item.name,
+    category: 'zareqia' as const,
+    categoryLabel: item.categoryLabel,
+    icon: item.icon,
+    screen1: item.poster,
+    screen2: item.welcomeBg || item.poster,
+    desc: item.desc,
+    features: [
+      item.isRoyal ? 'Cinematic Video Opening' : '3D Door / Curtain Reveal',
+      'Falling Petals Motion',
+      'Live Muhurat Countdown',
+      'Full Wedding Schedule',
+    ],
+  })),
 ];
 
 export function TemplateShowcase() {
@@ -592,6 +610,7 @@ export function TemplateShowcase() {
     | 'tdy-3d'
     | 'webgency'
     | 'missingpiece'
+    | 'zareqia'
   >('all');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
@@ -735,6 +754,17 @@ export function TemplateShowcase() {
               }`}
             >
               🧩 Missing Piece (14)
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('zareqia')}
+              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
+                filter === 'zareqia'
+                  ? 'bg-rose-900 text-white shadow-md scale-105'
+                  : 'text-stone-700 hover:text-stone-950'
+              }`}
+            >
+              👑 Zareqia Royal (24)
             </button>
           </div>
         </div>

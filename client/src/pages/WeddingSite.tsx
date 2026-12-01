@@ -34,6 +34,8 @@ import { THE_DIGITAL_YES_MAP } from '../lib/theDigitalYesCatalog';
 import { WebgencyThemeView, WEBGENCY_SLUGS } from '../components/WebgencyThemeView';
 import { MissingPieceThemeView } from '../components/MissingPieceThemeView';
 import { MISSING_PIECE_MAP } from '../lib/missingPieceCatalog';
+import { ZareqiaThemeView } from '../components/ZareqiaThemeView';
+import { ZAREQIA_MAP } from '../lib/zareqiaCatalog';
 
 interface CardData {
   tenant: {
@@ -398,6 +400,22 @@ export function WeddingSite({
 
   if (MISSING_PIECE_MAP[activePresetId]) {
     return <MissingPieceThemeView presetId={activePresetId} />;
+  }
+
+  if (ZAREQIA_MAP[activePresetId]) {
+    return (
+      <ZareqiaThemeView
+        presetId={activePresetId}
+        groomName={tenant.groomName}
+        brideName={tenant.brideName}
+        weddingDate={tenant.weddingDate}
+        city={tenant.city}
+        blessingText={card?.tenant.blessingText}
+        heroSubtitle={card?.tenant.heroSubtitle}
+        events={card?.events}
+        familyMembers={card?.familyMembers}
+      />
+    );
   }
 
   return (
