@@ -22,7 +22,8 @@ export interface TemplateItem {
     | 'tdy-3d-wedding'
     | 'tdy-3d-bridesmaid'
     | 'tdy-3d-birthday'
-    | 'tdy-3d-baby';
+    | 'tdy-3d-baby'
+    | 'webgency';
   categoryLabel: string;
   icon: string;
   screen1: string;
@@ -431,11 +432,144 @@ export const TEMPLATES_DATA: TemplateItem[] = [
     desc: item.desc,
     features: ['Interactive Animated Opening', 'Mobile-First Luxury UI', 'Live Countdown & Maps', 'Instant RSVP Experience'],
   })),
+  // ── WEBGENCY INVITATIONS (12 TEMPLATES) ───────────────────────────
+  {
+    slug: 'wg-thesacredgarden',
+    name: 'The Sacred Garden',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Most Loved',
+    icon: '🌺',
+    screen1: 'https://static.tildacdn.net/tild6639-3932-4435-b233-303638356134/Group_78.png',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/IMG_1595-ezgif.com-resize.gif',
+    desc: 'Soft florals, golden elegance, eternal love with embossed wax-seal opening and swan video.',
+    features: ['Embossed Wax-Seal Open', 'Swan Video & Music', 'Schedule & Gift Registry', 'Dress Code & RSVP Modal'],
+  },
+  {
+    slug: 'wg-timelessgrace',
+    name: 'Timeless Grace',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Bestseller',
+    icon: '✨',
+    screen1: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/ezgif.com-optimize%20(4).gif',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/ezgif.com-optimize%20(4).gif',
+    desc: 'Radiant gold, soft ivory, gentle grace with scratch-to-reveal date and Nikkah timeline.',
+    features: ['Ivory & Gold Wax Seal', 'Scratch-to-Reveal Date', 'Nikkah Verse & Timeline', 'Pastel Dress Swatches'],
+  },
+  {
+    slug: 'wg-blossomoud',
+    name: 'Blossom & Oud',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Arabian Luxury',
+    icon: '🕌',
+    screen1: 'https://static.tildacdn.net/tild3532-6466-4635-b263-303962613166/Group_76.png',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/ezgif.com-resize%20(2).gif',
+    desc: 'Inspired by Arabian luxury and timeless love with Arabic calligraphy gold wax seal.',
+    features: ['Arabic Calligraphy Seal', 'Bilingual FR/EN Layout', 'Nikah & Reception Flow', 'Champagne & Olive Palette'],
+  },
+  {
+    slug: 'wg-dolcevita',
+    name: 'Dolce Vita',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Italian Coast',
+    icon: '🍋',
+    screen1: 'https://static.tildacdn.net/tild3865-3139-4436-b432-643635633639/Group_71.png',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/IMG_0075-ezgif.com-optimize.gif',
+    desc: 'Italian elegance meets modern romance with Mediterranean sky blues and scratch-to-reveal date.',
+    features: ['Video Intro Opening', 'Scratch-to-Reveal Date', 'Mediterranean Blues', 'Venue Maps & RSVP'],
+  },
+  {
+    slug: 'wg-template5',
+    name: 'Vibrant Vows',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Bold Editorial',
+    icon: '🍷',
+    screen1: 'https://static.tildacdn.net/tild6263-3831-4264-a530-653733313435/Group_64.png',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/IMG_6435-ezgif.com-optimize.gif',
+    desc: 'Bold colour, full of joy and energy in deep wine burgundy and warm cream.',
+    features: ['Video Opening Reveal', 'Wine Burgundy Palette', 'Live Countdown Timer', 'Schedule & Dress Code'],
+  },
+  {
+    slug: 'wg-destinationlove',
+    name: 'Destination Love',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Passport Theme',
+    icon: '✈️',
+    screen1: 'https://static.tildacdn.net/tild6439-3930-4636-b838-306133363963/Group_52.jpg',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/IMG_9998-ezgif.com-video-to-gif-converter.gif',
+    desc: 'Perfect for destination weddings — styled as a boarding pass & Passport to Marriage.',
+    features: ['Animated Boarding Pass', 'Takeoff Countdown', 'Travel & Venue Guide', 'Ticket to Love RSVP'],
+  },
+  {
+    slug: 'wg-jathuandthanu',
+    name: 'Eternal Romance',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Client Favorite',
+    icon: '🤍',
+    screen1: 'https://static.tildacdn.net/tild3138-3033-4363-b436-356330313866/Group_59.png',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/IMG_6438-ezgif.com-optimize.gif',
+    desc: 'Timeless, graceful, soft and warm editorial design with inline RSVP & drink preferences.',
+    features: ['Clean Editorial Header', 'Event Timeline', 'Inline Drink & Dietary RSVP', 'Cerulean Accent UI'],
+  },
+  {
+    slug: 'wg-template2',
+    name: 'Royal Gold',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Dark Luxury',
+    icon: '👑',
+    screen1: 'https://static.tildacdn.net/tild3430-3930-4433-a330-333733356336/Group_48_3.jpg',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/IMG_0076-ezgif.com-resize.gif',
+    desc: 'Opulent gold with classical refinement over midnight navy and animated golden fountain video.',
+    features: ['Golden Fountain Video', 'Midnight Navy & Gold', 'Beau Rivage Typography', 'Inline Preferences RSVP'],
+  },
+  {
+    slug: 'wg-template3',
+    name: 'Minimalist',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Modern Editorial',
+    icon: '🖤',
+    screen1: 'https://static.tildacdn.net/tild3066-6539-4564-a663-333939656264/Group_49_4.jpg',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/IMG_6466-ezgif.com-optimize.gif',
+    desc: 'Clean lines, perfectly refined parchment and charcoal editorial framing.',
+    features: ['Click-to-Open Cover', 'Editorial Photo Framing', 'WHEN / WHERE Blocks', 'Pastel Dress Swatches'],
+  },
+  {
+    slug: 'wg-goldensecret',
+    name: 'Golden Secret (Save the Date)',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Save the Date',
+    icon: '🪙',
+    screen1: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/ezgif.com-video-to-gif-converter.gif',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/ezgif.com-video-to-gif-converter.gif',
+    desc: 'Scratch gold foil heart to reveal your wedding date with MP4 backdrop and music.',
+    features: ['Gold-Foil Scratch Heart', 'Ambient Video & Audio', 'Ivory & Brushed Gold', 'Single-Screen Reveal'],
+  },
+  {
+    slug: 'wg-petalpromise',
+    name: 'Petal Promise (Save the Date)',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Save the Date',
+    icon: '🌹',
+    screen1: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/ezgif.com-crop.gif',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/ezgif.com-crop.gif',
+    desc: 'Brush rose petals away from the heart canvas to reveal your wedding date.',
+    features: ['Brush-Away Rose Petals', 'Interactive Heart Canvas', 'Blush & Taupe Palette', 'Instant Date Reveal'],
+  },
+  {
+    slug: 'wg-capturedlove',
+    name: 'Captured Love (Save the Date)',
+    category: 'webgency',
+    categoryLabel: 'Webgency · Save the Date',
+    icon: '📸',
+    screen1: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/ScreenRecording_05-04-202615-14-53_1-ezgif.com-optimize.gif',
+    screen2: 'https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/ScreenRecording_05-04-202615-14-53_1-ezgif.com-optimize.gif',
+    desc: 'Shake or tap to develop the dark polaroid photo and reveal your wedding date.',
+    features: ['Shake-to-Develop Polaroid', 'Midnight Navy & Gold', 'Background Music Track', 'Interactive Photo Reveal'],
+  },
 ];
 
 export function TemplateShowcase() {
   const [filter, setFilter] = useState<
-    'all' | 'traditional' | 'modern' | 'onthelist-wedding' | 'onthelist-birthday' | 'tdy-wedding' | 'tdy-std' | 'tdy-3d'
+    'all' | 'traditional' | 'modern' | 'onthelist-wedding' | 'onthelist-birthday' | 'tdy-wedding' | 'tdy-std' | 'tdy-3d' | 'webgency'
   >('all');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
@@ -557,6 +691,17 @@ export function TemplateShowcase() {
               }`}
             >
               🎴 3D Pop-Up Cards (77)
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('webgency')}
+              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
+                filter === 'webgency'
+                  ? 'bg-rose-900 text-white shadow-md scale-105'
+                  : 'text-stone-700 hover:text-stone-950'
+              }`}
+            >
+              🌸 Webgency Luxury (12)
             </button>
           </div>
         </div>

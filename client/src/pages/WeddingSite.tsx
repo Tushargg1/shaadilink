@@ -31,6 +31,7 @@ import { TirupatiBalajiThemeView } from '../components/TirupatiBalajiThemeView';
 import { OnTheListThemeView, ONTHELIST_SLUGS } from '../components/OnTheListThemeView';
 import { TheDigitalYesThemeView } from '../components/TheDigitalYesThemeView';
 import { THE_DIGITAL_YES_MAP } from '../lib/theDigitalYesCatalog';
+import { WebgencyThemeView, WEBGENCY_SLUGS } from '../components/WebgencyThemeView';
 
 interface CardData {
   tenant: {
@@ -381,6 +382,16 @@ export function WeddingSite({
 
   if (THE_DIGITAL_YES_MAP[activePresetId]) {
     return <TheDigitalYesThemeView presetId={activePresetId} />;
+  }
+
+  if ((WEBGENCY_SLUGS as readonly string[]).includes(activePresetId)) {
+    return (
+      <WebgencyThemeView
+        presetId={activePresetId}
+        groomName={tenant.groomName}
+        brideName={tenant.brideName}
+      />
+    );
   }
 
   return (

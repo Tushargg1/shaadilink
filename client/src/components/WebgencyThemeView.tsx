@@ -1,0 +1,107 @@
+import { useEffect, useRef } from 'react';
+
+export const WEBGENCY_SLUGS = [
+  'wg-thesacredgarden',
+  'wg-timelessgrace',
+  'wg-blossomoud',
+  'wg-dolcevita',
+  'wg-template5',
+  'wg-destinationlove',
+  'wg-jathuandthanu',
+  'wg-template2',
+  'wg-template3',
+  'wg-goldensecret',
+  'wg-petalpromise',
+  'wg-capturedlove',
+] as const;
+
+const DEMO_COUPLE_MAP: Record<string, [string, string]> = {
+  'wg-thesacredgarden': ['Rose', 'Zohan'],
+  'wg-timelessgrace': ['Adeena', 'Daanish'],
+  'wg-dolcevita': ['Alexa', 'Richard'],
+  'wg-template5': ['Paula', 'Viktor'],
+  'wg-destinationlove': ['Elisabeth', 'Marcus'],
+  'wg-jathuandthanu': ['Thanu', 'Jathu'],
+  'wg-template3': ['Erika', 'Kylian'],
+  'wg-goldensecret': ['Isabelle', 'Édouard'],
+  'wg-petalpromise': ['Emily', 'James'],
+  'wg-capturedlove': ['Sophia', 'Laurent'],
+};
+
+function cleanFirstName(full: string): string {
+  const cleaned = (full || '').replace(/\([^)]*\)/g, '').trim();
+  return cleaned.split(/\s+/)[0] || full;
+}
+
+export function WebgencyThemeView({
+  presetId,
+  groomName,
+  brideName,
+}: {
+  presetId: string;
+  groomName: string;
+  brideName: string;
+}) {
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const rawSlug = presetId.replace(/^wg-/, '');
+
+  const hydrateIframe = () => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    try {
+      const doc = iframe.contentDocument;
+      if (!doc || !doc.body) return;
+      const pair = DEMO_COUPLE_MAP[presetId];
+      if (!pair) return;
+
+      const first = cleanFirstName(brideName);
+      const second = cleanFirstName(groomName);
+      if (!first || !second) return;
+
+      const [demoA, demoB] = pair;
+      const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+      const nodes: Text[] = [];
+      let n = walker.nextNode();
+      while (n) {
+        const tag = n.parentElement?.tagName;
+        if (tag !== 'SCRIPT' && tag !== 'STYLE' && n.nodeValue) {
+          nodes.push(n as Text);
+        }
+        n = walker.nextNode();
+      }
+      for (const textNode of nodes) {
+        let val = textNode.nodeValue || '';
+        let changed = false;
+        if (val.includes(demoA)) {
+          val = val.split(demoA).join(first);
+          changed = true;
+        }
+        if (val.includes(demoB)) {
+          val = val.split(demoB).join(second);
+          changed = true;
+        }
+        if (changed) textNode.nodeValue = val;
+      }
+      doc.title = `${first} & ${second}`;
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    const t = setTimeout(hydrateIframe, 600);
+    return () => clearTimeout(t);
+  }, [presetId, groomName, brideName]);
+
+  return (
+    <iframe
+      ref={iframeRef}
+      key={presetId}
+      src={`/webgency/${rawSlug}/index.html`}
+      title={`Webgency Invitation — ${rawSlug}`}
+      onLoad={hydrateIframe}
+      className="fixed inset-0 h-[100dvh] w-screen border-0 bg-black z-50"
+      allow="autoplay; fullscreen"
+    />
+  );
+}
