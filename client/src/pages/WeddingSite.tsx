@@ -29,6 +29,8 @@ import { MuhuratCountdown } from '../components/MuhuratCountdown';
 import { CinematicVideoBackground, VIDEO_PRESETS } from '../components/CinematicVideoBackground';
 import { TirupatiBalajiThemeView } from '../components/TirupatiBalajiThemeView';
 import { OnTheListThemeView, ONTHELIST_SLUGS } from '../components/OnTheListThemeView';
+import { TheDigitalYesThemeView } from '../components/TheDigitalYesThemeView';
+import { THE_DIGITAL_YES_MAP } from '../data/theDigitalYesCatalog';
 
 interface CardData {
   tenant: {
@@ -375,6 +377,10 @@ export function WeddingSite({
         city={tenant.city}
       />
     );
+  }
+
+  if (THE_DIGITAL_YES_MAP[activePresetId]) {
+    return <TheDigitalYesThemeView presetId={activePresetId} />;
   }
 
   return (

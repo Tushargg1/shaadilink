@@ -7,11 +7,22 @@ import {
   Copy,
   Check,
 } from 'lucide-react';
+import { THE_DIGITAL_YES_ITEMS } from '../data/theDigitalYesCatalog';
 
 export interface TemplateItem {
   slug: string;
   name: string;
-  category: 'traditional' | 'modern' | 'onthelist-wedding' | 'onthelist-birthday';
+  category:
+    | 'traditional'
+    | 'modern'
+    | 'onthelist-wedding'
+    | 'onthelist-birthday'
+    | 'tdy-wedding'
+    | 'tdy-std'
+    | 'tdy-3d-wedding'
+    | 'tdy-3d-bridesmaid'
+    | 'tdy-3d-birthday'
+    | 'tdy-3d-baby';
   categoryLabel: string;
   icon: string;
   screen1: string;
@@ -409,14 +420,28 @@ export const TEMPLATES_DATA: TemplateItem[] = [
     desc: 'Velvet, gold and a look through the keyhole.',
     features: ['Keyhole Peep Opening', 'Parting Photo Scroll', 'Champagne & Gold Cards', 'Burgundy Velvet UI'],
   },
+  ...THE_DIGITAL_YES_ITEMS.map((item) => ({
+    slug: item.slug,
+    name: item.name,
+    category: item.category,
+    categoryLabel: item.categoryLabel,
+    icon: item.icon,
+    screen1: item.poster,
+    screen2: item.poster,
+    desc: item.desc,
+    features: ['Interactive Animated Opening', 'Mobile-First Luxury UI', 'Live Countdown & Maps', 'Instant RSVP Experience'],
+  })),
 ];
 
 export function TemplateShowcase() {
-  const [filter, setFilter] = useState<'all' | 'traditional' | 'modern' | 'onthelist-wedding' | 'onthelist-birthday'>('all');
+  const [filter, setFilter] = useState<
+    'all' | 'traditional' | 'modern' | 'onthelist-wedding' | 'onthelist-birthday' | 'tdy-wedding' | 'tdy-std' | 'tdy-3d'
+  >('all');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   const filtered = TEMPLATES_DATA.filter((t) => {
     if (filter === 'all') return true;
+    if (filter === 'tdy-3d') return t.category.startsWith('tdy-3d-');
     return t.category === filter;
   });
 
@@ -499,6 +524,39 @@ export function TemplateShowcase() {
               }`}
             >
               🎂 Birthdays (5)
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('tdy-wedding')}
+              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
+                filter === 'tdy-wedding'
+                  ? 'bg-rose-900 text-white shadow-md scale-105'
+                  : 'text-stone-700 hover:text-stone-950'
+              }`}
+            >
+              💍 Digital Yes Weddings (38)
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('tdy-std')}
+              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
+                filter === 'tdy-std'
+                  ? 'bg-rose-900 text-white shadow-md scale-105'
+                  : 'text-stone-700 hover:text-stone-950'
+              }`}
+            >
+              📅 Save the Dates (16)
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter('tdy-3d')}
+              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
+                filter === 'tdy-3d'
+                  ? 'bg-rose-900 text-white shadow-md scale-105'
+                  : 'text-stone-700 hover:text-stone-950'
+              }`}
+            >
+              🎴 3D Pop-Up Cards (77)
             </button>
           </div>
         </div>
