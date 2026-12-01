@@ -374,14 +374,22 @@ export function WeddingSite({
   const groomFamily = card?.familyMembers.filter((f) => f.side === 'GROOM') ?? [];
   const brideFamily = card?.familyMembers.filter((f) => f.side === 'BRIDE') ?? [];
 
+  const hasThemeOverride =
+    typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('theme'));
+  const displayGroom = hasThemeOverride ? 'Baman' : tenant.groomName;
+  const displayBride = hasThemeOverride ? 'Priyanka' : tenant.brideName;
+  const displayDate = hasThemeOverride ? '2026-12-12' : tenant.weddingDate;
+  const displayCity = hasThemeOverride ? 'Rambagh Palace, Jaipur' : tenant.city;
+  const displayHashtag = hasThemeOverride ? '#BamanWedsPriyanka' : card?.tenant.hashtag;
+
   if ((ONTHELIST_SLUGS as readonly string[]).includes(activePresetId)) {
     return (
       <OnTheListThemeView
         presetId={activePresetId}
-        groomName={tenant.groomName}
-        brideName={tenant.brideName}
-        weddingDate={tenant.weddingDate}
-        city={tenant.city}
+        groomName={displayGroom}
+        brideName={displayBride}
+        weddingDate={displayDate}
+        city={displayCity}
       />
     );
   }
@@ -394,24 +402,30 @@ export function WeddingSite({
     return (
       <WebgencyThemeView
         presetId={activePresetId}
-        groomName={tenant.groomName}
-        brideName={tenant.brideName}
+        groomName={displayGroom}
+        brideName={displayBride}
       />
     );
   }
 
   if (MISSING_PIECE_MAP[activePresetId]) {
-    return <MissingPieceThemeView presetId={activePresetId} />;
+    return (
+      <MissingPieceThemeView
+        presetId={activePresetId}
+        groomName={displayGroom}
+        brideName={displayBride}
+      />
+    );
   }
 
   if (ZAREQIA_MAP[activePresetId]) {
     return (
       <ZareqiaThemeView
         presetId={activePresetId}
-        groomName={tenant.groomName}
-        brideName={tenant.brideName}
-        weddingDate={tenant.weddingDate}
-        city={tenant.city}
+        groomName={displayGroom}
+        brideName={displayBride}
+        weddingDate={displayDate}
+        city={displayCity}
         blessingText={card?.tenant.blessingText}
         heroSubtitle={card?.tenant.heroSubtitle}
         events={card?.events}
@@ -424,10 +438,10 @@ export function WeddingSite({
     return (
       <AikaBookThemeView
         presetId={activePresetId}
-        groomName={tenant.groomName}
-        brideName={tenant.brideName}
-        weddingDate={tenant.weddingDate}
-        city={tenant.city}
+        groomName={displayGroom}
+        brideName={displayBride}
+        weddingDate={displayDate}
+        city={displayCity}
         blessingText={card?.tenant.blessingText}
         events={card?.events}
         familyMembers={card?.familyMembers}
@@ -440,11 +454,11 @@ export function WeddingSite({
       {['balaji-temple', 'kedarnath', 'ram-mandir', 'dagdusheth', 'south-indian'].includes(activePresetId) ? (
         <TirupatiBalajiThemeView
           presetId={activePresetId}
-          groomName={tenant.groomName}
-          brideName={tenant.brideName}
-          weddingDate={tenant.weddingDate}
-          city={tenant.city}
-          hashtag={card?.tenant.hashtag}
+          groomName={displayGroom}
+          brideName={displayBride}
+          weddingDate={displayDate}
+          city={displayCity}
+          hashtag={displayHashtag}
           blessingText={card?.tenant.blessingText}
           heroSubtitle={card?.tenant.heroSubtitle}
           events={card?.events}
@@ -590,12 +604,12 @@ export function WeddingSite({
               <>
                 {/* 3D ROYAL INDIAN ENVELOPE & MONOGRAM WAX SEAL OVER FULL-PAGE VIDEO */}
                 <RoyalEnvelope
-                  groomName={tenant.groomName}
-                  brideName={tenant.brideName}
+                  groomName={displayGroom}
+                  brideName={displayBride}
                   blessingText={card?.tenant.blessingText}
-                  weddingDate={tenant.weddingDate}
-                  city={tenant.city}
-                  hashtag={card?.tenant.hashtag}
+                  weddingDate={displayDate}
+                  city={displayCity}
+                  hashtag={displayHashtag}
                   isOpen={envelopeOpened}
                   onOpen={handleOpenEnvelope}
                   onClose={handleCloseEnvelope}

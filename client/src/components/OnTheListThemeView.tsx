@@ -110,6 +110,23 @@ export function OnTheListThemeView({
             val = val.split(demoB).join(second);
             changed = true;
           }
+          // Unify venue/city to Rambagh Palace, Jaipur
+          for (const v of [
+            'Château de Tourreau',
+            'Sarrians · France',
+            'Lake Como',
+            'Abu Dhabi',
+            'Jaipur',
+            'Lake Pichola',
+            'Hartwell Hall',
+            'Napa, CA',
+            'The Glass Atelier',
+          ]) {
+            if (val.includes(v)) {
+              val = val.split(v).join('Rambagh Palace, Jaipur');
+              changed = true;
+            }
+          }
           if (changed) {
             textNode.nodeValue = val;
           }

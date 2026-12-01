@@ -80,6 +80,12 @@ export function WebgencyThemeView({
           val = val.split(demoB).join(second);
           changed = true;
         }
+        for (const v of ['Château de Vaux-le-Vicomte, France', 'Central Park, New York', 'Mexico']) {
+          if (val.includes(v)) {
+            val = val.split(v).join('Rambagh Palace, Jaipur');
+            changed = true;
+          }
+        }
         if (changed) textNode.nodeValue = val;
       }
       doc.title = `${first} & ${second}`;
