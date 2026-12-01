@@ -5,16 +5,19 @@ export function TheDigitalYesThemeView({ presetId }: { presetId: string }) {
   if (!item) return null;
 
   const src = `${item.demoUrl}${item.demoUrl.includes('?') ? '&' : '?'}embed=1`;
+  const is3d = item.category.startsWith('tdy-3d-');
 
   return (
-    <iframe
-      key={presetId}
-      src={src}
-      title={item.name}
-      className="fixed inset-0 h-[100dvh] w-screen border-0 bg-black z-50"
-      allow="autoplay; fullscreen"
-      allowFullScreen
-      referrerPolicy="no-referrer-when-downgrade"
-    />
+    <div className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-black z-50">
+      <iframe
+        key={presetId}
+        src={src}
+        title={item.name}
+        className={`w-full border-0 bg-black ${is3d ? 'h-[calc(100dvh+52px)]' : 'h-[100dvh]'}`}
+        allow="autoplay; fullscreen"
+        allowFullScreen
+        referrerPolicy="no-referrer-when-downgrade"
+      />
+    </div>
   );
 }
