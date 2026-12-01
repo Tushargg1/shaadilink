@@ -75,7 +75,7 @@ export function ZareqiaThemeView({
       {/* OPENING GATE / CINEMATIC VIDEO REVEAL */}
       {gateState !== 'open' && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden transition-opacity duration-700"
+          className="fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 flex items-center justify-center overflow-hidden transition-opacity duration-700"
           style={{ backgroundColor: item.bg }}
         >
           {item.video ? (

@@ -3,9 +3,8 @@
 /* ===== css/base.css ===== */
 /* ===== BASE (shared by every section) ===== */
 :root{
-  /* Stage width: full width on phones, a 9:16 phone-sized column on desktop */
-  --W: min(100vw, 56.25vh);
-  --W: min(100vw, 56.25svh);
+  /* Stage width: full width on phones, a 430px phone-sized column on desktop */
+  --W: min(100vw, 430px);
   --H: 100vh;
   --H: 100svh;
 
@@ -14,8 +13,8 @@
   --font-serif: "Lora", "Cambria", Georgia, serif;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;background:#071a30}
-body{margin:0;min-height:100vh;background:#071a30;color:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%;background:#F5EFE6}
+body{margin:0;min-height:100vh;background:#F5EFE6;color:#1E1614;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
 .site{width:var(--W);margin:0 auto;position:relative;background:var(--sky);overflow-x:clip}
 

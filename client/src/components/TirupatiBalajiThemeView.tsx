@@ -125,7 +125,7 @@ export function TirupatiBalajiThemeView({
   }, [presetId, groomName, brideName, weddingDate, cfg, blessingText, onOpenGate]);
 
   return (
-    <div className="tirupati-balaji-root relative min-h-screen bg-[#071a30] text-[#a97a1c] font-serif overflow-x-hidden selection:bg-[#a97a1c] selection:text-white">
+    <div className="tirupati-balaji-root relative min-h-screen bg-[#F5EFE6] text-[#a97a1c] font-serif overflow-x-hidden selection:bg-[#a97a1c] selection:text-white">
       {/* 1. AUTHENTIC 3D TEMPLE GATE (SPLIT DOORS, SINUSOIDAL IDLE SWAY, DYNAMIC LIGHTING) */}
       <div className="gate" id="gate" role="button" tabIndex={0} aria-label={`${cfg.name} invitation gate`}>
         <div className="gate__stage">
@@ -285,7 +285,7 @@ export function TirupatiBalajiThemeView({
             <img className="events__garland" src="/themes/balaji/events/garland.webp" alt="" decoding="async" />
           </div>
 
-          <section className="events" id="temple-events">
+          <section className="events" id="events">
             <div className="events__body" id="eventsBody"></div>
           </section>
 

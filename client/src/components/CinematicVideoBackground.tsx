@@ -206,8 +206,8 @@ export function CinematicVideoBackground({
 
   return (
     <>
-      {/* FIXED FULL-PAGE BACKGROUND (FROM TOP TO BOTTOM ACROSS ENTIRE WEBSITE) */}
-      <div className="fixed inset-0 h-full w-full overflow-hidden pointer-events-none -z-10 bg-black">
+      {/* FIXED MOBILE-VIEW BACKGROUND COLUMN */}
+      <div className="fixed inset-y-0 left-1/2 -translate-x-1/2 h-full w-full max-w-[430px] overflow-hidden pointer-events-none -z-10 bg-black">
         {isVideoEnabled && selectedPreset.type === 'video' ? (
           <video
             ref={videoRef}

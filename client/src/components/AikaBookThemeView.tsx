@@ -68,7 +68,7 @@ export function AikaBookThemeView({
       {/* 1. 3D VELVET BOOK COVER OPENING */}
       {bookState !== 'open' && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center px-6"
+          className="fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 flex items-center justify-center px-6"
           style={{
             background: `radial-gradient(circle at center, ${preset.pageBg} 0%, ${preset.coverBg}33 100%)`,
             perspective: '1600px',

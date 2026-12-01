@@ -400,11 +400,12 @@ export function WeddingSite({
     isAikaBookTheme;
 
   return (
-    <div
-      className={`relative min-h-screen text-stone-100 selection:bg-amber-400 selection:text-black ${
-        isCustomHeroTemplate && !isTempleTheme ? 'bg-[#140d0f]' : ''
-      }`}
-    >
+    <div className="relative min-h-screen bg-[#F5EFE6] text-stone-100 selection:bg-amber-400 selection:text-black">
+      <div
+        className={`relative mx-auto min-h-screen w-full max-w-[430px] shadow-[0_0_60px_rgba(30,22,20,0.16)] ${
+          isCustomHeroTemplate && !isTempleTheme ? 'bg-[#140d0f]' : 'bg-transparent'
+        }`}
+      >
       {isTempleTheme ? (
         <TirupatiBalajiThemeView
           presetId={activePresetId}
@@ -670,7 +671,7 @@ export function WeddingSite({
                       </p>
                     </div>
 
-                    <div className="grid gap-6 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-6">
                       {card.events.map((evt) => {
                         const isHaldi = evt.category?.toUpperCase() === 'HALDI';
                         const isMehendi = evt.category?.toUpperCase() === 'MEHENDI';
@@ -790,7 +791,7 @@ export function WeddingSite({
                     With Blessings From Both Families
                   </h2>
                 </div>
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-6">
                   {[
                     { title: `Groom's Family (${tenant.groomName})`, list: groomFamily },
                     { title: `Bride's Family (${tenant.brideName})`, list: brideFamily },
@@ -1289,6 +1290,7 @@ export function WeddingSite({
           </section>
         )}
       </main>
+      </div>
     </div>
   );
 }
