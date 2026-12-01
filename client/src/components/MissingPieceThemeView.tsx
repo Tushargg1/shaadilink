@@ -100,7 +100,7 @@ export function MissingPieceThemeView({
       src={`/missingpiece/${rawSlug}/index.html`}
       title={item.name}
       onLoad={hydrate}
-      className="fixed inset-0 h-[100dvh] w-screen border-0 bg-black z-50"
+      className="block h-[100dvh] w-full border-0 bg-black"
       allow="autoplay; fullscreen"
       allowFullScreen
     />

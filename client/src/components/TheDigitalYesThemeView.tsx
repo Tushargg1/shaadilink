@@ -8,7 +8,7 @@ export function TheDigitalYesThemeView({ presetId }: { presetId: string }) {
   const is3d = item.category.startsWith('tdy-3d-');
 
   return (
-    <div className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-black z-50">
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-black">
       <iframe
         key={presetId}
         src={src}

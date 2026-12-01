@@ -382,76 +382,29 @@ export function WeddingSite({
   const displayCity = hasThemeOverride ? 'Rambagh Palace, Jaipur' : tenant.city;
   const displayHashtag = hasThemeOverride ? '#BamanWedsPriyanka' : card?.tenant.hashtag;
 
-  if ((ONTHELIST_SLUGS as readonly string[]).includes(activePresetId)) {
-    return (
-      <OnTheListThemeView
-        presetId={activePresetId}
-        groomName={displayGroom}
-        brideName={displayBride}
-        weddingDate={displayDate}
-        city={displayCity}
-      />
-    );
-  }
-
-  if (THE_DIGITAL_YES_MAP[activePresetId]) {
-    return <TheDigitalYesThemeView presetId={activePresetId} />;
-  }
-
-  if ((WEBGENCY_SLUGS as readonly string[]).includes(activePresetId)) {
-    return (
-      <WebgencyThemeView
-        presetId={activePresetId}
-        groomName={displayGroom}
-        brideName={displayBride}
-      />
-    );
-  }
-
-  if (MISSING_PIECE_MAP[activePresetId]) {
-    return (
-      <MissingPieceThemeView
-        presetId={activePresetId}
-        groomName={displayGroom}
-        brideName={displayBride}
-      />
-    );
-  }
-
-  if (ZAREQIA_MAP[activePresetId]) {
-    return (
-      <ZareqiaThemeView
-        presetId={activePresetId}
-        groomName={displayGroom}
-        brideName={displayBride}
-        weddingDate={displayDate}
-        city={displayCity}
-        blessingText={card?.tenant.blessingText}
-        heroSubtitle={card?.tenant.heroSubtitle}
-        events={card?.events}
-        familyMembers={card?.familyMembers}
-      />
-    );
-  }
-
-  if (AIKA_BOOK_MAP[activePresetId]) {
-    return (
-      <AikaBookThemeView
-        presetId={activePresetId}
-        groomName={displayGroom}
-        brideName={displayBride}
-        weddingDate={displayDate}
-        city={displayCity}
-        blessingText={card?.tenant.blessingText}
-        events={card?.events}
-        familyMembers={card?.familyMembers}
-      />
-    );
-  }
+  const isTempleTheme = ['balaji-temple', 'kedarnath', 'ram-mandir', 'dagdusheth', 'south-indian'].includes(activePresetId);
+  const isOnTheListTheme = (ONTHELIST_SLUGS as readonly string[]).includes(activePresetId);
+  const isTdyTheme = Boolean(THE_DIGITAL_YES_MAP[activePresetId]);
+  const isWebgencyTheme = (WEBGENCY_SLUGS as readonly string[]).includes(activePresetId);
+  const isMissingPieceTheme = Boolean(MISSING_PIECE_MAP[activePresetId]);
+  const isZareqiaTheme = Boolean(ZAREQIA_MAP[activePresetId]);
+  const isAikaBookTheme = Boolean(AIKA_BOOK_MAP[activePresetId]);
+  const isCustomHeroTemplate =
+    isTempleTheme ||
+    isOnTheListTheme ||
+    isTdyTheme ||
+    isWebgencyTheme ||
+    isMissingPieceTheme ||
+    isZareqiaTheme ||
+    isAikaBookTheme;
 
   return (
-    <div className="relative min-h-screen text-stone-100 selection:bg-amber-400 selection:text-black">
-      {['balaji-temple', 'kedarnath', 'ram-mandir', 'dagdusheth', 'south-indian'].includes(activePresetId) ? (
+    <div
+      className={`relative min-h-screen text-stone-100 selection:bg-amber-400 selection:text-black ${
+        isCustomHeroTemplate && !isTempleTheme ? 'bg-[#140d0f]' : ''
+      }`}
+    >
+      {isTempleTheme ? (
         <TirupatiBalajiThemeView
           presetId={activePresetId}
           groomName={displayGroom}
@@ -467,6 +420,51 @@ export function WeddingSite({
             setEnvelopeOpened(true);
             setAudioTriggered(true);
           }}
+        />
+      ) : isOnTheListTheme ? (
+        <OnTheListThemeView
+          presetId={activePresetId}
+          groomName={displayGroom}
+          brideName={displayBride}
+          weddingDate={displayDate}
+          city={displayCity}
+        />
+      ) : isTdyTheme ? (
+        <TheDigitalYesThemeView presetId={activePresetId} />
+      ) : isWebgencyTheme ? (
+        <WebgencyThemeView
+          presetId={activePresetId}
+          groomName={displayGroom}
+          brideName={displayBride}
+        />
+      ) : isMissingPieceTheme ? (
+        <MissingPieceThemeView
+          presetId={activePresetId}
+          groomName={displayGroom}
+          brideName={displayBride}
+        />
+      ) : isZareqiaTheme ? (
+        <ZareqiaThemeView
+          presetId={activePresetId}
+          groomName={displayGroom}
+          brideName={displayBride}
+          weddingDate={displayDate}
+          city={displayCity}
+          blessingText={card?.tenant.blessingText}
+          heroSubtitle={card?.tenant.heroSubtitle}
+          events={card?.events}
+          familyMembers={card?.familyMembers}
+        />
+      ) : isAikaBookTheme ? (
+        <AikaBookThemeView
+          presetId={activePresetId}
+          groomName={displayGroom}
+          brideName={displayBride}
+          weddingDate={displayDate}
+          city={displayCity}
+          blessingText={card?.tenant.blessingText}
+          events={card?.events}
+          familyMembers={card?.familyMembers}
         />
       ) : (
         <>
@@ -600,7 +598,7 @@ export function WeddingSite({
           </section>
         ) : (
           <>
-            {!['balaji-temple', 'kedarnath', 'ram-mandir', 'dagdusheth', 'south-indian'].includes(activePresetId) && (
+            {!isCustomHeroTemplate && (
               <>
                 {/* 3D ROYAL INDIAN ENVELOPE & MONOGRAM WAX SEAL OVER FULL-PAGE VIDEO */}
                 <RoyalEnvelope
