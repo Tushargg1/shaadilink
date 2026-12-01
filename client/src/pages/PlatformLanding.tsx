@@ -47,12 +47,6 @@ export function PlatformLanding() {
               Packages
             </a>
             <Link
-              to="/t/annu-aman"
-              className="hidden md:inline-block rounded-lg px-3 py-2 text-[#1E1614]/80 hover:text-[#6E162B] hover:bg-[#F3ECE1] transition-colors"
-            >
-              Live Demo
-            </Link>
-            <Link
               to="/admin"
               className="whitespace-nowrap rounded-lg bg-[#6E162B] px-4 py-2 text-xs sm:text-sm font-semibold text-[#FBF8F3] shadow-sm hover:bg-[#581022] transition-colors"
             >
@@ -83,14 +77,8 @@ export function PlatformLanding() {
                 <ArrowRight className="h-4 w-4" />
               </a>
               <Link
-                to="/t/annu-aman"
-                className="rounded-xl border border-[#D8CFC2] bg-white px-5 py-3.5 text-sm font-semibold text-[#1E1614] hover:border-[#B88A44] hover:bg-[#FBF8F3] transition-colors"
-              >
-                Live Demo
-              </Link>
-              <Link
                 to="/t/annu-aman/couple/login"
-                className="rounded-xl px-4 py-3.5 text-sm font-semibold text-[#6E162B] hover:bg-[#F3ECE1] transition-colors"
+                className="rounded-xl border border-[#D8CFC2] bg-white px-5 py-3.5 text-sm font-semibold text-[#6E162B] hover:border-[#B88A44] hover:bg-[#FBF8F3] transition-colors"
               >
                 Couple Studio
               </Link>
