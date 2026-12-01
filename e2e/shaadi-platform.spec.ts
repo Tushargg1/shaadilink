@@ -9,7 +9,7 @@ test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
   test('1. Multi-tenancy, Admin tenant provisioning, subscription plans & feature toggles', async ({ page, browser }) => {
     // 1. Platform landing page
     await page.goto(apexUrl('/'));
-    await expect(page.getByText('Royal Indian Wedding Websites, Under Your Own Subdomain.')).toBeVisible();
+    await expect(page.getByText('Bespoke Digital Wedding Invitations.')).toBeVisible();
 
     // 2. Admin Login
     await page.goto(apexUrl('/admin'));

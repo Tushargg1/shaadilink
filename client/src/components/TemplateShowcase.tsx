@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Sparkles,
   ExternalLink,
   Eye,
   CheckCircle2,
@@ -650,17 +649,18 @@ function getTemplateSection(t: TemplateItem): Exclude<TemplateSection, 'all'> {
 
 const SECTION_TABS: Array<{ id: TemplateSection; label: string }> = [
   { id: 'all', label: 'All Templates' },
-  { id: 'indian-sacred', label: '🛕 Indian & Sacred' },
-  { id: 'royal-luxury', label: '👑 Royal & Luxury Weddings' },
-  { id: 'save-the-date', label: '📅 Save the Dates' },
-  { id: 'bridesmaid', label: '🥂 Bridesmaid' },
-  { id: 'birthdays', label: '🎂 Birthdays' },
-  { id: 'baby-shower', label: '🍼 Baby Showers' },
+  { id: 'indian-sacred', label: 'Indian & Sacred' },
+  { id: 'royal-luxury', label: 'Royal & Luxury' },
+  { id: 'save-the-date', label: 'Save the Dates' },
+  { id: 'bridesmaid', label: 'Bridesmaid' },
+  { id: 'birthdays', label: 'Birthdays' },
+  { id: 'baby-shower', label: 'Baby Showers' },
 ];
 
 export function TemplateShowcase() {
   const [filter, setFilter] = useState<TemplateSection>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(24);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   const sectionCounts: Record<TemplateSection, number> = {
@@ -688,6 +688,14 @@ export function TemplateShowcase() {
     );
   });
 
+  const shownTemplates = q ? filtered : filtered.slice(0, visibleCount);
+  const hasMore = !q && visibleCount < filtered.length;
+
+  const handleFilterChange = (next: TemplateSection) => {
+    setFilter(next);
+    setVisibleCount(24);
+  };
+
   const handleCopyLink = (slug: string) => {
     const url = `${window.location.origin}/t/annu-aman?theme=${slug}`;
     navigator.clipboard.writeText(url);
@@ -699,43 +707,40 @@ export function TemplateShowcase() {
     <section id="templates" className="scroll-mt-24 space-y-8">
       {/* Section Header */}
       <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-4 py-1 text-xs font-bold uppercase tracking-wider text-amber-900 shadow-sm">
-          <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-          <span>{TEMPLATES_DATA.length} Unique Handcrafted Templates</span>
-        </div>
-        <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-stone-900 font-serif">
-          Explore Invitation Templates
+        <h2 className="font-editorial text-4xl md:text-5xl font-semibold tracking-[-0.02em] text-[#1E1614]">
+          Explore {TEMPLATES_DATA.length} Invitation Templates
         </h2>
-        <p className="mx-auto max-w-2xl text-stone-600 text-sm md:text-base leading-relaxed">
-          Browse by occasion or style. Tap any template to open its full-screen live invitation with 3D opening doors, interactive books, wax seals, and pop-up cards.
+        <p className="mx-auto max-w-2xl text-[#5C4E49] text-sm md:text-base leading-relaxed">
+          Browse by occasion or style. Open any design for a full-screen interactive preview with
+          3D opening gates, wax seals, interactive books, and pop-up cards.
         </p>
 
         {/* Search Input */}
-        <div className="mx-auto max-w-md pt-2">
+        <div className="mx-auto max-w-md pt-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A7A73]" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search templates (e.g. Temple, Nikah, Santorini, 3D Book...)"
-              className="w-full rounded-2xl border border-stone-300 bg-white py-2.5 pl-10 pr-4 text-sm text-stone-800 shadow-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+              placeholder="Search templates (e.g. Temple, Nikah, Santorini, 3D Book)"
+              className="w-full rounded-xl border border-[#D8CFC2] bg-white py-2.5 pl-10 pr-4 text-sm text-[#1E1614] placeholder:text-[#8A7A73] outline-none focus:border-[#6E162B] focus:ring-2 focus:ring-[#6E162B]/15"
             />
           </div>
         </div>
 
-        {/* Category Filter Pills */}
+        {/* Category Filter Tabs */}
         <div className="pt-2 flex justify-center">
-          <div className="inline-flex flex-wrap justify-center gap-1.5 rounded-2xl bg-stone-200/80 p-1.5 shadow-inner">
+          <div className="inline-flex flex-wrap justify-center gap-1.5 rounded-2xl bg-[#EFE8DC] p-1.5">
             {SECTION_TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setFilter(tab.id)}
-                className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
+                onClick={() => handleFilterChange(tab.id)}
+                className={`rounded-xl px-3.5 py-2 text-xs md:text-sm font-semibold tabular-nums transition-all ${
                   filter === tab.id
-                    ? 'bg-rose-900 text-white shadow-md scale-105'
-                    : 'text-stone-700 hover:text-stone-950'
+                    ? 'bg-[#6E162B] text-[#FBF8F3] shadow-sm'
+                    : 'text-[#4A3F3B] hover:text-[#1E1614] hover:bg-white/60'
                 }`}
               >
                 {tab.label} ({sectionCounts[tab.id]})
@@ -745,122 +750,159 @@ export function TemplateShowcase() {
         </div>
       </div>
 
-      {/* Templates Grid */}
-      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((t) => (
-          <div
-            key={t.slug}
-            className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-amber-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-xl hover:border-amber-400 hover:-translate-y-1"
+      {/* Empty Search State */}
+      {shownTemplates.length === 0 ? (
+        <div className="rounded-2xl border border-[#E5DDD0] bg-white py-14 px-6 text-center space-y-3">
+          <p className="font-editorial text-2xl font-semibold text-[#1E1614]">
+            No templates matched &ldquo;{searchQuery}&rdquo;
+          </p>
+          <p className="text-sm text-[#5C4E49]">
+            Try another keyword or clear the search filter to browse all {TEMPLATES_DATA.length} designs.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setFilter('all');
+            }}
+            className="mt-2 rounded-xl bg-[#6E162B] px-5 py-2 text-xs font-semibold text-[#FBF8F3] hover:bg-[#581022]"
           >
-            <div>
-              {/* Dual Phone Showcase Artwork (Clicking Opens Live Demo Directly) */}
-              <a
-                href={`/t/annu-aman?theme=${t.slug}`}
-                className="relative mx-auto flex h-72 w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-stone-100 to-amber-50/40 p-4 border border-stone-200/70 cursor-pointer block"
-                title={`Open ${t.name} Live Demo`}
+            Reset Filters
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Templates Grid */}
+          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {shownTemplates.map((t) => (
+              <div
+                key={t.slug}
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2D9CB] bg-white p-5 transition-all duration-300 hover:border-[#C9A86A] hover:shadow-[0_20px_45px_-18px_rgba(30,22,20,0.18)]"
               >
-                {/* Left Screen Preview (Opening / Gate) */}
-                <div className="relative -mr-5 z-0 w-32 md:w-36 transition-transform duration-500 group-hover:-translate-x-2 group-hover:scale-105">
-                  <div className="overflow-hidden rounded-xl border-2 border-stone-800 bg-black shadow-xl ring-2 ring-stone-900/10">
-                    <img
-                      src={t.screen1}
-                      alt={`${t.name} Opening Screen`}
-                      className="h-52 w-full object-cover"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="mt-1 text-center text-[10px] font-semibold uppercase tracking-wider text-stone-500">
-                    Opening Gate
-                  </div>
-                </div>
-
-                {/* Right Screen Preview (Hero / Invitation) */}
-                <div className="relative z-10 w-34 md:w-40 transition-transform duration-500 group-hover:translate-x-2 group-hover:scale-105">
-                  <div className="overflow-hidden rounded-xl border-2 border-stone-800 bg-black shadow-2xl ring-2 ring-amber-400/40">
-                    <img
-                      src={t.screen2}
-                      alt={`${t.name} Hero Screen`}
-                      className="h-56 w-full object-cover"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="mt-1 text-center text-[10px] font-semibold uppercase tracking-wider text-amber-800 font-bold">
-                    Hero Section
-                  </div>
-                </div>
-
-                {/* Live Preview Overlay Pill on Hover */}
-                <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/40 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100">
-                  <span className="flex items-center gap-2 rounded-full bg-rose-900 px-5 py-2.5 text-xs font-bold text-white shadow-xl hover:bg-rose-800 transition-transform hover:scale-105">
-                    <Eye className="h-4 w-4 text-amber-300" />
-                    <span>Open Live Demo</span>
-                    <ExternalLink className="h-3.5 w-3.5 text-amber-300" />
-                  </span>
-                </div>
-              </a>
-
-              {/* Template Info */}
-              <div className="mt-5 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
-                    {t.categoryLabel}
-                  </span>
-                  <span className="text-xl" title={t.name}>{t.icon}</span>
-                </div>
-
-                <h3 className="text-xl font-bold tracking-tight text-stone-900">
-                  {t.name}
-                </h3>
-
-                <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
-                  {t.desc}
-                </p>
-
-                {/* Key Bullet Features */}
-                <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-stone-100">
-                  {t.features.map((f) => (
-                    <div key={f} className="flex items-center gap-1 text-[11px] text-stone-700">
-                      <CheckCircle2 className="h-3 w-3 shrink-0 text-amber-600" />
-                      <span className="truncate">{f}</span>
+                <div>
+                  {/* Dual Phone Showcase Artwork */}
+                  <a
+                    href={`/t/annu-aman?theme=${t.slug}`}
+                    className="relative mx-auto flex h-68 w-full items-center justify-center overflow-hidden rounded-xl bg-[#F5EFE6] p-4 border border-[#EAE2D6] cursor-pointer block"
+                    title={`Open ${t.name} Live Demo`}
+                  >
+                    <div className="relative -mr-5 z-0 w-32 md:w-36 transition-transform duration-500 group-hover:-translate-x-2 group-hover:scale-[1.03]">
+                      <div className="overflow-hidden rounded-xl border border-[#2B211E] bg-black shadow-lg">
+                        <img
+                          src={t.screen1}
+                          alt={`${t.name} Opening Screen`}
+                          className="h-48 w-full object-cover object-top"
+                          loading="lazy"
+                        />
+                      </div>
+                      <div className="mt-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-[#6B5D57]">
+                        Opening
+                      </div>
                     </div>
-                  ))}
+
+                    <div className="relative z-10 w-34 md:w-40 transition-transform duration-500 group-hover:translate-x-2 group-hover:scale-[1.03]">
+                      <div className="overflow-hidden rounded-xl border border-[#2B211E] bg-black shadow-xl">
+                        <img
+                          src={t.screen2}
+                          alt={`${t.name} Hero Screen`}
+                          className="h-52 w-full object-cover object-top"
+                          loading="lazy"
+                        />
+                      </div>
+                      <div className="mt-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-[#6E162B]">
+                        Invitation
+                      </div>
+                    </div>
+
+                    <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#1E1614]/45 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100">
+                      <span className="flex items-center gap-2 rounded-full bg-[#6E162B] px-5 py-2.5 text-xs font-semibold text-[#FBF8F3] shadow-lg">
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>Open Live Demo</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </span>
+                    </div>
+                  </a>
+
+                  {/* Template Info */}
+                  <div className="mt-4 space-y-2">
+                    <span className="inline-block rounded-full bg-[#F5EFE6] px-2.5 py-0.5 text-[11px] font-semibold text-[#6E162B]">
+                      {t.categoryLabel}
+                    </span>
+
+                    <h3 className="font-editorial text-2xl font-semibold tracking-tight text-[#1E1614]">
+                      {t.name}
+                    </h3>
+
+                    <p className="text-xs text-[#5C4E49] line-clamp-2 leading-relaxed">
+                      {t.desc}
+                    </p>
+
+                    <div className="grid grid-cols-2 gap-1.5 pt-2.5 border-t border-[#EFE8DC]">
+                      {t.features.map((f) => (
+                        <div key={f} className="flex items-center gap-1.5 text-[11px] text-[#4A3F3B]">
+                          <CheckCircle2 className="h-3 w-3 shrink-0 text-[#B88A44]" strokeWidth={2} />
+                          <span className="truncate">{f}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="mt-5 pt-3 border-t border-[#EFE8DC] flex items-center gap-2">
+                  <a
+                    href={`/t/annu-aman?theme=${t.slug}`}
+                    className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#6E162B] py-2.5 text-xs font-semibold text-[#FBF8F3] transition-colors hover:bg-[#581022]"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    <span>Live Preview</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => handleCopyLink(t.slug)}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[#D8CFC2] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#4A3F3B] transition-colors hover:bg-[#FBF8F3] hover:border-[#B88A44]"
+                    title="Copy direct link"
+                  >
+                    {copiedSlug === t.slug ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-700" />
+                        <span className="text-emerald-800">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5 text-[#6B5D57]" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
-            </div>
+            ))}
+          </div>
 
-            {/* Action Buttons */}
-            <div className="mt-5 pt-3 border-t border-stone-100 flex items-center gap-2">
-              <a
-                href={`/t/annu-aman?theme=${t.slug}`}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-900 to-amber-900 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:opacity-95 hover:scale-[1.02]"
-              >
-                <Eye className="h-3.5 w-3.5 text-amber-300" />
-                <span>Live Preview</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
-
+          {/* Load More Controls */}
+          {hasMore && (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
               <button
                 type="button"
-                onClick={() => handleCopyLink(t.slug)}
-                className="flex items-center justify-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-xs font-semibold text-stone-700 shadow-sm transition-all hover:bg-stone-50"
-                title="Copy direct link"
+                onClick={() => setVisibleCount((c) => c + 24)}
+                className="rounded-xl border border-[#D8CFC2] bg-white px-6 py-3 text-sm font-semibold text-[#1E1614] shadow-sm transition-colors hover:border-[#6E162B] hover:text-[#6E162B]"
               >
-                {copiedSlug === t.slug ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    <span className="text-emerald-700 font-bold">Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 text-stone-500" />
-                    <span>Copy</span>
-                  </>
-                )}
+                Load More ({filtered.length - visibleCount} remaining)
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleCount(filtered.length)}
+                className="rounded-xl px-5 py-3 text-sm font-semibold text-[#6E162B] hover:bg-[#F3ECE1] transition-colors"
+              >
+                Show All ({filtered.length})
               </button>
             </div>
-          </div>
-        ))}
-      </div>
+          )}
+        </>
+      )}
     </section>
   );
 }

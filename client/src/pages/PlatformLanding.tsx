@@ -1,45 +1,60 @@
 import { Link } from 'react-router-dom';
 import {
+  ArrowRight,
   Calendar,
   Camera,
-  CheckCircle2,
+  Check,
   Crown,
   QrCode,
   Radio,
   ShieldCheck,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import { TemplateShowcase } from '../components/TemplateShowcase';
 
 export function PlatformLanding() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-50/70 via-stone-50 to-rose-50/40 text-stone-900">
-      <header className="sticky top-0 z-20 border-b border-amber-200/70 bg-white/90 backdrop-blur">
+    <div className="min-h-screen bg-[#FBF8F3] text-[#1E1614]">
+      {/* Header */}
+      <header className="sticky top-0 z-30 border-b border-[#E5DDD0] bg-[#FBF8F3]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <Crown className="h-6 w-6 text-rose-800" />
-            <span className="text-xl font-bold tracking-tight text-stone-900">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6E162B] text-[#FBF8F3] transition-transform duration-200 group-hover:scale-105">
+              <Crown className="h-4.5 w-4.5" strokeWidth={1.75} />
+            </span>
+            <span className="font-editorial text-2xl font-semibold tracking-tight text-[#1E1614]">
               ShaadiLink
             </span>
-          </div>
-          <nav className="flex items-center gap-3 text-sm font-medium">
+          </Link>
+
+          <nav className="flex items-center gap-2 sm:gap-4 text-sm font-medium">
             <a
               href="#templates"
-              className="flex items-center gap-1 rounded-lg px-3 py-2 text-rose-900 font-bold bg-rose-50 hover:bg-rose-100 transition-colors"
+              className="rounded-lg px-3 py-2 text-[#1E1614]/80 hover:text-[#6E162B] hover:bg-[#F3ECE1] transition-colors"
             >
-              <Sparkles className="h-3.5 w-3.5 text-rose-800" />
-              Templates (10)
+              Templates
+            </a>
+            <a
+              href="#features"
+              className="hidden sm:inline-block rounded-lg px-3 py-2 text-[#1E1614]/80 hover:text-[#6E162B] hover:bg-[#F3ECE1] transition-colors"
+            >
+              Features
+            </a>
+            <a
+              href="#packages"
+              className="hidden sm:inline-block rounded-lg px-3 py-2 text-[#1E1614]/80 hover:text-[#6E162B] hover:bg-[#F3ECE1] transition-colors"
+            >
+              Packages
             </a>
             <Link
               to="/t/annu-aman"
-              className="rounded-lg px-3.5 py-2 text-stone-700 hover:bg-amber-100/70"
+              className="hidden md:inline-block rounded-lg px-3 py-2 text-[#1E1614]/80 hover:text-[#6E162B] hover:bg-[#F3ECE1] transition-colors"
             >
-              Live Demo (Annu &amp; Aman)
+              Live Demo
             </Link>
             <Link
               to="/admin"
-              className="rounded-lg bg-rose-900 px-4 py-2 text-white shadow-sm hover:bg-rose-800"
+              className="whitespace-nowrap rounded-lg bg-[#6E162B] px-4 py-2 text-xs sm:text-sm font-semibold text-[#FBF8F3] shadow-sm hover:bg-[#581022] transition-colors"
             >
               Platform Admin
             </Link>
@@ -47,63 +62,82 @@ export function PlatformLanding() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-14 space-y-16">
-        {/* Hero */}
-        <section className="rounded-3xl border border-amber-200/80 bg-white p-8 md:p-12 shadow-sm">
-          <div className="inline-flex items-center gap-2 rounded-full bg-rose-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-rose-800">
-            <Sparkles className="h-3.5 w-3.5" />
-            Digital Wedding Invitations, Made for India
+      <main className="mx-auto max-w-6xl px-6 py-12 md:py-20 space-y-24">
+        {/* Editorial Split Hero */}
+        <section className="grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-7 space-y-6">
+            <h1 className="font-editorial text-5xl sm:text-6xl lg:text-[4.25rem] font-semibold tracking-[-0.025em] text-[#1E1614] leading-[1.04]">
+              Bespoke Digital Wedding Invitations.
+            </h1>
+            <p className="max-w-xl text-base md:text-lg leading-relaxed text-[#5C4E49]">
+              Launch custom-subdomain wedding websites with 3D opening gates, interactive books,
+              festival-wise sharing, private guest-list gating, live Baraat alerts, and scannable
+              QR entrance passes.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <a
+                href="#templates"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#6E162B] px-6 py-3.5 text-sm font-semibold text-[#FBF8F3] shadow-[0_10px_25px_-8px_rgba(110,22,43,0.45)] hover:bg-[#581022] transition-all"
+              >
+                <span>Explore 236 Templates</span>
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <Link
+                to="/t/annu-aman"
+                className="rounded-xl border border-[#D8CFC2] bg-white px-5 py-3.5 text-sm font-semibold text-[#1E1614] hover:border-[#B88A44] hover:bg-[#FBF8F3] transition-colors"
+              >
+                Live Demo
+              </Link>
+              <Link
+                to="/t/annu-aman/couple/login"
+                className="rounded-xl px-4 py-3.5 text-sm font-semibold text-[#6E162B] hover:bg-[#F3ECE1] transition-colors"
+              >
+                Couple Studio
+              </Link>
+            </div>
           </div>
-          <h1 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight text-stone-900 leading-tight">
-            Royal Indian Wedding Websites, Under Your Own Subdomain.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base md:text-lg leading-relaxed text-stone-600">
-            Launch bespoke wedding sites like{' '}
-            <code className="rounded bg-amber-50 px-1.5 py-0.5 text-rose-900 font-semibold">
-              annu-aman.wedding.com
-            </code>{' '}
-            with festival-by-festival sharing, live Baraat &amp; dinner alerts,
-            private guest-list gating, dual photo galleries, plate-count RSVPs,
-            and scannable QR entrance passes.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href="#templates"
-              className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-900 to-amber-900 px-6 py-3 text-sm font-bold text-white shadow-md hover:opacity-95 transition-all hover:scale-105"
-            >
-              <Sparkles className="h-4 w-4 text-amber-300" />
-              <span>Explore 10 Wedding Templates</span>
-            </a>
-            <Link
-              to="/t/annu-aman"
-              className="rounded-xl border border-stone-300 bg-white px-6 py-3 text-sm font-semibold text-stone-800 hover:bg-stone-50"
-            >
-              Preview Annu &amp; Aman&apos;s Wedding
-            </Link>
-            <Link
-              to="/t/annu-aman/couple/login"
-              className="rounded-xl border border-amber-300 bg-amber-50 px-6 py-3 text-sm font-semibold text-amber-950 hover:bg-amber-100"
-            >
-              Couple Studio Login
-            </Link>
-            <Link
-              to="/admin"
-              className="rounded-xl border border-stone-300 bg-white px-6 py-3 text-sm font-semibold text-stone-800 hover:bg-stone-50"
-            >
-              Platform Admin Console
-            </Link>
+
+          {/* Curated Visual Invitation Trio */}
+          <div className="lg:col-span-5 relative mx-auto flex h-[340px] w-full max-w-md items-center justify-center">
+            <div className="absolute -left-2 top-8 w-40 sm:w-44 -rotate-6 overflow-hidden rounded-2xl border border-[#D8CFC2] bg-white p-1.5 shadow-[0_20px_45px_-15px_rgba(30,22,20,0.2)] transition-transform duration-500 hover:-translate-y-1">
+              <img
+                src="/onthelist/lilac-veil/assets/final-centered.jpg"
+                alt="Floral organza invitation preview"
+                className="h-56 w-full rounded-xl object-cover object-top"
+              />
+            </div>
+            <div className="relative z-10 w-44 sm:w-48 overflow-hidden rounded-2xl border border-[#C9A86A] bg-white p-1.5 shadow-[0_28px_60px_-15px_rgba(110,22,43,0.28)] transition-transform duration-500 hover:-translate-y-1.5">
+              <img
+                src="/theme-previews/tirupati-balaji-2.webp"
+                alt="Sacred temple 3D gate preview"
+                className="h-64 w-full rounded-xl object-cover object-top"
+              />
+            </div>
+            <div className="absolute -right-2 top-8 w-40 sm:w-44 rotate-6 overflow-hidden rounded-2xl border border-[#D8CFC2] bg-white p-1.5 shadow-[0_20px_45px_-15px_rgba(30,22,20,0.2)] transition-transform duration-500 hover:-translate-y-1">
+              <img
+                src="/theme-previews/royal-blush-2.webp"
+                alt="Royal blush floral preview"
+                className="h-56 w-full rounded-xl object-cover object-top"
+              />
+            </div>
           </div>
         </section>
 
         {/* Dedicated Interactive Template Showcase */}
         <TemplateShowcase />
 
-        {/* Features Grid */}
-        <section>
-          <h2 className="text-2xl font-bold text-stone-900">
-            Everything Needed for a Modern Indian Wedding
-          </h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Platform Capabilities (Editorial Hairline Grid) */}
+        <section id="features" className="scroll-mt-24 space-y-8">
+          <div className="max-w-2xl">
+            <h2 className="font-editorial text-3xl md:text-4xl font-semibold tracking-[-0.02em] text-[#1E1614]">
+              Everything Needed for a Modern Celebration
+            </h2>
+            <p className="mt-2 text-sm md:text-base text-[#5C4E49] leading-relaxed">
+              Built for multi-day weddings, private family guest lists, and seamless venue check-in.
+            </p>
+          </div>
+
+          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 icon: Calendar,
@@ -118,12 +152,12 @@ export function PlatformLanding() {
               {
                 icon: ShieldCheck,
                 title: 'Name + Phone Guest Gating',
-                desc: 'Keep the card public while protecting galleries & RSVP behind your approved guest list — with an instant approval queue.',
+                desc: 'Keep the card public while protecting galleries and RSVP behind your approved guest list with an instant approval queue.',
               },
               {
                 icon: Camera,
                 title: 'Main & Visitor Galleries',
-                desc: 'Showcase official wedding & pre-wedding albums alongside a separate gallery where guests upload their candid snaps.',
+                desc: 'Showcase official wedding and pre-wedding albums alongside a separate gallery where guests upload candid photos.',
               },
               {
                 icon: QrCode,
@@ -132,19 +166,16 @@ export function PlatformLanding() {
               },
               {
                 icon: Users,
-                title: 'Separate Groom, Bride & Admin Portals',
+                title: 'Groom, Bride & Admin Portals',
                 desc: 'Dedicated logins for Groom, Bride, Gate Scanner, and Platform Admin with subscription-tier feature control.',
               },
             ].map((f) => (
-              <div
-                key={f.title}
-                className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
-              >
-                <f.icon className="h-6 w-6 text-rose-800" />
-                <h3 className="mt-3 text-base font-bold text-stone-900">
+              <div key={f.title} className="border-t border-[#DCD3C4] pt-5">
+                <f.icon className="h-5 w-5 text-[#6E162B]" strokeWidth={1.75} />
+                <h3 className="mt-3 text-base font-semibold text-[#1E1614]">
                   {f.title}
                 </h3>
-                <p className="mt-1.5 text-sm text-stone-600 leading-relaxed">
+                <p className="mt-1.5 text-sm text-[#5C4E49] leading-relaxed">
                   {f.desc}
                 </p>
               </div>
@@ -152,12 +183,18 @@ export function PlatformLanding() {
           </div>
         </section>
 
-        {/* Subscription Tiers */}
-        <section>
-          <h2 className="text-2xl font-bold text-stone-900">
-            Subscription Packages
-          </h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
+        {/* Subscription Packages */}
+        <section id="packages" className="scroll-mt-24 space-y-8">
+          <div className="max-w-2xl">
+            <h2 className="font-editorial text-3xl md:text-4xl font-semibold tracking-[-0.02em] text-[#1E1614]">
+              Subscription Packages
+            </h2>
+            <p className="mt-2 text-sm md:text-base text-[#5C4E49] leading-relaxed">
+              One-time wedding packages with custom domain support and dedicated guest management.
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
             {[
               {
                 name: 'Essential',
@@ -196,25 +233,25 @@ export function PlatformLanding() {
             ].map((tier) => (
               <div
                 key={tier.name}
-                className={`rounded-2xl border p-6 shadow-sm ${
+                className={`rounded-2xl border p-7 transition-shadow ${
                   tier.highlight
-                    ? 'border-rose-400 bg-rose-50/40 ring-1 ring-rose-300'
-                    : 'border-stone-200 bg-white'
+                    ? 'border-[#6E162B]/40 bg-[#F6EFE6] shadow-[0_18px_40px_-18px_rgba(110,22,43,0.22)]'
+                    : 'border-[#E2D9CB] bg-white'
                 }`}
               >
-                <div className="flex items-baseline justify-between">
-                  <h3 className="text-lg font-bold text-stone-900">
+                <div className="flex items-baseline justify-between border-b border-[#E5DDD0] pb-4">
+                  <h3 className="font-editorial text-2xl font-semibold text-[#1E1614]">
                     {tier.name}
                   </h3>
-                  <span className="text-2xl font-bold text-rose-900">
+                  <span className="text-2xl font-bold tabular-nums text-[#6E162B]">
                     {tier.price}
                   </span>
                 </div>
-                <ul className="mt-4 space-y-2.5 text-sm text-stone-700">
+                <ul className="mt-5 space-y-3 text-sm text-[#4A3F3B]">
                   {tier.items.map((item) => (
-                    <li key={item} className="flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                      {item}
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#6E162B]" strokeWidth={2} />
+                      <span>{item}</span>
                     </li>
                   ))}
                 </ul>
@@ -223,6 +260,13 @@ export function PlatformLanding() {
           </div>
         </section>
       </main>
+
+      <footer className="border-t border-[#E5DDD0] bg-[#F5EFE6] py-8 text-center text-xs text-[#6B5D57]">
+        <div className="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <span className="font-editorial text-base font-semibold text-[#1E1614]">ShaadiLink</span>
+          <span>Bespoke Digital Wedding &amp; Event Invitations</span>
+        </div>
+      </footer>
     </div>
   );
 }
