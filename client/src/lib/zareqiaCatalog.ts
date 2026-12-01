@@ -82,7 +82,7 @@ export const ZAREQIA_ITEMS: ZareqiaItem[] = [
   },
   {
     "slug": "zq-royal-blush",
-    "name": "Royal Blush",
+    "name": "Royal Blush (Cinematic)",
     "isRoyal": true,
     "categoryLabel": "Zareqia · New",
     "icon": "👑",

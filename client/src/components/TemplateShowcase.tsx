@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Copy,
   Check,
+  Search,
 } from 'lucide-react';
 import { THE_DIGITAL_YES_ITEMS } from '../lib/theDigitalYesCatalog';
 import { MISSING_PIECE_ITEMS } from '../lib/missingPieceCatalog';
@@ -374,7 +375,7 @@ export const TEMPLATES_DATA: TemplateItem[] = [
   // ── ON THE LIST: 5 BIRTHDAY INVITATIONS ───────────────────────────
   {
     slug: 'candlelight',
-    name: 'Candlelight',
+    name: 'Candlelight Birthday',
     category: 'onthelist-birthday',
     categoryLabel: 'Birthday · Wine Velvet',
     icon: '🕯️',
@@ -474,7 +475,7 @@ export const TEMPLATES_DATA: TemplateItem[] = [
   },
   {
     slug: 'wg-dolcevita',
-    name: 'Dolce Vita',
+    name: 'La Dolce Vita (Coastal)',
     category: 'webgency',
     categoryLabel: 'Webgency · Italian Coast',
     icon: '🍋',
@@ -611,27 +612,80 @@ export const TEMPLATES_DATA: TemplateItem[] = [
   })),
 ];
 
+export type TemplateSection =
+  | 'all'
+  | 'indian-sacred'
+  | 'royal-luxury'
+  | 'save-the-date'
+  | 'bridesmaid'
+  | 'birthdays'
+  | 'baby-shower';
+
+const INDIAN_ONTHELIST = new Set(['lotus-palace', 'royal-palace']);
+const WEBGENCY_STD = new Set(['wg-goldensecret', 'wg-petalpromise', 'wg-capturedlove']);
+
+function getTemplateSection(t: TemplateItem): Exclude<TemplateSection, 'all'> {
+  if (
+    t.category === 'traditional' ||
+    t.category === 'aika-book' ||
+    INDIAN_ONTHELIST.has(t.slug) ||
+    (t.category === 'missingpiece' && t.slug !== 'mp-savethedate-city2') ||
+    t.slug === 'wg-timelessgrace'
+  ) {
+    return 'indian-sacred';
+  }
+  if (
+    t.category === 'tdy-std' ||
+    t.category === 'tdy-3d-wedding' ||
+    WEBGENCY_STD.has(t.slug) ||
+    t.slug === 'mp-savethedate-city2'
+  ) {
+    return 'save-the-date';
+  }
+  if (t.category === 'tdy-3d-bridesmaid') return 'bridesmaid';
+  if (t.category === 'onthelist-birthday' || t.category === 'tdy-3d-birthday') return 'birthdays';
+  if (t.category === 'tdy-3d-baby') return 'baby-shower';
+  return 'royal-luxury';
+}
+
+const SECTION_TABS: Array<{ id: TemplateSection; label: string }> = [
+  { id: 'all', label: 'All Templates' },
+  { id: 'indian-sacred', label: '🛕 Indian & Sacred' },
+  { id: 'royal-luxury', label: '👑 Royal & Luxury Weddings' },
+  { id: 'save-the-date', label: '📅 Save the Dates' },
+  { id: 'bridesmaid', label: '🥂 Bridesmaid' },
+  { id: 'birthdays', label: '🎂 Birthdays' },
+  { id: 'baby-shower', label: '🍼 Baby Showers' },
+];
+
 export function TemplateShowcase() {
-  const [filter, setFilter] = useState<
-    | 'all'
-    | 'traditional'
-    | 'modern'
-    | 'onthelist-wedding'
-    | 'onthelist-birthday'
-    | 'tdy-wedding'
-    | 'tdy-std'
-    | 'tdy-3d'
-    | 'webgency'
-    | 'missingpiece'
-    | 'zareqia'
-    | 'aika-book'
-  >('all');
+  const [filter, setFilter] = useState<TemplateSection>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
+  const sectionCounts: Record<TemplateSection, number> = {
+    all: TEMPLATES_DATA.length,
+    'indian-sacred': 0,
+    'royal-luxury': 0,
+    'save-the-date': 0,
+    bridesmaid: 0,
+    birthdays: 0,
+    'baby-shower': 0,
+  };
+  for (const t of TEMPLATES_DATA) {
+    sectionCounts[getTemplateSection(t)]++;
+  }
+
+  const q = searchQuery.trim().toLowerCase();
   const filtered = TEMPLATES_DATA.filter((t) => {
-    if (filter === 'all') return true;
-    if (filter === 'tdy-3d') return t.category.startsWith('tdy-3d-');
-    return t.category === filter;
+    const matchesSection = filter === 'all' || getTemplateSection(t) === filter;
+    if (!matchesSection) return false;
+    if (!q) return true;
+    return (
+      t.name.toLowerCase().includes(q) ||
+      t.desc.toLowerCase().includes(q) ||
+      t.categoryLabel.toLowerCase().includes(q)
+    );
   });
 
   const handleCopyLink = (slug: string) => {
@@ -647,150 +701,46 @@ export function TemplateShowcase() {
       <div className="text-center space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-4 py-1 text-xs font-bold uppercase tracking-wider text-amber-900 shadow-sm">
           <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-          <span>{TEMPLATES_DATA.length} Handcrafted Invitation Themes</span>
+          <span>{TEMPLATES_DATA.length} Unique Handcrafted Templates</span>
         </div>
         <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-stone-900 font-serif">
-          Explore Wedding Templates
+          Explore Invitation Templates
         </h2>
         <p className="mx-auto max-w-2xl text-stone-600 text-sm md:text-base leading-relaxed">
-          Tap any template to open its authentic, full-screen live invitation with sacred 3D opening doors, Vedic shlokas, and interactive unboxing.
+          Browse by occasion or style. Tap any template to open its full-screen live invitation with 3D opening doors, interactive books, wax seals, and pop-up cards.
         </p>
 
-        {/* Filter Switcher Pills */}
+        {/* Search Input */}
+        <div className="mx-auto max-w-md pt-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search templates (e.g. Temple, Nikah, Santorini, 3D Book...)"
+              className="w-full rounded-2xl border border-stone-300 bg-white py-2.5 pl-10 pr-4 text-sm text-stone-800 shadow-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+            />
+          </div>
+        </div>
+
+        {/* Category Filter Pills */}
         <div className="pt-2 flex justify-center">
-          <div className="inline-flex flex-wrap justify-center gap-1 rounded-2xl bg-stone-200/80 p-1.5 shadow-inner">
-            <button
-              type="button"
-              onClick={() => setFilter('all')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'all'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              All Templates ({TEMPLATES_DATA.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('traditional')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'traditional'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              🛕 Sacred Temples (5)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('modern')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'modern'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              ✨ Modern &amp; Royal (5)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('onthelist-wedding')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'onthelist-wedding'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              💌 Studio Weddings (20)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('onthelist-birthday')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'onthelist-birthday'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              🎂 Birthdays (5)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('tdy-wedding')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'tdy-wedding'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              💍 Digital Yes Weddings (38)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('tdy-std')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'tdy-std'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              📅 Save the Dates (16)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('tdy-3d')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'tdy-3d'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              🎴 3D Pop-Up Cards (77)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('webgency')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'webgency'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              🌸 Webgency Luxury (12)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('missingpiece')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'missingpiece'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              🧩 Missing Piece (14)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('zareqia')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'zareqia'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              👑 Zareqia Royal (24)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('aika-book')}
-              className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
-                filter === 'aika-book'
-                  ? 'bg-rose-900 text-white shadow-md scale-105'
-                  : 'text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              📖 3D Book Invites (20)
-            </button>
+          <div className="inline-flex flex-wrap justify-center gap-1.5 rounded-2xl bg-stone-200/80 p-1.5 shadow-inner">
+            {SECTION_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`rounded-xl px-4 py-2 text-xs md:text-sm font-bold transition-all ${
+                  filter === tab.id
+                    ? 'bg-rose-900 text-white shadow-md scale-105'
+                    : 'text-stone-700 hover:text-stone-950'
+                }`}
+              >
+                {tab.label} ({sectionCounts[tab.id]})
+              </button>
+            ))}
           </div>
         </div>
       </div>

@@ -110,7 +110,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   },
   {
     slug: 'mp-beach',
-    name: 'Beach',
+    name: 'Coastal Sunset (Hindu)',
     categoryLabel: 'Missing Piece · Hindu Coastal',
     icon: '🏖️',
     poster: 'https://framerusercontent.com/images/osaJwZFzIWUX6nC4jhOphdMU94.png?width=1225&height=2663',

@@ -248,7 +248,7 @@ export const THE_DIGITAL_YES_ITEMS: TheDigitalYesItem[] = [
   },
   {
     "slug": "tdy-beach",
-    "name": "Beach",
+    "name": "Tropical Beach",
     "category": "tdy-wedding",
     "categoryLabel": "Digital Yes · Wedding",
     "icon": "💍",
