@@ -30,7 +30,7 @@ import { CinematicVideoBackground, VIDEO_PRESETS } from '../components/Cinematic
 import { TirupatiBalajiThemeView } from '../components/TirupatiBalajiThemeView';
 import { OnTheListThemeView, ONTHELIST_SLUGS } from '../components/OnTheListThemeView';
 import { TheDigitalYesThemeView } from '../components/TheDigitalYesThemeView';
-import { THE_DIGITAL_YES_MAP } from '../data/theDigitalYesCatalog';
+import { THE_DIGITAL_YES_MAP } from '../lib/theDigitalYesCatalog';
 
 interface CardData {
   tenant: {

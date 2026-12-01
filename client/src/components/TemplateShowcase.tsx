@@ -7,7 +7,7 @@ import {
   Copy,
   Check,
 } from 'lucide-react';
-import { THE_DIGITAL_YES_ITEMS } from '../data/theDigitalYesCatalog';
+import { THE_DIGITAL_YES_ITEMS } from '../lib/theDigitalYesCatalog';
 
 export interface TemplateItem {
   slug: string;

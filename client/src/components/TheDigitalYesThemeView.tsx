@@ -1,4 +1,4 @@
-import { THE_DIGITAL_YES_MAP } from '../data/theDigitalYesCatalog';
+import { THE_DIGITAL_YES_MAP } from '../lib/theDigitalYesCatalog';
 
 export function TheDigitalYesThemeView({ presetId }: { presetId: string }) {
   const item = THE_DIGITAL_YES_MAP[presetId];
