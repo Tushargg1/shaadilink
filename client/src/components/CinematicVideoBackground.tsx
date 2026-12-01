@@ -64,7 +64,7 @@ export const VIDEO_PRESETS: VideoPreset[] = [
     icon: '🏖️',
     url: '/themes/coastal/hero.mp4',
     type: 'video',
-    description: 'Breezy sunset waves & coastal wedding ambiance (Vivaah Invites)',
+    description: 'Breezy sunset waves & coastal wedding ambiance',
   },
   {
     id: 'royal-blush',
@@ -72,7 +72,7 @@ export const VIDEO_PRESETS: VideoPreset[] = [
     icon: '🌸',
     url: '/themes/royal-blush/video-1.mp4',
     type: 'video',
-    description: 'Royal blush pink & burgundy palette with golden floral elegance (Vivaah Invites)',
+    description: 'Royal blush pink & burgundy palette with golden floral elegance',
   },
   {
     id: 'classical-bloom',
@@ -80,7 +80,7 @@ export const VIDEO_PRESETS: VideoPreset[] = [
     icon: '🌿',
     url: '/themes/classical-bloom/asset-4.webp',
     type: 'image',
-    description: 'Ivory & emerald aesthetic with 3D wax seal and royal floral border (Vivaah Invites)',
+    description: 'Ivory & emerald aesthetic with 3D wax seal and royal floral border',
   },
   {
     id: 'golden-bokeh',

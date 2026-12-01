@@ -12,7 +12,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-mountain',
     name: 'Mountain',
-    categoryLabel: 'Missing Piece · Hindu Hill-Station',
+    categoryLabel: 'Illustrated · Hindu Hill-Station',
     icon: '🏔️',
     poster: 'https://framerusercontent.com/images/dtfNGENRcBkmMMb5fNfU9LAkTo.png?width=1222&height=2657',
     demoUrl: 'https://www.missingpieceinvites.com/demos/mountain',
@@ -21,7 +21,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-ayodhya',
     name: 'Ayodhya',
-    categoryLabel: 'Missing Piece · Hindu Temple',
+    categoryLabel: 'Illustrated · Hindu Temple',
     icon: '🛕',
     poster: 'https://framerusercontent.com/images/wFIpfZeyodsfQZ4RLCpeON5fE.png?width=1225&height=2663',
     demoUrl: 'https://www.missingpieceinvites.com/demos/ayodhya',
@@ -30,7 +30,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-city',
     name: 'City',
-    categoryLabel: 'Missing Piece · Hindu Royal City',
+    categoryLabel: 'Illustrated · Hindu Royal City',
     icon: '🏮',
     poster: 'https://framerusercontent.com/images/A48ZoVsV9TNlLXJIou4DMC5Y.png?width=1222&height=2657',
     demoUrl: 'https://www.missingpieceinvites.com/demos/city',
@@ -39,7 +39,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-city-2',
     name: 'City 2',
-    categoryLabel: 'Missing Piece · Rajasthani Palace',
+    categoryLabel: 'Illustrated · Rajasthani Palace',
     icon: '🏰',
     poster: 'https://framerusercontent.com/images/0GG3jWag0KjNpwS8rYWJIZt2qWA.png?width=1222&height=2657',
     demoUrl: 'https://www.missingpieceinvites.com/demos/city-2',
@@ -48,7 +48,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-city-3',
     name: 'City 3',
-    categoryLabel: 'Missing Piece · Fort & Rose Petals',
+    categoryLabel: 'Illustrated · Fort & Rose Petals',
     icon: '🌸',
     poster: 'https://framerusercontent.com/images/5zNYJpv1mUgZ38E6UynWqW0KcXM.png?width=2070&height=4501',
     demoUrl: 'https://www.missingpieceinvites.com/demos/city-3',
@@ -57,7 +57,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-meenaya',
     name: 'Meenaya',
-    categoryLabel: 'Missing Piece · South Indian',
+    categoryLabel: 'Illustrated · South Indian',
     icon: '🌺',
     poster: 'https://framerusercontent.com/images/xRpAEvaa9wdjpUibeqDGVl2cfYo.png?width=1222&height=2657',
     demoUrl: 'https://www.missingpieceinvites.com/demos/meenaya',
@@ -66,7 +66,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-meenaya-2',
     name: 'Meenaya 2',
-    categoryLabel: 'Missing Piece · South Indian Dusk',
+    categoryLabel: 'Illustrated · South Indian Dusk',
     icon: '🪔',
     poster: 'https://framerusercontent.com/images/uJ1A4ghNixbo25AWTcprscxTZg4.png?width=2070&height=4501',
     demoUrl: 'https://www.missingpieceinvites.com/demos/meenaya-2',
@@ -75,7 +75,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-laavan',
     name: 'Laavan',
-    categoryLabel: 'Missing Piece · Sikh Anand Karaj',
+    categoryLabel: 'Illustrated · Sikh Anand Karaj',
     icon: '🪯',
     poster: 'https://framerusercontent.com/images/y07sKvxRMlRLLtlHvxo2fK8dc.png?width=758&height=1648',
     demoUrl: 'https://www.missingpieceinvites.com/demos/laavan',
@@ -84,7 +84,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-raabta',
     name: 'Raabta',
-    categoryLabel: 'Missing Piece · Muslim Nikah',
+    categoryLabel: 'Illustrated · Muslim Nikah',
     icon: '🌙',
     poster: 'https://framerusercontent.com/images/vpntVJGZpzho79REC6Vhw3WwvY.png?width=1222&height=2657',
     demoUrl: 'https://www.missingpieceinvites.com/demos/raabta',
@@ -93,7 +93,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-raabta-2',
     name: 'Raabta 2',
-    categoryLabel: 'Missing Piece · Muslim Dusk',
+    categoryLabel: 'Illustrated · Muslim Dusk',
     icon: '✨',
     poster: 'https://framerusercontent.com/images/LIho5tZsTUItdsl2CjpK6NKe3oI.png?width=1310&height=2848',
     demoUrl: 'https://www.missingpieceinvites.com/demos/raabta-2',
@@ -102,7 +102,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-whimsical',
     name: 'Whimsical',
-    categoryLabel: 'Missing Piece · Christian Botanical',
+    categoryLabel: 'Illustrated · Christian Botanical',
     icon: '🌿',
     poster: 'https://framerusercontent.com/images/YFlaX1WHYYTGVzVlxedvLdeUVIQ.png?width=1222&height=2657',
     demoUrl: 'https://www.missingpieceinvites.com/demos/whimsical',
@@ -111,7 +111,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-beach',
     name: 'Coastal Sunset (Hindu)',
-    categoryLabel: 'Missing Piece · Hindu Coastal',
+    categoryLabel: 'Illustrated · Hindu Coastal',
     icon: '🏖️',
     poster: 'https://framerusercontent.com/images/osaJwZFzIWUX6nC4jhOphdMU94.png?width=1225&height=2663',
     demoUrl: 'https://www.missingpieceinvites.com/demos/beach',
@@ -120,7 +120,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-thalassa',
     name: 'Thalassa',
-    categoryLabel: 'Missing Piece · Christian Coastal',
+    categoryLabel: 'Illustrated · Christian Coastal',
     icon: '🌊',
     poster: 'https://framerusercontent.com/images/kDb9uCQ8Bsri2RjZeIckz19f0.png?width=1225&height=2663',
     demoUrl: 'https://www.missingpieceinvites.com/demos/thalassa',
@@ -129,7 +129,7 @@ export const MISSING_PIECE_ITEMS: MissingPieceItem[] = [
   {
     slug: 'mp-savethedate-city2',
     name: 'Save the Date (City 2)',
-    categoryLabel: 'Missing Piece · Save the Date',
+    categoryLabel: 'Illustrated · Save the Date',
     icon: '📅',
     poster: 'https://framerusercontent.com/images/0GG3jWag0KjNpwS8rYWJIZt2qWA.png?width=1222&height=2657',
     demoUrl: 'https://www.missingpieceinvites.com/demos/savethedate-city2',

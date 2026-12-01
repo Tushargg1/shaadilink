@@ -55,7 +55,7 @@ export function RoyalEnvelope({
               : 'bg-black/60 text-amber-200 border border-amber-400/40 hover:bg-black/80'
           }`}
         >
-          🛕 3D Temple Gate (Vivaah)
+          🛕 3D Temple Gate
         </button>
       </div>
 
