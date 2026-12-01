@@ -285,12 +285,12 @@ export function TirupatiBalajiThemeView({
             <img className="events__garland" src="/themes/balaji/events/garland.webp" alt="" decoding="async" />
           </div>
 
-          <section className="events" id="events">
+          <section className="events" id="temple-events">
             <div className="events__body" id="eventsBody"></div>
           </section>
 
           <section className="venue" id="venue">
-            <img className="venue__mark" src="/themes/balaji/hero/dds-temple.webp" alt="" aria-hidden="true" decoding="async" />
+            <img className="venue__mark" src={cfg.templeSrc} alt="" aria-hidden="true" decoding="async" />
             <img className="venue__title" data-r="" style={{ '--i': 0 } as any} src="/themes/balaji/venue/title-script.webp" alt="The Venue" decoding="async" />
             <img className="venue__div" data-r="" style={{ '--i': 2 } as any} src="/themes/balaji/venue/divider.webp" alt="" aria-hidden="true" decoding="async" />
             <h2 className="venue__row" style={{ '--cy': 526, '--fs': 42 } as any} data-r="">
@@ -314,14 +314,16 @@ export function TirupatiBalajiThemeView({
         {/* SECTION 7: CLOSING BLESSINGS & MEDALLION */}
         <section className="end" id="end">
           <div className="end__bg" aria-hidden="true">
-            <img src="/themes/balaji/end/bg.webp" alt="" decoding="async" />
+            <img src={cfg.templeSrc} alt="" decoding="async" className="opacity-30 object-cover" />
           </div>
           <p className="end__row" style={{ '--cy': 140, '--fs': 27 } as any} data-r="">
             <span className="fit end__kicker" data-w="498" data-bind="kicker">With Love &amp; Blessings</span>
           </p>
           <i className="end__halo" aria-hidden="true"></i>
-          <img className="end__ganesha" data-r="" style={{ '--i': 1 } as any} src="/themes/balaji/end/medallion.webp" alt="Sri Venkateswara Namam medallion" decoding="async" />
-          <img className="end__names" data-r="" style={{ '--i': 2 } as any} src="/themes/balaji/end/names-script.webp" alt={`${groomName} & ${brideName}`} decoding="async" />
+          <img className="end__ganesha" data-r="" style={{ '--i': 1 } as any} src={cfg.sealSrc} alt={cfg.name} decoding="async" />
+          <div className="end__names text-center font-serif text-3xl font-bold text-[#a97a1c]" data-r="" style={{ '--i': 2 } as any}>
+            {groomName} &amp; {brideName}
+          </div>
           <p className="end__row" style={{ '--cy': 575, '--fs': 30, '--i': 4 } as any} data-r="">
             <span className="fit end__soft" data-w="730" data-bind="blessing">Your presence and blessings will make our celebration complete.</span>
           </p>

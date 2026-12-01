@@ -380,6 +380,7 @@ export function WeddingSite({
   const displayBride = hasThemeOverride ? 'Priyanka' : tenant.brideName;
   const displayDate = hasThemeOverride ? '2026-12-12' : tenant.weddingDate;
   const displayCity = hasThemeOverride ? 'Rambagh Palace, Jaipur' : tenant.city;
+  const displayTitle = hasThemeOverride ? 'Baman & Priyanka — Shubh Vivah' : tenant.title;
   const displayHashtag = hasThemeOverride ? '#BamanWedsPriyanka' : card?.tenant.hashtag;
 
   const isTempleTheme = ['balaji-temple', 'kedarnath', 'ram-mandir', 'dagdusheth', 'south-indian'].includes(activePresetId);
@@ -531,7 +532,7 @@ export function WeddingSite({
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3.5">
           <div className="flex items-center gap-2">
             <Crown className="h-5 w-5 text-amber-300" />
-            <span className="font-bold text-white font-serif tracking-wide">{tenant.title}</span>
+            <span className="font-bold text-white font-serif tracking-wide">{displayTitle}</span>
           </div>
           <nav className="flex flex-wrap items-center gap-3 text-xs font-medium">
             <a href="#events" className="text-amber-100 hover:text-amber-300 transition-colors">
@@ -591,7 +592,7 @@ export function WeddingSite({
         {cardLocked && !guest && !coupleUser ? (
           <section className="rounded-3xl border border-amber-400/50 bg-black/75 backdrop-blur-xl p-10 text-center shadow-2xl">
             <Lock className="mx-auto h-10 w-10 text-amber-300" />
-            <h1 className="mt-3 text-2xl font-bold text-white font-serif">{tenant.title}</h1>
+            <h1 className="mt-3 text-2xl font-bold text-white font-serif">{displayTitle}</h1>
             <p className="mt-2 text-sm text-stone-300">
               This wedding invitation is private. Please log in with your name and phone number below.
             </p>
