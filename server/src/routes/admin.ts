@@ -265,36 +265,53 @@ export function createAdminRouter(db: DatabaseSync): Router {
     res.json({ ok: true });
   });
 
-  // ── Template Management (Activate / Deactivate / Delete) ────────────────────
+  // ── Template Management (Activate / Deactivate / Delete / Category) ─────────
   router.get('/templates', (_req, res) => {
-    const rows = db.prepare(`SELECT slug, status, updated_at FROM template_overrides`).all() as Array<{
+    const rows = db.prepare(`SELECT slug, status, category_override, updated_at FROM template_overrides`).all() as Array<{
       slug: string;
       status: string;
+      category_override: string | null;
       updated_at: string;
     }>;
     const statuses: Record<string, string> = {};
-    for (const r of rows) statuses[r.slug] = r.status;
-    res.json({ overrides: rows, statuses });
+    const categories: Record<string, string> = {};
+    for (const r of rows) {
+      if (r.status !== 'ACTIVE') statuses[r.slug] = r.status;
+      if (r.category_override) categories[r.slug] = r.category_override;
+    }
+    res.json({ overrides: rows, statuses, categories });
   });
 
-  const templateStatusSchema = z.object({
-    status: z.enum(['ACTIVE', 'DEACTIVATED', 'DELETED']),
+  const templatePatchSchema = z.object({
+    status: z.enum(['ACTIVE', 'DEACTIVATED', 'DELETED']).optional(),
+    category: z.string().min(1).max(60).nullable().optional(),
   });
 
   router.patch('/templates/:slug', (req, res) => {
-    const parsed = templateStatusSchema.safeParse(req.body);
+    const parsed = templatePatchSchema.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const existing = db.prepare(`SELECT status, category_override FROM template_overrides WHERE slug=?`).get(req.params.slug) as
+      | { status: string; category_override: string | null }
+      | undefined;
+
+    const nextStatus = parsed.data.status ?? existing?.status ?? 'ACTIVE';
+    const nextCategory =
+      parsed.data.category !== undefined ? parsed.data.category : existing?.category_override ?? null;
     const now = new Date().toISOString();
-    if (parsed.data.status === 'ACTIVE') {
+
+    if (nextStatus === 'ACTIVE' && !nextCategory) {
       db.prepare(`DELETE FROM template_overrides WHERE slug=?`).run(req.params.slug);
     } else {
       db.prepare(`
-        INSERT INTO template_overrides (slug, status, updated_at)
-        VALUES (?, ?, ?)
-        ON CONFLICT(slug) DO UPDATE SET status=excluded.status, updated_at=excluded.updated_at
-      `).run(req.params.slug, parsed.data.status, now);
+        INSERT INTO template_overrides (slug, status, category_override, updated_at)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(slug) DO UPDATE SET
+          status=excluded.status,
+          category_override=excluded.category_override,
+          updated_at=excluded.updated_at
+      `).run(req.params.slug, nextStatus, nextCategory, now);
     }
-    res.json({ ok: true, slug: req.params.slug, status: parsed.data.status });
+    res.json({ ok: true, slug: req.params.slug, status: nextStatus, category: nextCategory });
   });
 
   router.delete('/templates/:slug', (req, res) => {

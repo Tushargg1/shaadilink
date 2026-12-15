@@ -24,7 +24,12 @@ import {
   type GatingConfig,
 } from '@shared/types';
 import { ApiClientError, apiFetch } from '../lib/api';
-import { TEMPLATES_DATA } from '../components/TemplateShowcase';
+import {
+  TEMPLATES_DATA,
+  SECTION_TABS,
+  getTemplateSection,
+  type TemplateSection,
+} from '../components/TemplateShowcase';
 
 interface PlanRow {
   id: string;
@@ -95,6 +100,8 @@ export function AdminPortal({
 
   const [adminTab, setAdminTab] = useState<'sites' | 'templates'>('sites');
   const [templateStatuses, setTemplateStatuses] = useState<Record<string, string>>({});
+  const [templateCategories, setTemplateCategories] = useState<Record<string, string>>({});
+  const [tplSection, setTplSection] = useState<TemplateSection>('all');
   const [tplSearch, setTplSearch] = useState('');
   const [tplFilter, setTplFilter] = useState<'all' | 'ACTIVE' | 'DEACTIVATED' | 'DELETED'>('all');
 
@@ -128,12 +135,13 @@ export function AdminPortal({
         apiFetch<{ plans: PlanRow[] }>('/api/admin/plans'),
         apiFetch<{ tenants: TenantRow[] }>('/api/admin/tenants'),
         apiFetch<StatsDto>('/api/admin/stats'),
-        apiFetch<{ statuses: Record<string, string> }>('/api/admin/templates'),
+        apiFetch<{ statuses: Record<string, string>; categories?: Record<string, string> }>('/api/admin/templates'),
       ]);
       setPlans(pRes.plans);
       setTenants(tRes.tenants);
       setStats(sRes);
       setTemplateStatuses(tplRes.statuses || {});
+      setTemplateCategories(tplRes.categories || {});
       if (!selectedTenantId && tRes.tenants.length > 0) {
         setSelectedTenantId(tRes.tenants[0].id);
       }
@@ -298,6 +306,16 @@ export function AdminPortal({
       return next;
     });
     setFeedback(`Template "${slug}" is now ${status}`);
+  }
+
+  async function handleTemplateCategory(slug: string, category: string) {
+    await apiFetch(`/api/admin/templates/${encodeURIComponent(slug)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ category }),
+    });
+    setTemplateCategories((prev) => ({ ...prev, [slug]: category }));
+    const label = SECTION_TABS.find((s) => s.id === category)?.label || category;
+    setFeedback(`Moved "${slug}" to ${label}`);
   }
 
   if (!platformUser) {
@@ -557,13 +575,27 @@ export function AdminPortal({
           </form>
         )}
 
-        {adminTab === 'templates' ? (
+        {adminTab === 'templates' ? (() => {
+          const sectionCounts: Record<TemplateSection, number> = {
+            all: TEMPLATES_DATA.length,
+            'indian-sacred': 0,
+            'royal-luxury': 0,
+            'save-the-date': 0,
+            bridesmaid: 0,
+            birthdays: 0,
+            'baby-shower': 0,
+          };
+          for (const t of TEMPLATES_DATA) {
+            sectionCounts[getTemplateSection(t, templateCategories[t.slug])]++;
+          }
+
+          return (
           <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-stone-900">Manage Wedding Templates</h2>
                 <p className="text-xs text-stone-500">
-                  Deactivate or delete any template to hide it from the public showcase and Couple Studio.
+                  Filter by user category, click a template to preview, change its category, or deactivate/delete it.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -589,19 +621,43 @@ export function AdminPortal({
               </div>
             </div>
 
+            {/* User-facing Category Filter Pills */}
+            <div className="flex flex-wrap items-center gap-2 border-b border-stone-100 pb-4">
+              {SECTION_TABS.map((sec) => {
+                const isSelected = tplSection === sec.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => setTplSection(sec.id)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                      isSelected
+                        ? 'bg-rose-900 text-white shadow-sm'
+                        : 'border border-stone-200 bg-stone-50 text-stone-700 hover:border-rose-300'
+                    }`}
+                  >
+                    {sec.label} ({sectionCounts[sec.id]})
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {TEMPLATES_DATA.filter((tpl) => {
                 const st = templateStatuses[tpl.slug] || 'ACTIVE';
                 const matchFilter = tplFilter === 'all' || st === tplFilter;
+                const currentSection = getTemplateSection(tpl, templateCategories[tpl.slug]);
+                const matchSection = tplSection === 'all' || currentSection === tplSection;
                 const q = tplSearch.trim().toLowerCase();
                 const matchQ =
                   !q ||
                   tpl.name.toLowerCase().includes(q) ||
                   tpl.slug.toLowerCase().includes(q) ||
                   tpl.categoryLabel.toLowerCase().includes(q);
-                return matchFilter && matchQ;
+                return matchFilter && matchSection && matchQ;
               }).map((tpl) => {
                 const st = (templateStatuses[tpl.slug] || 'ACTIVE') as 'ACTIVE' | 'DEACTIVATED' | 'DELETED';
+                const currentSection = getTemplateSection(tpl, templateCategories[tpl.slug]);
                 return (
                   <div
                     key={tpl.slug}
@@ -645,6 +701,25 @@ export function AdminPortal({
                         </span>
                       </div>
                     </a>
+
+                    <div className="pt-1">
+                      <label className="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">
+                        Category
+                      </label>
+                      <select
+                        aria-label={`Category for ${tpl.name}`}
+                        value={currentSection}
+                        onChange={(e) => handleTemplateCategory(tpl.slug, e.target.value)}
+                        className="mt-0.5 w-full rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-xs font-medium text-stone-800"
+                      >
+                        {SECTION_TABS.filter((s) => s.id !== 'all').map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
                     <div className="flex items-center gap-1.5 pt-1 border-t border-stone-100 text-xs">
                       {st === 'ACTIVE' ? (
                         <button
@@ -679,7 +754,8 @@ export function AdminPortal({
               })}
             </div>
           </div>
-        ) : (
+          );
+        })() : (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-3">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500">

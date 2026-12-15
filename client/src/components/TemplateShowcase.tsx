@@ -623,7 +623,20 @@ export type TemplateSection =
 const INDIAN_ONTHELIST = new Set(['lotus-palace', 'royal-palace']);
 const WEBGENCY_STD = new Set(['wg-goldensecret', 'wg-petalpromise', 'wg-capturedlove']);
 
-function getTemplateSection(t: TemplateItem): Exclude<TemplateSection, 'all'> {
+export function getTemplateSection(
+  t: TemplateItem,
+  categoryOverride?: string,
+): Exclude<TemplateSection, 'all'> {
+  if (
+    categoryOverride === 'indian-sacred' ||
+    categoryOverride === 'royal-luxury' ||
+    categoryOverride === 'save-the-date' ||
+    categoryOverride === 'bridesmaid' ||
+    categoryOverride === 'birthdays' ||
+    categoryOverride === 'baby-shower'
+  ) {
+    return categoryOverride;
+  }
   if (
     t.category === 'traditional' ||
     t.category === 'aika-book' ||
@@ -647,7 +660,7 @@ function getTemplateSection(t: TemplateItem): Exclude<TemplateSection, 'all'> {
   return 'royal-luxury';
 }
 
-const SECTION_TABS: Array<{ id: TemplateSection; label: string }> = [
+export const SECTION_TABS: Array<{ id: TemplateSection; label: string }> = [
   { id: 'all', label: 'All Templates' },
   { id: 'indian-sacred', label: 'Indian & Sacred' },
   { id: 'royal-luxury', label: 'Royal & Luxury' },
@@ -663,12 +676,14 @@ export function TemplateShowcase() {
   const [visibleCount, setVisibleCount] = useState(12);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [hiddenSlugs, setHiddenSlugs] = useState<Set<string>>(new Set());
+  const [categoryOverrides, setCategoryOverrides] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetch('/api/public/templates/status')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.hiddenSlugs?.length) setHiddenSlugs(new Set(d.hiddenSlugs));
+        if (d?.categories) setCategoryOverrides(d.categories);
       })
       .catch(() => {});
   }, []);
@@ -685,12 +700,13 @@ export function TemplateShowcase() {
     'baby-shower': 0,
   };
   for (const t of activeTemplates) {
-    sectionCounts[getTemplateSection(t)]++;
+    sectionCounts[getTemplateSection(t, categoryOverrides[t.slug])]++;
   }
 
   const q = searchQuery.trim().toLowerCase();
   const filtered = activeTemplates.filter((t) => {
-    const matchesSection = filter === 'all' || getTemplateSection(t) === filter;
+    const matchesSection =
+      filter === 'all' || getTemplateSection(t, categoryOverrides[t.slug]) === filter;
     if (!matchesSection) return false;
     if (!q) return true;
     return (

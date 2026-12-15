@@ -250,9 +250,15 @@ export function applySchema(db: DatabaseSync): void {
     CREATE TABLE IF NOT EXISTS template_overrides (
       slug TEXT PRIMARY KEY,
       status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'DEACTIVATED', 'DELETED')),
+      category_override TEXT,
       updated_at TEXT NOT NULL
     );
   `);
+
+  const tplCols = db.prepare(`PRAGMA table_info(template_overrides)`).all() as Array<{ name: string }>;
+  if (!tplCols.some((c) => c.name === 'category_override')) {
+    db.exec(`ALTER TABLE template_overrides ADD COLUMN category_override TEXT`);
+  }
 
   // Ensure new columns exist on older SQLite databases
   const cols = db.prepare(`PRAGMA table_info(tenants)`).all() as Array<{ name: string }>;

@@ -5,19 +5,26 @@ import { requireSectionAccess } from '../middleware/gating.js';
 export function createPublicRouter(db: DatabaseSync): Router {
   const router = Router();
 
-  // ── Public Template Status (deactivated/deleted templates) ───────────────────
+  // ── Public Template Status & Category Overrides ──────────────────────────────
   router.get('/templates/status', (_req, res) => {
-    const rows = db.prepare(`SELECT slug, status FROM template_overrides WHERE status != 'ACTIVE'`).all() as Array<{
+    const rows = db.prepare(`SELECT slug, status, category_override FROM template_overrides`).all() as Array<{
       slug: string;
       status: string;
+      category_override: string | null;
     }>;
     const statuses: Record<string, string> = {};
+    const categories: Record<string, string> = {};
     const hiddenSlugs: string[] = [];
     for (const r of rows) {
-      statuses[r.slug] = r.status;
-      hiddenSlugs.push(r.slug);
+      if (r.status !== 'ACTIVE') {
+        statuses[r.slug] = r.status;
+        hiddenSlugs.push(r.slug);
+      }
+      if (r.category_override) {
+        categories[r.slug] = r.category_override;
+      }
     }
-    res.json({ hiddenSlugs, statuses });
+    res.json({ hiddenSlugs, statuses, categories });
   });
 
   // ── Invitation Card data (public by default, respects gating & feature flags) ──
