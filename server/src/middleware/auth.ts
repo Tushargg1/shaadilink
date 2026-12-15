@@ -63,6 +63,61 @@ export function generateSessionToken(): { rawToken: string; tokenHash: string } 
   };
 }
 
+interface SignedSessionPayload {
+  scope: SessionScope;
+  tenantId: string | null;
+  userId: string | null;
+  guestId: string | null;
+  role: SessionRole;
+  exp: number;
+  jti: string;
+}
+
+function getSessionSigningKey(): string {
+  return (
+    process.env.SESSION_SECRET ||
+    process.env.ADMIN_SECRET ||
+    'shaadilink-serverless-session-signing-key-v1'
+  );
+}
+
+function signSessionPayload(payload: SignedSessionPayload): string {
+  const body = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getSessionSigningKey())
+    .update(body)
+    .digest('base64url');
+  return `${body}.${sig}`;
+}
+
+function verifySignedSessionToken(rawToken: string): SignedSessionPayload | null {
+  const dot = rawToken.indexOf('.');
+  if (dot <= 0) return null;
+  const body = rawToken.slice(0, dot);
+  const sig = rawToken.slice(dot + 1);
+  if (!body || !sig) return null;
+
+  const expected = crypto
+    .createHmac('sha256', getSessionSigningKey())
+    .update(body)
+    .digest('base64url');
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expBuf = Buffer.from(expected, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as SignedSessionPayload;
+    if (!parsed || typeof parsed.exp !== 'number' || parsed.exp <= Date.now()) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export function buildSessionCookieOptions(
   req: Request,
   maxAgeMs?: number,
@@ -95,9 +150,19 @@ export function createSession(
 ): { rawToken: string; expiresAt: string; ttlMs: number } {
   const cfg = getConfig();
   const ttlMs = input.ttlMs ?? cfg.SESSION_TTL_HOURS * 60 * 60 * 1000;
-  const { rawToken, tokenHash } = generateSessionToken();
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + ttlMs).toISOString();
+  const expMs = now.getTime() + ttlMs;
+  const expiresAt = new Date(expMs).toISOString();
+  const rawToken = signSessionPayload({
+    scope: input.scope,
+    tenantId: input.tenantId,
+    userId: input.userId,
+    guestId: input.guestId,
+    role: input.role,
+    exp: expMs,
+    jti: crypto.randomBytes(8).toString('hex'),
+  });
+  const tokenHash = hashSessionToken(rawToken);
 
   db.prepare(
     `
@@ -193,6 +258,25 @@ export function attachAuth(db: DatabaseSync) {
       AND u.is_active = 1
   `);
 
+  const platformUserFallbackStmt = db.prepare(`
+    SELECT id, tenant_id, email, name, role, is_active, created_at
+    FROM users
+    WHERE id = ? AND role = 'PLATFORM_ADMIN' AND tenant_id IS NULL AND is_active = 1
+  `);
+
+  const coupleUserFallbackStmt = db.prepare(`
+    SELECT id, tenant_id, email, name, role, is_active, created_at
+    FROM users
+    WHERE id = ? AND tenant_id = ? AND role IN ('GROOM', 'BRIDE', 'SCANNER') AND is_active = 1
+  `);
+
+  const guestFallbackStmt = db.prepare(`
+    SELECT id, tenant_id, full_name, normalized_name, phone_raw, normalized_phone,
+           side, max_party_size, status, source, created_at
+    FROM guests
+    WHERE id = ? AND tenant_id = ? AND status = 'APPROVED'
+  `);
+
   const coupleStmt = db.prepare(`
     SELECT
       s.id AS session_id,
@@ -267,6 +351,22 @@ export function attachAuth(db: DatabaseSync) {
             createdAt: row.created_at,
           };
         }
+      } else {
+        const signed = verifySignedSessionToken(platformRaw);
+        if (signed && signed.scope === 'PLATFORM' && signed.userId) {
+          const u = platformUserFallbackStmt.get(signed.userId) as any;
+          if (u) {
+            req.auth.platformUser = {
+              id: u.id,
+              tenantId: u.tenant_id,
+              email: u.email,
+              name: u.name,
+              role: u.role,
+              isActive: u.is_active === 1,
+              createdAt: u.created_at,
+            };
+          }
+        }
       }
     }
 
@@ -292,6 +392,22 @@ export function attachAuth(db: DatabaseSync) {
               isActive: row.is_active === 1,
               createdAt: row.created_at,
             };
+          }
+        } else {
+          const signed = verifySignedSessionToken(coupleRaw);
+          if (signed && signed.scope === 'COUPLE' && signed.userId && signed.tenantId === tenantId) {
+            const u = coupleUserFallbackStmt.get(signed.userId, tenantId) as any;
+            if (u) {
+              req.auth.coupleUser = {
+                id: u.id,
+                tenantId: u.tenant_id,
+                email: u.email,
+                name: u.name,
+                role: u.role,
+                isActive: u.is_active === 1,
+                createdAt: u.created_at,
+              };
+            }
           }
         }
       }
@@ -321,6 +437,26 @@ export function attachAuth(db: DatabaseSync) {
               source: row.source,
               createdAt: row.created_at,
             };
+          }
+        } else {
+          const signed = verifySignedSessionToken(guestRaw);
+          if (signed && signed.scope === 'GUEST' && signed.guestId && signed.tenantId === tenantId) {
+            const g = guestFallbackStmt.get(signed.guestId, tenantId) as any;
+            if (g) {
+              req.auth.guest = {
+                id: g.id,
+                tenantId: g.tenant_id,
+                fullName: g.full_name,
+                normalizedName: g.normalized_name,
+                phoneRaw: g.phone_raw,
+                normalizedPhone: g.normalized_phone,
+                side: g.side,
+                maxPartySize: g.max_party_size,
+                status: g.status,
+                source: g.source,
+                createdAt: g.created_at,
+              };
+            }
           }
         }
       }
