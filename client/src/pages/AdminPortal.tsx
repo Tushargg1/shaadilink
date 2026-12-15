@@ -613,15 +613,24 @@ export function AdminPortal({
                         : 'border-stone-200 bg-white'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <a
+                      href={`/t/annu-aman?theme=${tpl.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center gap-3 rounded-lg hover:bg-stone-50 p-1 -m-1 transition"
+                      title={`Open ${tpl.name} live preview`}
+                    >
                       <img
                         src={tpl.screen1}
                         alt={tpl.name}
                         loading="lazy"
-                        className="h-16 w-12 shrink-0 rounded-lg object-cover border border-stone-200"
+                        className="h-16 w-12 shrink-0 rounded-lg object-cover border border-stone-200 group-hover:border-rose-400"
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-semibold text-stone-900">{tpl.name}</div>
+                        <div className="flex items-center gap-1 truncate text-sm font-semibold text-stone-900 group-hover:text-rose-800">
+                          <span className="truncate">{tpl.name}</span>
+                          <ExternalLink className="h-3 w-3 shrink-0 opacity-50 group-hover:opacity-100" />
+                        </div>
                         <div className="truncate text-[11px] text-stone-500">{tpl.slug}</div>
                         <span
                           className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
@@ -635,7 +644,7 @@ export function AdminPortal({
                           {st}
                         </span>
                       </div>
-                    </div>
+                    </a>
                     <div className="flex items-center gap-1.5 pt-1 border-t border-stone-100 text-xs">
                       {st === 'ACTIVE' ? (
                         <button
