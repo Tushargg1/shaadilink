@@ -294,6 +294,11 @@ export function createAdminRouter(db: DatabaseSync): Router {
       | { status: string; category_override: string | null }
       | undefined;
 
+    if (existing?.status === 'DELETED') {
+      res.status(410).json({ error: 'TEMPLATE_DELETED', message: 'This template has been permanently deleted.' });
+      return;
+    }
+
     const nextStatus = parsed.data.status ?? existing?.status ?? 'ACTIVE';
     const nextCategory =
       parsed.data.category !== undefined ? parsed.data.category : existing?.category_override ?? null;

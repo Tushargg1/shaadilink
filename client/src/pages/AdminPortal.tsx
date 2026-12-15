@@ -103,7 +103,7 @@ export function AdminPortal({
   const [templateCategories, setTemplateCategories] = useState<Record<string, string>>({});
   const [tplSection, setTplSection] = useState<TemplateSection>('all');
   const [tplSearch, setTplSearch] = useState('');
-  const [tplFilter, setTplFilter] = useState<'all' | 'ACTIVE' | 'DEACTIVATED' | 'DELETED'>('all');
+  const [tplFilter, setTplFilter] = useState<'all' | 'ACTIVE' | 'DEACTIVATED'>('all');
 
   const [plans, setPlans] = useState<PlanRow[]>([]);
   const [tenants, setTenants] = useState<TenantRow[]>([]);
@@ -407,7 +407,7 @@ export function AdminPortal({
                   adminTab === 'templates' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
                 }`}
               >
-                <LayoutGrid className="h-3.5 w-3.5" /> Templates ({TEMPLATES_DATA.length})
+                <LayoutGrid className="h-3.5 w-3.5" /> Templates ({TEMPLATES_DATA.filter((t) => templateStatuses[t.slug] !== 'DELETED').length})
               </button>
             </div>
             <button
@@ -576,8 +576,9 @@ export function AdminPortal({
         )}
 
         {adminTab === 'templates' ? (() => {
+          const nonDeletedTemplates = TEMPLATES_DATA.filter((t) => templateStatuses[t.slug] !== 'DELETED');
           const sectionCounts: Record<TemplateSection, number> = {
-            all: TEMPLATES_DATA.length,
+            all: nonDeletedTemplates.length,
             'indian-sacred': 0,
             'royal-luxury': 0,
             'save-the-date': 0,
@@ -585,7 +586,7 @@ export function AdminPortal({
             birthdays: 0,
             'baby-shower': 0,
           };
-          for (const t of TEMPLATES_DATA) {
+          for (const t of nonDeletedTemplates) {
             sectionCounts[getTemplateSection(t, templateCategories[t.slug])]++;
           }
 
@@ -616,7 +617,6 @@ export function AdminPortal({
                   <option value="all">All Statuses</option>
                   <option value="ACTIVE">Active</option>
                   <option value="DEACTIVATED">Deactivated</option>
-                  <option value="DELETED">Deleted</option>
                 </select>
               </div>
             </div>
@@ -643,7 +643,7 @@ export function AdminPortal({
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-              {TEMPLATES_DATA.filter((tpl) => {
+              {nonDeletedTemplates.filter((tpl) => {
                 const st = templateStatuses[tpl.slug] || 'ACTIVE';
                 const matchFilter = tplFilter === 'all' || st === tplFilter;
                 const currentSection = getTemplateSection(tpl, templateCategories[tpl.slug]);
@@ -656,15 +656,13 @@ export function AdminPortal({
                   tpl.categoryLabel.toLowerCase().includes(q);
                 return matchFilter && matchSection && matchQ;
               }).map((tpl) => {
-                const st = (templateStatuses[tpl.slug] || 'ACTIVE') as 'ACTIVE' | 'DEACTIVATED' | 'DELETED';
+                const st = (templateStatuses[tpl.slug] || 'ACTIVE') as 'ACTIVE' | 'DEACTIVATED';
                 const currentSection = getTemplateSection(tpl, templateCategories[tpl.slug]);
                 return (
                   <div
                     key={tpl.slug}
                     className={`rounded-xl border p-3 space-y-2.5 ${
-                      st === 'DELETED'
-                        ? 'border-red-200 bg-red-50/40 opacity-75'
-                        : st === 'DEACTIVATED'
+                      st === 'DEACTIVATED'
                         ? 'border-amber-200 bg-amber-50/40'
                         : 'border-stone-200 bg-white'
                     }`}
@@ -738,16 +736,14 @@ export function AdminPortal({
                           <Power className="h-3 w-3" /> Activate
                         </button>
                       )}
-                      {st !== 'DELETED' && (
-                        <button
-                          type="button"
-                          onClick={() => handleTemplateStatus(tpl.slug, 'DELETED')}
-                          className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 font-medium text-red-700 hover:bg-red-100"
-                          title="Delete template"
-                        >
-                          <Trash2 className="h-3 w-3" /> Delete
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleTemplateStatus(tpl.slug, 'DELETED')}
+                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 font-medium text-red-700 hover:bg-red-100"
+                        title="Delete template permanently"
+                      >
+                        <Trash2 className="h-3 w-3" /> Delete
+                      </button>
                     </div>
                   </div>
                 );
