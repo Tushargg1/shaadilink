@@ -47,6 +47,12 @@ export function PlatformLanding() {
               Packages
             </a>
             <Link
+              to="/couple"
+              className="whitespace-nowrap rounded-lg border border-[#D8CFC2] bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#6E162B] hover:border-[#B88A44] transition-colors"
+            >
+              Couple Login
+            </Link>
+            <Link
               to="/admin"
               className="whitespace-nowrap rounded-lg bg-[#6E162B] px-4 py-2 text-xs sm:text-sm font-semibold text-[#FBF8F3] shadow-sm hover:bg-[#581022] transition-colors"
             >
