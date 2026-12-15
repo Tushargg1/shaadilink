@@ -11,7 +11,7 @@ interface PetalConfig {
   rot: number;
 }
 
-export function FallingPetals({ active = true, count = 22 }: { active?: boolean; count?: number }) {
+export function FallingPetals({ active = true, count = 12 }: { active?: boolean; count?: number }) {
   const petals = useMemo<PetalConfig[]>(() => {
     return Array.from({ length: count }, (_, i) => ({
       id: i,
@@ -40,6 +40,7 @@ export function FallingPetals({ active = true, count = 22 }: { active?: boolean;
               animationDelay: `${p.delay}s`,
               width: `${p.size}px`,
               height: `${p.size}px`,
+              willChange: 'transform',
               '--petal-x': `${p.drift}px`,
               '--petal-rot': `${p.rot}deg`,
             } as any

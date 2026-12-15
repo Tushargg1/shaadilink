@@ -1,12 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import type { TenantBootstrapResponse } from '@shared/types';
 import { ApiClientError, apiFetch, getPathTenantSlug } from './lib/api';
-import { PlatformLanding } from './pages/PlatformLanding';
-import { AdminPortal } from './pages/AdminPortal';
-import { CouplePortal } from './pages/CouplePortal';
-import { WeddingSite } from './pages/WeddingSite';
-import { ScannerPage } from './pages/ScannerPage';
+
+const PlatformLanding = lazy(() =>
+  import('./pages/PlatformLanding').then((m) => ({ default: m.PlatformLanding })),
+);
+const AdminPortal = lazy(() =>
+  import('./pages/AdminPortal').then((m) => ({ default: m.AdminPortal })),
+);
+const CouplePortal = lazy(() =>
+  import('./pages/CouplePortal').then((m) => ({ default: m.CouplePortal })),
+);
+const WeddingSite = lazy(() =>
+  import('./pages/WeddingSite').then((m) => ({ default: m.WeddingSite })),
+);
+const ScannerPage = lazy(() =>
+  import('./pages/ScannerPage').then((m) => ({ default: m.ScannerPage })),
+);
 
 export default function App() {
   const location = useLocation();
@@ -79,55 +90,65 @@ export default function App() {
   }
 
   // Apex domain / Platform mode
+  const routeFallback = (
+    <div className="flex min-h-screen items-center justify-center bg-[#FBF8F3] text-sm text-stone-600">
+      Loading...
+    </div>
+  );
+
   if (bootstrap.mode === 'PLATFORM') {
     return (
-      <Routes>
-        <Route path="/" element={<PlatformLanding />} />
-        <Route
-          path="/couple/*"
-          element={<CouplePortal data={bootstrap} onAuthChange={loadBootstrap} />}
-        />
-        <Route
-          path="/admin/*"
-          element={
-            <AdminPortal
-              platformUser={bootstrap.auth.platformUser}
-              onAuthChange={loadBootstrap}
-            />
-          }
-        />
-        <Route path="*" element={<PlatformLanding />} />
-      </Routes>
+      <Suspense fallback={routeFallback}>
+        <Routes>
+          <Route path="/" element={<PlatformLanding />} />
+          <Route
+            path="/couple/*"
+            element={<CouplePortal data={bootstrap} onAuthChange={loadBootstrap} />}
+          />
+          <Route
+            path="/admin/*"
+            element={
+              <AdminPortal
+                platformUser={bootstrap.auth.platformUser}
+                onAuthChange={loadBootstrap}
+              />
+            }
+          />
+          <Route path="*" element={<PlatformLanding />} />
+        </Routes>
+      </Suspense>
     );
   }
 
   // Tenant mode (resolved via Subdomain or /t/:slug fallback)
   return (
-    <Routes>
-      <Route
-        path="/couple/*"
-        element={<CouplePortal data={bootstrap} onAuthChange={loadBootstrap} />}
-      />
-      <Route
-        path="/t/:slug/couple/*"
-        element={<CouplePortal data={bootstrap} onAuthChange={loadBootstrap} />}
-      />
-      <Route
-        path="/scanner"
-        element={<ScannerPage data={bootstrap} onAuthChange={loadBootstrap} />}
-      />
-      <Route
-        path="/t/:slug/scanner"
-        element={<ScannerPage data={bootstrap} onAuthChange={loadBootstrap} />}
-      />
-      <Route
-        path="/t/:slug/*"
-        element={<WeddingSite data={bootstrap} onAuthChange={loadBootstrap} />}
-      />
-      <Route
-        path="/*"
-        element={<WeddingSite data={bootstrap} onAuthChange={loadBootstrap} />}
-      />
-    </Routes>
+    <Suspense fallback={routeFallback}>
+      <Routes>
+        <Route
+          path="/couple/*"
+          element={<CouplePortal data={bootstrap} onAuthChange={loadBootstrap} />}
+        />
+        <Route
+          path="/t/:slug/couple/*"
+          element={<CouplePortal data={bootstrap} onAuthChange={loadBootstrap} />}
+        />
+        <Route
+          path="/scanner"
+          element={<ScannerPage data={bootstrap} onAuthChange={loadBootstrap} />}
+        />
+        <Route
+          path="/t/:slug/scanner"
+          element={<ScannerPage data={bootstrap} onAuthChange={loadBootstrap} />}
+        />
+        <Route
+          path="/t/:slug/*"
+          element={<WeddingSite data={bootstrap} onAuthChange={loadBootstrap} />}
+        />
+        <Route
+          path="/*"
+          element={<WeddingSite data={bootstrap} onAuthChange={loadBootstrap} />}
+        />
+      </Routes>
+    </Suspense>
   );
 }

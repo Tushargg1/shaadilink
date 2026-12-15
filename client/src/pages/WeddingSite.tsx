@@ -651,7 +651,7 @@ export function WeddingSite({
           />
 
           {/* Falling Rose & Marigold Petals */}
-          <FallingPetals active={envelopeOpened} count={24} />
+          <FallingPetals active={envelopeOpened} count={12} />
 
           {/* Floating Shehnai / Music Player */}
           <WeddingAudioPlayer autoStartTrigger={audioTriggered} />
@@ -858,14 +858,14 @@ export function WeddingSite({
                         const isReception = evt.category?.toUpperCase() === 'RECEPTION';
 
                         const cardStyle = isHaldi
-                          ? 'border-amber-400/60 bg-black/65 backdrop-blur-md'
+                          ? 'border-amber-400/60 bg-black/75'
                           : isMehendi
-                          ? 'border-emerald-400/60 bg-black/65 backdrop-blur-md'
+                          ? 'border-emerald-400/60 bg-black/75'
                           : isSangeet
-                          ? 'border-purple-400/60 bg-black/65 backdrop-blur-md'
+                          ? 'border-purple-400/60 bg-black/75'
                           : isReception
-                          ? 'border-amber-400/80 bg-black/75 backdrop-blur-md'
-                          : 'border-rose-400/60 bg-black/65 backdrop-blur-md';
+                          ? 'border-amber-400/80 bg-black/80'
+                          : 'border-rose-400/60 bg-black/75';
 
                         const badgeStyle = isHaldi
                           ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
@@ -975,7 +975,7 @@ export function WeddingSite({
                   ].map((group) => (
                     <div
                       key={group.title}
-                      className="rounded-2xl border border-amber-400/40 bg-black/65 backdrop-blur-xl p-6 space-y-4 shadow-2xl"
+                      className="rounded-2xl border border-amber-400/40 bg-black/75 p-6 space-y-4 shadow-2xl"
                     >
                       <h3 className="flex items-center gap-2 text-base font-bold text-amber-200 font-serif">
                         <Heart className="h-4 w-4 text-rose-400 fill-rose-400" /> {group.title}
@@ -1053,7 +1053,7 @@ export function WeddingSite({
         {!guest && (
           <section
             id="guest-login"
-            className="rounded-3xl border border-amber-400/50 bg-black/75 backdrop-blur-xl p-8 shadow-2xl"
+            className="rounded-3xl border border-amber-400/50 bg-black/80 p-8 shadow-2xl"
           >
             <div className="mx-auto max-w-lg">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
@@ -1151,7 +1151,7 @@ export function WeddingSite({
         {data.features?.live_updates?.effectiveEnabled && (
           <section
             id="live-updates"
-            className="rounded-3xl border border-amber-400/40 bg-black/75 backdrop-blur-xl p-8 space-y-4 shadow-2xl"
+            className="rounded-3xl border border-amber-400/40 bg-black/80 p-8 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-xl font-bold text-white font-serif">
@@ -1194,7 +1194,7 @@ export function WeddingSite({
           data.features?.visitor_gallery?.effectiveEnabled) && (
           <section id="galleries" className="space-y-8">
             {data.features?.main_gallery?.effectiveEnabled && (
-              <div className="rounded-3xl border border-amber-400/40 bg-black/75 backdrop-blur-xl p-8 space-y-4 shadow-2xl">
+              <div className="rounded-3xl border border-amber-400/40 bg-black/80 p-8 space-y-4 shadow-2xl">
                 <h2 className="flex items-center gap-2 text-xl font-bold text-white font-serif">
                   <Camera className="h-5 w-5 text-amber-300" /> Official Wedding Gallery
                 </h2>
@@ -1229,7 +1229,7 @@ export function WeddingSite({
             )}
 
             {data.features?.visitor_gallery?.effectiveEnabled && (
-              <div className="rounded-3xl border border-amber-400/40 bg-black/75 backdrop-blur-xl p-8 space-y-5 shadow-2xl">
+              <div className="rounded-3xl border border-amber-400/40 bg-black/80 p-8 space-y-5 shadow-2xl">
                 <h2 className="flex items-center gap-2 text-xl font-bold text-white font-serif">
                   <Upload className="h-5 w-5 text-amber-300" /> Visitor Photo Gallery
                 </h2>
@@ -1322,7 +1322,7 @@ export function WeddingSite({
         {data.features?.rsvp_passes?.effectiveEnabled && (
           <section
             id="rsvp"
-            className="rounded-3xl border border-amber-400/50 bg-black/75 backdrop-blur-xl p-8 space-y-6 shadow-2xl"
+            className="rounded-3xl border border-amber-400/50 bg-black/80 p-8 space-y-6 shadow-2xl"
           >
             <h2 className="flex items-center gap-2 text-xl font-bold text-white font-serif">
               <QrCode className="h-5 w-5 text-amber-300" /> RSVP Plate Count &amp; Scannable Entrance Passes

@@ -237,7 +237,7 @@ export function ZareqiaThemeView({
               {events.map((evt) => (
                 <div
                   key={evt.id}
-                  className="rounded-2xl border bg-black/55 p-6 backdrop-blur-md shadow-xl"
+                  className="rounded-2xl border bg-black/75 p-6 shadow-xl"
                   style={{ borderColor: `${item.accent}55` }}
                 >
                   <div className="text-xs font-bold uppercase tracking-widest" style={{ color: item.accent }}>

@@ -660,7 +660,7 @@ const SECTION_TABS: Array<{ id: TemplateSection; label: string }> = [
 export function TemplateShowcase() {
   const [filter, setFilter] = useState<TemplateSection>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [visibleCount, setVisibleCount] = useState(24);
+  const [visibleCount, setVisibleCount] = useState(12);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   const sectionCounts: Record<TemplateSection, number> = {
@@ -777,7 +777,8 @@ export function TemplateShowcase() {
             {shownTemplates.map((t) => (
               <div
                 key={t.slug}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2D9CB] bg-white p-5 transition-all duration-300 hover:border-[#C9A86A] hover:shadow-[0_20px_45px_-18px_rgba(30,22,20,0.18)]"
+                style={{ contentVisibility: 'auto', containIntrinsicSize: '460px' }}
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2D9CB] bg-white p-5 transition-colors duration-200 hover:border-[#C9A86A] hover:shadow-lg"
               >
                 <div>
                   {/* Dual Phone Showcase Artwork */}
@@ -793,6 +794,7 @@ export function TemplateShowcase() {
                           alt={`${t.name} Opening Screen`}
                           className="h-48 w-full object-cover object-top"
                           loading="lazy"
+                          decoding="async"
                         />
                       </div>
                       <div className="mt-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-[#6B5D57]">
@@ -807,6 +809,7 @@ export function TemplateShowcase() {
                           alt={`${t.name} Hero Screen`}
                           className="h-52 w-full object-cover object-top"
                           loading="lazy"
+                          decoding="async"
                         />
                       </div>
                       <div className="mt-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-[#6E162B]">
@@ -814,7 +817,7 @@ export function TemplateShowcase() {
                       </div>
                     </div>
 
-                    <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#1E1614]/45 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100">
+                    <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#1E1614]/50 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                       <span className="flex items-center gap-2 rounded-full bg-[#6E162B] px-5 py-2.5 text-xs font-semibold text-[#FBF8F3] shadow-lg">
                         <Eye className="h-3.5 w-3.5" />
                         <span>Open Live Demo</span>

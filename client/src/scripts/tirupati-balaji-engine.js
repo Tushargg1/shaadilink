@@ -411,6 +411,7 @@ window.GATE_CONFIG = {
   }
 
   var anim = null;
+  var gateRaf = 0;
   function loop(now) {
     if (anim) {
       var t = Math.min(1, (now - anim.start) / (num(M.duration, 1.7) * 1000));
@@ -418,9 +419,14 @@ window.GATE_CONFIG = {
       if (t >= 1) { var done = anim.done; anim = null; if (done) done(); }
     }
     render(progress, now);
-    requestAnimationFrame(loop);
+    // Stop spinning at 60fps once gate is fully open and no animation is active
+    if (state === "open" && !anim) {
+      gateRaf = 0;
+      return;
+    }
+    gateRaf = requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  gateRaf = requestAnimationFrame(loop);
 
   /* ---------- open / reset ---------- */
   function emit(name) { document.dispatchEvent(new CustomEvent(name)); }

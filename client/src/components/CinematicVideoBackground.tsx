@@ -139,25 +139,31 @@ export function CinematicVideoBackground({
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const particles = Array.from({ length: 45 }, () => ({
+    const particles = Array.from({ length: 18 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      radius: Math.random() * 2.5 + 0.8,
-      speedY: -0.3 - Math.random() * 0.5,
-      speedX: (Math.random() - 0.5) * 0.4,
-      alpha: Math.random() * 0.7 + 0.2,
+      radius: Math.random() * 2 + 0.8,
+      speedY: -0.3 - Math.random() * 0.4,
+      speedX: (Math.random() - 0.5) * 0.3,
+      alpha: Math.random() * 0.55 + 0.15,
       pulse: Math.random() * 0.02 + 0.01,
     }));
 
     const render = () => {
+      if (document.hidden) {
+        animId = requestAnimationFrame(render);
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
+      const now = Date.now();
 
-      particles.forEach((p) => {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
         p.y += p.speedY;
         p.x += p.speedX;
-        p.alpha += Math.sin(Date.now() * p.pulse) * 0.01;
+        p.alpha += Math.sin(now * p.pulse) * 0.01;
         if (p.alpha < 0.1) p.alpha = 0.1;
-        if (p.alpha > 0.8) p.alpha = 0.8;
+        if (p.alpha > 0.75) p.alpha = 0.75;
 
         if (p.y < -10) {
           p.y = height + 10;
@@ -167,10 +173,8 @@ export function CinematicVideoBackground({
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(245, 158, 11, ${p.alpha})`;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = '#d97706';
         ctx.fill();
-      });
+      }
 
       animId = requestAnimationFrame(render);
     };
