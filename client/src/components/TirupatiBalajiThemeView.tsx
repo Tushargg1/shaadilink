@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import '../styles/tirupati-balaji.css';
 import { initBalajiTheme } from '../scripts/tirupati-balaji-engine';
@@ -80,6 +81,7 @@ interface TirupatiBalajiThemeViewProps {
   events?: any[];
   familyMembers?: any[];
   onOpenGate?: () => void;
+  children?: ReactNode;
 }
 
 export function TirupatiBalajiThemeView({
@@ -94,6 +96,7 @@ export function TirupatiBalajiThemeView({
   events = [],
   familyMembers = [],
   onOpenGate,
+  children,
 }: TirupatiBalajiThemeViewProps) {
   const cfg = TEMPLE_THEME_CONFIGS[presetId] || TEMPLE_THEME_CONFIGS['balaji-temple'];
 
@@ -310,6 +313,8 @@ export function TirupatiBalajiThemeView({
             </a>
           </section>
         </div>
+
+        {children}
 
         {/* SECTION 7: CLOSING BLESSINGS & MEDALLION */}
         <section className="end" id="end">

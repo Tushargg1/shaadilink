@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Calendar, Clock, MapPin, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { ZAREQIA_MAP } from '../lib/zareqiaCatalog';
 import { MuhuratCountdown } from './MuhuratCountdown';
@@ -14,6 +14,7 @@ interface ZareqiaThemeViewProps {
   heroSubtitle?: string;
   events?: any[];
   familyMembers?: any[];
+  children?: ReactNode;
 }
 
 export function ZareqiaThemeView({
@@ -26,6 +27,7 @@ export function ZareqiaThemeView({
   heroSubtitle,
   events = [],
   familyMembers = [],
+  children,
 }: ZareqiaThemeViewProps) {
   const item = ZAREQIA_MAP[presetId];
   const [gateState, setGateState] = useState<'closed' | 'playing' | 'open'>('closed');
@@ -264,6 +266,8 @@ export function ZareqiaThemeView({
           </div>
         </section>
       )}
+
+      {children}
 
       {/* FAMILY & CLOSING */}
       <footer className="relative px-6 py-20 text-center">

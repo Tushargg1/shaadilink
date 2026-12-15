@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { extractThemeFromIframeDoc, type ThemeExtensionTokens } from './ThemeFeaturesExtension';
 
 export const WEBGENCY_SLUGS = [
   'wg-thesacredgarden',
@@ -40,6 +41,7 @@ export function WebgencyThemeView({
   venueName,
   city,
   heroImageUrl,
+  onThemeDetected,
 }: {
   presetId: string;
   groomName: string;
@@ -49,6 +51,7 @@ export function WebgencyThemeView({
   venueName?: string;
   city?: string;
   heroImageUrl?: string;
+  onThemeDetected?: (theme: ThemeExtensionTokens) => void;
 }) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const rawSlug = presetId.replace(/^wg-/, '');
@@ -105,6 +108,8 @@ export function WebgencyThemeView({
         if (heroImg) heroImg.src = heroImageUrl;
       }
       doc.title = `${first} & ${second}`;
+      const detected = extractThemeFromIframeDoc(doc);
+      if (detected) onThemeDetected?.(detected);
     } catch {
       // ignore
     }

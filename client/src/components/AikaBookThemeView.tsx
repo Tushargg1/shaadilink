@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, Clock, Copy, Check, MapPin, Sparkles, ChevronDown } from 'lucide-react';
 import { AIKA_BOOK_MAP } from '../lib/aikaCatalog';
 import { MuhuratCountdown } from './MuhuratCountdown';
@@ -13,6 +13,7 @@ interface AikaBookThemeViewProps {
   blessingText?: string;
   events?: any[];
   familyMembers?: any[];
+  children?: ReactNode;
 }
 
 export function AikaBookThemeView({
@@ -24,6 +25,7 @@ export function AikaBookThemeView({
   blessingText = '॥ श्री गणेशाय नमः ॥',
   events = [],
   familyMembers = [],
+  children,
 }: AikaBookThemeViewProps) {
   const preset = AIKA_BOOK_MAP[presetId];
   const [bookState, setBookState] = useState<'closed' | 'opening' | 'open'>('closed');
@@ -285,6 +287,8 @@ export function AikaBookThemeView({
           </div>
         </div>
       </section>
+
+      {children}
 
       {/* 5. LOCATION & CLOSING */}
       <footer className="px-6 py-16 text-center">

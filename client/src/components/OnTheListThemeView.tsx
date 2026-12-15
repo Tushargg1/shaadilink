@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { extractThemeFromIframeDoc, type ThemeExtensionTokens } from './ThemeFeaturesExtension';
 
 export const ONTHELIST_SLUGS = [
   'lilac-veil',
@@ -68,6 +69,7 @@ interface OnTheListThemeViewProps {
   heroImageUrl?: string;
   groomImageUrl?: string;
   brideImageUrl?: string;
+  onThemeDetected?: (theme: ThemeExtensionTokens) => void;
 }
 
 function cleanFirstName(full: string): string {
@@ -95,6 +97,7 @@ export function OnTheListThemeView({
   latitude,
   longitude,
   heroImageUrl,
+  onThemeDetected,
 }: OnTheListThemeViewProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
@@ -208,6 +211,9 @@ export function OnTheListThemeView({
           heroImg.src = heroImageUrl;
         }
       }
+
+      const detected = extractThemeFromIframeDoc(doc);
+      if (detected) onThemeDetected?.(detected);
     } catch {
       // ignore cross-frame edge cases
     }

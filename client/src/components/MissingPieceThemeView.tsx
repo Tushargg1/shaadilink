@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { MISSING_PIECE_MAP } from '../lib/missingPieceCatalog';
+import { extractThemeFromIframeDoc, type ThemeExtensionTokens } from './ThemeFeaturesExtension';
 
 const MP_DEMO_PAIRS: Array<[string, string]> = [
   ['Abhishek', 'Kanika'],
@@ -33,6 +34,7 @@ export function MissingPieceThemeView({
   city,
   mapUrl,
   heroImageUrl,
+  onThemeDetected,
 }: {
   presetId: string;
   groomName?: string;
@@ -43,6 +45,7 @@ export function MissingPieceThemeView({
   city?: string;
   mapUrl?: string;
   heroImageUrl?: string;
+  onThemeDetected?: (theme: ThemeExtensionTokens) => void;
 }) {
   const item = MISSING_PIECE_MAP[presetId];
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -99,6 +102,8 @@ export function MissingPieceThemeView({
         if (heroImg) heroImg.src = heroImageUrl;
       }
       doc.title = `${groomName} & ${brideName}`;
+      const detected = extractThemeFromIframeDoc(doc);
+      if (detected) onThemeDetected?.(detected);
     } catch {
       // ignore
     }

@@ -38,6 +38,13 @@ import { ZareqiaThemeView } from '../components/ZareqiaThemeView';
 import { ZAREQIA_MAP } from '../lib/zareqiaCatalog';
 import { AikaBookThemeView } from '../components/AikaBookThemeView';
 import { AIKA_BOOK_MAP } from '../lib/aikaCatalog';
+import {
+  ThemeFeaturesExtension,
+  TEMPLE_EXTENSION_THEME,
+  LIGHT_EDITORIAL_THEME,
+  DARK_LUXURY_THEME,
+  type ThemeExtensionTokens,
+} from '../components/ThemeFeaturesExtension';
 
 interface CardData {
   tenant: {
@@ -119,6 +126,11 @@ export function WeddingSite({
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
   const [audioTriggered, setAudioTriggered] = useState(false);
   const [lightboxImg, setLightboxImg] = useState<{ url: string; caption?: string } | null>(null);
+  const [detectedIframeTheme, setDetectedIframeTheme] = useState<ThemeExtensionTokens | null>(null);
+
+  useEffect(() => {
+    setDetectedIframeTheme(null);
+  }, [activePresetId]);
 
   // Guest Login & Access Request
   const [loginName, setLoginName] = useState('');
@@ -411,6 +423,93 @@ export function WeddingSite({
     isZareqiaTheme ||
     isAikaBookTheme;
 
+  const sharedExtensionProps = {
+    data,
+    card: card as any,
+    displayTitle,
+    groomName: displayGroom,
+    brideName: displayBride,
+    cardLocked,
+    liveLocked,
+    mainGalleryLocked,
+    visitorGalleryLocked,
+    liveUpdates,
+    mainPhotos,
+    visitorPhotos,
+    passes,
+    loginName,
+    setLoginName,
+    loginPhone,
+    setLoginPhone,
+    authError,
+    reqSuccess,
+    showAccessReq,
+    setShowAccessReq,
+    reqSide,
+    setReqSide,
+    reqNote,
+    setReqNote,
+    handleGuestLogin,
+    handleAccessRequest,
+    handleGuestLogout,
+    setVisitorFile,
+    visitorCaption,
+    setVisitorCaption,
+    uploadMsg,
+    handleVisitorUpload,
+    attendingStatus,
+    setAttendingStatus,
+    partySize,
+    handlePartySizeChange,
+    mealPref,
+    setMealPref,
+    attendeeNames,
+    setAttendeeNames,
+    dietaryNotes,
+    setDietaryNotes,
+    rsvpMsg,
+    rsvpError,
+    handleRsvpSubmit,
+    setLightboxImg,
+    makeGoogleCalendarUrl,
+  };
+
+  const zareqiaItem = ZAREQIA_MAP[activePresetId];
+  const zareqiaTokens: ThemeExtensionTokens | null = zareqiaItem
+    ? {
+        bg: zareqiaItem.bg,
+        surface: zareqiaItem.cardBg,
+        text: zareqiaItem.text,
+        muted: 'rgba(255, 255, 255, 0.72)',
+        accent: zareqiaItem.accent,
+        accentText: '#1A110B',
+        border: `${zareqiaItem.accent}44`,
+        isDark: true,
+        fontHeading: "'Cormorant Garamond', Georgia, serif",
+        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+      }
+    : null;
+
+  const aikaPreset = AIKA_BOOK_MAP[activePresetId];
+  const aikaTokens: ThemeExtensionTokens | null = aikaPreset
+    ? {
+        bg: aikaPreset.pageBg,
+        surface: '#FFFFFF',
+        text: aikaPreset.ink,
+        muted: `${aikaPreset.ink}AA`,
+        accent: aikaPreset.coverBg,
+        accentText: '#FFFFFF',
+        border: `${aikaPreset.accent}66`,
+        isDark: false,
+        fontHeading: "'Cormorant Garamond', Georgia, serif",
+        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+      }
+    : null;
+
+  const tdyItem = THE_DIGITAL_YES_MAP[activePresetId];
+  const tdyTokens: ThemeExtensionTokens =
+    tdyItem?.category.startsWith('tdy-3d-') ? DARK_LUXURY_THEME : LIGHT_EDITORIAL_THEME;
+
   return (
     <div className="relative min-h-screen bg-[#F5EFE6] text-stone-100 selection:bg-amber-400 selection:text-black">
       <div
@@ -434,58 +533,84 @@ export function WeddingSite({
             setEnvelopeOpened(true);
             setAudioTriggered(true);
           }}
-        />
+        >
+          <ThemeFeaturesExtension theme={TEMPLE_EXTENSION_THEME} {...sharedExtensionProps} />
+        </TirupatiBalajiThemeView>
       ) : isOnTheListTheme ? (
-        <OnTheListThemeView
-          presetId={activePresetId}
-          groomName={displayGroom}
-          brideName={displayBride}
-          weddingDate={displayDate}
-          weddingTime={displayTime}
-          city={displayCity}
-          venueName={displayVenue}
-          venueAddress={displayAddress}
-          mapUrl={displayMapUrl}
-          latitude={displayLat}
-          longitude={displayLng}
-          heroImageUrl={displayHeroImg}
-          groomImageUrl={displayGroomImg}
-          brideImageUrl={displayBrideImg}
-        />
+        <>
+          <OnTheListThemeView
+            presetId={activePresetId}
+            groomName={displayGroom}
+            brideName={displayBride}
+            weddingDate={displayDate}
+            weddingTime={displayTime}
+            city={displayCity}
+            venueName={displayVenue}
+            venueAddress={displayAddress}
+            mapUrl={displayMapUrl}
+            latitude={displayLat}
+            longitude={displayLng}
+            heroImageUrl={displayHeroImg}
+            groomImageUrl={displayGroomImg}
+            brideImageUrl={displayBrideImg}
+            onThemeDetected={setDetectedIframeTheme}
+          />
+          <ThemeFeaturesExtension
+            theme={detectedIframeTheme || LIGHT_EDITORIAL_THEME}
+            {...sharedExtensionProps}
+          />
+        </>
       ) : isTdyTheme ? (
-        <TheDigitalYesThemeView
-          presetId={activePresetId}
-          groomName={displayGroom}
-          brideName={displayBride}
-          weddingDate={displayDate}
-          weddingTime={displayTime}
-          venueName={displayVenue}
-          city={displayCity}
-          heroImageUrl={displayHeroImg}
-        />
+        <>
+          <TheDigitalYesThemeView
+            presetId={activePresetId}
+            groomName={displayGroom}
+            brideName={displayBride}
+            weddingDate={displayDate}
+            weddingTime={displayTime}
+            venueName={displayVenue}
+            city={displayCity}
+            heroImageUrl={displayHeroImg}
+          />
+          <ThemeFeaturesExtension theme={tdyTokens} {...sharedExtensionProps} />
+        </>
       ) : isWebgencyTheme ? (
-        <WebgencyThemeView
-          presetId={activePresetId}
-          groomName={displayGroom}
-          brideName={displayBride}
-          weddingDate={displayDate}
-          weddingTime={displayTime}
-          venueName={displayVenue}
-          city={displayCity}
-          heroImageUrl={displayHeroImg}
-        />
+        <>
+          <WebgencyThemeView
+            presetId={activePresetId}
+            groomName={displayGroom}
+            brideName={displayBride}
+            weddingDate={displayDate}
+            weddingTime={displayTime}
+            venueName={displayVenue}
+            city={displayCity}
+            heroImageUrl={displayHeroImg}
+            onThemeDetected={setDetectedIframeTheme}
+          />
+          <ThemeFeaturesExtension
+            theme={detectedIframeTheme || LIGHT_EDITORIAL_THEME}
+            {...sharedExtensionProps}
+          />
+        </>
       ) : isMissingPieceTheme ? (
-        <MissingPieceThemeView
-          presetId={activePresetId}
-          groomName={displayGroom}
-          brideName={displayBride}
-          weddingDate={displayDate}
-          weddingTime={displayTime}
-          venueName={displayVenue}
-          city={displayCity}
-          mapUrl={displayMapUrl}
-          heroImageUrl={displayHeroImg}
-        />
+        <>
+          <MissingPieceThemeView
+            presetId={activePresetId}
+            groomName={displayGroom}
+            brideName={displayBride}
+            weddingDate={displayDate}
+            weddingTime={displayTime}
+            venueName={displayVenue}
+            city={displayCity}
+            mapUrl={displayMapUrl}
+            heroImageUrl={displayHeroImg}
+            onThemeDetected={setDetectedIframeTheme}
+          />
+          <ThemeFeaturesExtension
+            theme={detectedIframeTheme || LIGHT_EDITORIAL_THEME}
+            {...sharedExtensionProps}
+          />
+        </>
       ) : isZareqiaTheme ? (
         <ZareqiaThemeView
           presetId={activePresetId}
@@ -497,7 +622,11 @@ export function WeddingSite({
           heroSubtitle={card?.tenant.heroSubtitle}
           events={card?.events}
           familyMembers={card?.familyMembers}
-        />
+        >
+          {zareqiaTokens && (
+            <ThemeFeaturesExtension theme={zareqiaTokens} {...sharedExtensionProps} />
+          )}
+        </ZareqiaThemeView>
       ) : isAikaBookTheme ? (
         <AikaBookThemeView
           presetId={activePresetId}
@@ -508,7 +637,11 @@ export function WeddingSite({
           blessingText={card?.tenant.blessingText}
           events={card?.events}
           familyMembers={card?.familyMembers}
-        />
+        >
+          {aikaTokens && (
+            <ThemeFeaturesExtension theme={aikaTokens} {...sharedExtensionProps} />
+          )}
+        </AikaBookThemeView>
       ) : (
         <>
           {/* 1. FIXED FULL-PAGE CINEMATIC VIDEO BACKGROUND */}
@@ -569,8 +702,11 @@ export function WeddingSite({
         </div>
       )}
 
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-amber-400/30 bg-black/75 backdrop-blur-md">
+      {/* Default Video/Envelope Templates Header & Main Content (hidden for custom templates which embed features inside their own theme) */}
+      {!isCustomHeroTemplate && (
+        <>
+          {/* Header */}
+          <header className="sticky top-0 z-30 border-b border-amber-400/30 bg-black/75 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3.5">
           <div className="flex items-center gap-2">
             <Crown className="h-5 w-5 text-amber-300" />
@@ -1331,6 +1467,8 @@ export function WeddingSite({
           </section>
         )}
       </main>
+        </>
+      )}
       </div>
     </div>
   );
