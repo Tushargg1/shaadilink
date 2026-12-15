@@ -1480,6 +1480,34 @@ export function WeddingSite({
       </main>
         </>
       )}
+
+      {isCustomHeroTemplate && (() => {
+        const footerTheme =
+          isTempleTheme
+            ? TEMPLE_EXTENSION_THEME
+            : zareqiaTokens ||
+              aikaTokens ||
+              detectedIframeTheme ||
+              (isTdyTheme ? tdyTokens : LIGHT_EDITORIAL_THEME);
+        return (
+          <footer
+            className="py-5 px-4 text-center text-[11px] flex items-center justify-center gap-4"
+            style={{
+              backgroundColor: footerTheme.bg,
+              color: footerTheme.muted,
+              fontFamily: footerTheme.fontBody,
+            }}
+          >
+            <Link to={toTenantHref('/couple/login')} className="hover:underline">
+              {coupleUser ? 'Couple Studio' : 'Couple Login'}
+            </Link>
+            <span>•</span>
+            <Link to={toTenantHref('/scanner')} className="hover:underline">
+              Gate Scanner
+            </Link>
+          </footer>
+        );
+      })()}
       </div>
     </div>
   );

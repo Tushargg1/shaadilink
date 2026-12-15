@@ -1,5 +1,4 @@
 import type { FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Bell,
   Calendar,
@@ -17,7 +16,6 @@ import {
   Users,
 } from 'lucide-react';
 import type { PublicCardResponse, TenantBootstrapResponse } from '@shared/types';
-import { toTenantHref } from '../lib/api';
 
 export interface ThemeExtensionTokens {
   bg: string;
@@ -1120,17 +1118,6 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
           )}
         </section>
       )}
-
-      {/* Discreet Couple & Gate Scanner access */}
-      <div className="pt-2 text-center text-[11px] flex items-center justify-center gap-4" style={{ color: theme.muted }}>
-        <Link to={toTenantHref('/couple/login')} className="hover:underline">
-          {coupleUser ? 'Couple Studio' : 'Couple Login'}
-        </Link>
-        <span>•</span>
-        <Link to={toTenantHref('/scanner')} className="hover:underline">
-          Gate Scanner
-        </Link>
-      </div>
     </div>
   );
 }
