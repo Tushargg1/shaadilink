@@ -34,16 +34,16 @@ export interface ThemeExtensionTokens {
 }
 
 export const TEMPLE_EXTENSION_THEME: ThemeExtensionTokens = {
-  bg: '#FAF3E3',
-  surface: '#FFFDF7',
-  text: '#3A191B',
-  muted: '#6D5248',
-  accent: '#7A1C24',
-  accentText: '#FFFDF7',
-  border: 'rgba(184, 138, 68, 0.45)',
+  bg: '#fcf2d4',
+  surface: '#fff7e2',
+  text: '#4a3328',
+  muted: '#8a6f5c',
+  accent: '#8c1d40',
+  accentText: '#fffaf0',
+  border: 'rgba(193, 154, 62, 0.55)',
   isDark: false,
   fontHeading: "'Cormorant Garamond', Georgia, serif",
-  fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+  fontBody: "'Cormorant Garamond', Georgia, serif",
   ornamental: true,
 };
 
@@ -86,47 +86,153 @@ function isColorDark(rgb: [number, number, number]): boolean {
   return luminance < 0.48;
 }
 
+function syncIframeFontsToParent(doc: Document) {
+  try {
+    const baseHref = doc.baseURI || doc.location?.href || '';
+    const old = document.head.querySelector('style[data-template-fonts="1"]');
+    if (old) old.remove();
+
+    const cssParts: string[] = [];
+    doc.querySelectorAll('style').forEach((st) => {
+      const txt = st.textContent || '';
+      if (txt.includes('@font-face')) {
+        const resolved = baseHref
+          ? txt.replace(/url\((['"]?)(?!data:|https?:|\/)([^)'"]+)\1\)/gi, (_m, q, rel) => {
+              try {
+                return `url(${q}${new URL(rel, baseHref).href}${q})`;
+              } catch {
+                return _m;
+              }
+            })
+          : txt;
+        cssParts.push(resolved);
+      }
+    });
+    if (cssParts.length > 0) {
+      const styleEl = document.createElement('style');
+      styleEl.setAttribute('data-template-fonts', '1');
+      styleEl.textContent = cssParts.join('\n');
+      document.head.appendChild(styleEl);
+    }
+
+    doc.querySelectorAll('link[rel="stylesheet"][href*="fonts.googleapis"]').forEach((lnk) => {
+      const href = lnk.getAttribute('href');
+      if (href && !document.head.querySelector(`link[href="${href}"]`)) {
+        const copy = document.createElement('link');
+        copy.rel = 'stylesheet';
+        copy.href = href;
+        copy.setAttribute('data-template-fonts', '1');
+        document.head.appendChild(copy);
+      }
+    });
+  } catch {
+    // ignore
+  }
+}
+
 export function extractThemeFromIframeDoc(doc: Document): ThemeExtensionTokens | null {
   try {
     const win = doc.defaultView;
     if (!win || !doc.body) return null;
+    syncIframeFontsToParent(doc);
+
+    const rootStyle = win.getComputedStyle(doc.documentElement);
     const bodyStyle = win.getComputedStyle(doc.body);
-    const htmlStyle = win.getComputedStyle(doc.documentElement);
-    const bgStr = parseRgb(bodyStyle.backgroundColor)
-      ? bodyStyle.backgroundColor
-      : parseRgb(htmlStyle.backgroundColor)
-      ? htmlStyle.backgroundColor
-      : '';
-    const rgb = bgStr ? parseRgb(bgStr) : null;
+
+    // Prefer the last visible section/artboard so our extension matches the bottom of the template
+    const candidates: Element[] = [
+      ...Array.from(doc.querySelectorAll('section, .sec, .t396__artboard, main > div')),
+      doc.body,
+      doc.documentElement,
+    ];
+
+    let bgStr = '';
+    let rgb: [number, number, number] | null = null;
+    let sourceEl: Element = doc.body;
+
+    // Walk sections from last to first, then body/html
+    const sections = Array.from(doc.querySelectorAll('section, .sec, .t396__artboard'));
+    for (let i = sections.length - 1; i >= 0; i--) {
+      const el = sections[i];
+      const st = win.getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden') continue;
+      const parsed = parseRgb(st.backgroundColor);
+      if (parsed) {
+        bgStr = st.backgroundColor;
+        rgb = parsed;
+        sourceEl = el;
+        break;
+      }
+    }
+
+    if (!rgb) {
+      for (const el of candidates) {
+        const st = win.getComputedStyle(el);
+        const parsed = parseRgb(st.backgroundColor);
+        if (parsed) {
+          bgStr = st.backgroundColor;
+          rgb = parsed;
+          sourceEl = el;
+          break;
+        }
+      }
+    }
+
     if (!rgb) return null;
     const isDark = isColorDark(rgb);
-    const textColor = bodyStyle.color || (isDark ? '#F7EFE6' : '#2B1F1D');
-    const headingEl = doc.querySelector('h1, h2, .name, .title');
+    const sourceStyle = win.getComputedStyle(sourceEl);
+    const textColor =
+      parseRgb(sourceStyle.color) ? sourceStyle.color : bodyStyle.color || (isDark ? '#F7EFE6' : '#2B1F1D');
+
+    const headingEl =
+      sourceEl.querySelector('h1, h2, .t, .name, .title, .caps') ||
+      doc.querySelector('h1, h2, .t, .name, .title, .caps');
     const headingStyle = headingEl ? win.getComputedStyle(headingEl) : null;
-    const btnEl = doc.querySelector('.btn, a.btn, button[type="submit"], .dock .btn');
+
+    const varAccent =
+      rootStyle.getPropertyValue('--gold').trim() ||
+      rootStyle.getPropertyValue('--accent').trim() ||
+      rootStyle.getPropertyValue('--ink').trim() ||
+      '';
+
+    const btnEl = doc.querySelector('.btn--fill, .btn, a.btn, button[type="submit"], .dock .btn');
     const btnStyle = btnEl ? win.getComputedStyle(btnEl) : null;
     const btnBgRgb = btnStyle?.backgroundColor ? parseRgb(btnStyle.backgroundColor) : null;
+    const headingColor = headingStyle?.color && parseRgb(headingStyle.color) ? headingStyle.color : '';
 
     const accent = btnBgRgb
       ? btnStyle!.backgroundColor
-      : isDark
-      ? '#D4AF37'
-      : '#7A1C24';
+      : varAccent || headingColor || (isDark ? '#D4AF37' : '#7A1C24');
 
     const accentRgb = parseRgb(accent);
-    const accentText = accentRgb && isColorDark(accentRgb) ? '#FFFFFF' : '#1A110B';
+    const accentText = accentRgb
+      ? isColorDark(accentRgb)
+        ? '#FFFFFF'
+        : '#1A110B'
+      : isDark
+      ? '#1A110B'
+      : '#FFFFFF';
+
+    const r = rgb[0], g = rgb[1], b = rgb[2];
+    const surface = isDark
+      ? `rgba(${Math.min(255, r + 18)}, ${Math.min(255, g + 18)}, ${Math.min(255, b + 18)}, 0.85)`
+      : `rgba(${Math.min(255, r + 10)}, ${Math.min(255, g + 10)}, ${Math.min(255, b + 10)}, 0.92)`;
+
+    const muted = isDark
+      ? 'rgba(255, 255, 255, 0.72)'
+      : `rgba(${Math.round(r * 0.25 + 40)}, ${Math.round(g * 0.25 + 30)}, ${Math.round(b * 0.25 + 25)}, 0.72)`;
 
     return {
       bg: bgStr,
-      surface: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.85)',
+      surface,
       text: textColor,
-      muted: isDark ? 'rgba(255, 255, 255, 0.68)' : 'rgba(43, 31, 29, 0.68)',
+      muted,
       accent,
       accentText,
-      border: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(130, 102, 72, 0.25)',
+      border: isDark ? 'rgba(255, 255, 255, 0.18)' : `${accent}44`.startsWith('#') ? `${accent}44` : 'rgba(130, 102, 72, 0.28)',
       isDark,
-      fontHeading: headingStyle?.fontFamily || "'Cormorant Garamond', Georgia, serif",
-      fontBody: bodyStyle.fontFamily || "'Plus Jakarta Sans', system-ui, sans-serif",
+      fontHeading: headingStyle?.fontFamily || bodyStyle.fontFamily || "'Cormorant Garamond', Georgia, serif",
+      fontBody: bodyStyle.fontFamily || "'Cormorant Garamond', Georgia, serif",
     };
   } catch {
     return null;
