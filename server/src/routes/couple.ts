@@ -545,18 +545,40 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     const now = new Date().toISOString();
     const storageKey = req.file.filename;
     db.prepare(`
-      INSERT INTO media_assets (id,tenant_id,bucket,storage_key,original_filename,mime_type,size_bytes,caption,event_tag,uploaded_by_role,uploaded_by_guest_id,uploaded_by_name,sort_order,created_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-    `).run(id, tid, bucket, storageKey, req.file.originalname || storageKey, req.file.mimetype, req.file.size, req.body.caption || '', req.body.eventTag || '', user.role, null, user.name, 0, now);
+      INSERT INTO media_assets (id,tenant_id,bucket,storage_key,original_filename,mime_type,size_bytes,caption,event_tag,uploaded_by_role,uploaded_by_guest_id,uploaded_by_name,approval_status,sort_order,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `).run(id, tid, bucket, storageKey, req.file.originalname || storageKey, req.file.mimetype, req.file.size, req.body.caption || '', req.body.eventTag || '', user.role, null, user.name, 'APPROVED', 0, now);
     res.status(201).json({ id, storageKey, url: `/uploads/${storageKey}` });
   });
 
   router.get('/media', (req, res) => {
     const bucket = req.query.bucket as string | undefined;
     const rows = bucket
-      ? db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket=? ORDER BY sort_order, created_at DESC`).all(req.tenantCtx!.tenant.id, bucket)
-      : db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? ORDER BY bucket, sort_order, created_at DESC`).all(req.tenantCtx!.tenant.id);
+      ? db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket=? ORDER BY CASE approval_status WHEN 'PENDING' THEN 0 WHEN 'APPROVED' THEN 1 ELSE 2 END, sort_order, created_at DESC`).all(req.tenantCtx!.tenant.id, bucket)
+      : db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? ORDER BY CASE approval_status WHEN 'PENDING' THEN 0 WHEN 'APPROVED' THEN 1 ELSE 2 END, bucket, sort_order, created_at DESC`).all(req.tenantCtx!.tenant.id);
     res.json({ media: rows.map((m: any) => ({ ...m, url: `/uploads/${m.storage_key}` })) });
+  });
+
+  const mediaApprovalSchema = z.object({
+    action: z.enum(['APPROVE', 'REJECT']),
+  });
+
+  router.patch('/media/:mediaId/approval', requireGroomOrBride, (req, res) => {
+    const parsed = mediaApprovalSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const tid = req.tenantCtx!.tenant.id;
+    const userId = req.auth!.coupleUser!.id;
+    const nextStatus = parsed.data.action === 'APPROVE' ? 'APPROVED' : 'REJECTED';
+    const result = db.prepare(`
+      UPDATE media_assets
+      SET approval_status=?, reviewed_by_user_id=?, reviewed_at=?
+      WHERE id=? AND tenant_id=?
+    `).run(nextStatus, userId, new Date().toISOString(), req.params.mediaId, tid);
+    if (result.changes === 0) {
+      res.status(404).json({ error: 'NOT_FOUND' });
+      return;
+    }
+    res.json({ ok: true, approvalStatus: nextStatus });
   });
 
   router.delete('/media/:mediaId', (req, res) => {

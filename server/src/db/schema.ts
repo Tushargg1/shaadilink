@@ -161,6 +161,9 @@ export function applySchema(db: DatabaseSync): void {
       uploaded_by_role TEXT NOT NULL CHECK (uploaded_by_role IN ('PLATFORM_ADMIN', 'GROOM', 'BRIDE', 'SCANNER', 'GUEST')),
       uploaded_by_guest_id TEXT REFERENCES guests(id) ON DELETE SET NULL,
       uploaded_by_name TEXT NOT NULL DEFAULT '',
+      approval_status TEXT NOT NULL DEFAULT 'APPROVED' CHECK (approval_status IN ('PENDING', 'APPROVED', 'REJECTED')),
+      reviewed_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      reviewed_at TEXT,
       sort_order INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
@@ -292,6 +295,20 @@ export function applySchema(db: DatabaseSync): void {
     if (!colSet.has(colName)) {
       db.exec(`ALTER TABLE tenants ADD COLUMN ${colName} ${colDef}`);
     }
+  }
+
+  // Ensure approval columns exist on media_assets
+  const mediaCols = new Set(
+    (db.prepare(`PRAGMA table_info(media_assets)`).all() as Array<{ name: string }>).map((c) => c.name),
+  );
+  if (!mediaCols.has('approval_status')) {
+    db.exec(`ALTER TABLE media_assets ADD COLUMN approval_status TEXT NOT NULL DEFAULT 'APPROVED'`);
+  }
+  if (!mediaCols.has('reviewed_by_user_id')) {
+    db.exec(`ALTER TABLE media_assets ADD COLUMN reviewed_by_user_id TEXT`);
+  }
+  if (!mediaCols.has('reviewed_at')) {
+    db.exec(`ALTER TABLE media_assets ADD COLUMN reviewed_at TEXT`);
   }
 
   // Ensure new referral/revocation columns & CHECK constraint exist on guests

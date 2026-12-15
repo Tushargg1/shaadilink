@@ -47,6 +47,7 @@ export type MediaBucket =
   | 'COUPLE_AVATAR';
 
 export type MediaUploaderRole = 'PLATFORM_ADMIN' | 'GROOM' | 'BRIDE' | 'SCANNER' | 'GUEST';
+export type MediaApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export type LiveUpdateCategory = 'BARAAT' | 'FOOD_DINNER' | 'EVENT' | 'GENERAL';
 export type LiveUpdatePublisherRole = 'GROOM' | 'BRIDE' | 'PLATFORM_ADMIN';
@@ -281,6 +282,7 @@ export interface MediaAssetDto {
   uploadedByRole: MediaUploaderRole;
   uploadedByGuestId: string | null;
   uploadedByName: string;
+  approvalStatus?: MediaApprovalStatus;
   sortOrder: number;
   url: string;
   createdAt: string;

@@ -160,7 +160,7 @@ test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
     await expect(visitorPage.getByText('Welcome, Neha Gupta')).toBeVisible();
     await expect(visitorPage.getByText('Royal Mandapam Shot')).toBeVisible();
 
-    // Upload to Visitor Gallery
+    // Upload to Visitor Gallery -> sent for couple approval first
     const vPng = createValidPngPayload('visitor-snap.png');
     await visitorPage.locator('#galleries input[type="file"]').setInputFiles({
       name: vPng.name,
@@ -169,8 +169,20 @@ test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
     });
     await visitorPage.getByPlaceholder('Caption (e.g. Baraat dance floor!)').fill('Dance floor candid!');
     await visitorPage.getByRole('button', { name: /Upload to Visitor Gallery/i }).click();
-    await expect(visitorPage.getByText('Your wedding photo was shared!')).toBeVisible();
+    await expect(visitorPage.getByText(/sent for couple approval/i)).toBeVisible();
+    await expect(visitorPage.getByText(/Awaiting Couple Approval/i)).toBeVisible();
+    await expect(visitorPage.getByText('Shared by Neha Gupta')).not.toBeVisible();
+
+    // Couple approves the uploaded guest photo in Photos & Galleries
+    await groomPage.getByRole('button', { name: /Photos & Galleries/i }).click();
+    await expect(groomPage.getByText('Pending Guest Photo Approvals (1)')).toBeVisible();
+    await groomPage.getByRole('button', { name: /Approve Photo/i }).click();
+    await expect(groomPage.getByText('Photo approved and added to gallery!')).toBeVisible();
+
+    // Now the approved photo appears in the public Visitor Photo Gallery
+    await visitorPage.reload();
     await expect(visitorPage.getByText('Dance floor candid!')).toBeVisible();
+    await expect(visitorPage.getByText('Shared by Neha Gupta')).toBeVisible();
 
     await groomCtx.close();
     await visitorCtx.close();

@@ -13,9 +13,8 @@ import { requireFeature, requireSectionAccess } from '../middleware/gating.js';
 
 function getUploadDir() {
   const cfg = getConfig();
-  const dir = path.join(cfg.DATA_DIR, 'uploads');
-  fs.mkdirSync(dir, { recursive: true });
-  return dir;
+  fs.mkdirSync(cfg.UPLOAD_DIR, { recursive: true });
+  return cfg.UPLOAD_DIR;
 }
 
 function createMulter() {
@@ -293,14 +292,22 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
 
   // ── Main Gallery (gated) ─────────────────────────────────────────────────────
   router.get('/gallery/main', requireFeature('main_gallery'), requireSectionAccess('mainGallery'), (req, res) => {
-    const rows = db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket='MAIN_GALLERY' ORDER BY sort_order, created_at DESC`).all(req.tenantCtx!.tenant.id) as any[];
+    const rows = db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket='MAIN_GALLERY' AND approval_status='APPROVED' ORDER BY sort_order, created_at DESC`).all(req.tenantCtx!.tenant.id) as any[];
     res.json({ photos: rows.map((p) => ({ ...p, url: `/uploads/${p.storage_key}` })) });
   });
 
   // ── Visitor Gallery (gated) ──────────────────────────────────────────────────
   router.get('/gallery/visitor', requireFeature('visitor_gallery'), requireSectionAccess('visitorGallery'), (req, res) => {
-    const rows = db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket='VISITOR_GALLERY' ORDER BY created_at DESC`).all(req.tenantCtx!.tenant.id) as any[];
-    res.json({ photos: rows.map((p) => ({ ...p, url: `/uploads/${p.storage_key}` })) });
+    const tid = req.tenantCtx!.tenant.id;
+    const rows = db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket='VISITOR_GALLERY' AND approval_status='APPROVED' ORDER BY created_at DESC`).all(tid) as any[];
+    const guestId = req.auth?.guest?.id;
+    const pendingRows = guestId
+      ? (db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket='VISITOR_GALLERY' AND uploaded_by_guest_id=? AND approval_status='PENDING' ORDER BY created_at DESC`).all(tid, guestId) as any[])
+      : [];
+    res.json({
+      photos: rows.map((p) => ({ ...p, url: `/uploads/${p.storage_key}` })),
+      myPendingPhotos: pendingRows.map((p) => ({ ...p, url: `/uploads/${p.storage_key}` })),
+    });
   });
 
   router.post('/gallery/visitor/upload', requireFeature('visitor_gallery'), requireSectionAccess('visitorUpload'), requireGuest, upload.single('file'), (req: any, res) => {
@@ -310,10 +317,18 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
     const id = `media_${crypto.randomUUID().replace(/-/g, '')}`;
     const now = new Date().toISOString();
     db.prepare(`
-      INSERT INTO media_assets (id,tenant_id,bucket,storage_key,original_filename,mime_type,size_bytes,caption,event_tag,uploaded_by_role,uploaded_by_guest_id,uploaded_by_name,sort_order,created_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-    `).run(id, tid, 'VISITOR_GALLERY', req.file.filename, req.file.originalname, req.file.mimetype, req.file.size, req.body?.caption || '', req.body?.eventTag || '', 'GUEST', guest.id, guest.fullName, 0, now);
-    res.status(201).json({ id, storageKey: req.file.filename, url: `/uploads/${req.file.filename}`, caption: req.body?.caption || '', uploaded_by_name: guest.fullName });
+      INSERT INTO media_assets (id,tenant_id,bucket,storage_key,original_filename,mime_type,size_bytes,caption,event_tag,uploaded_by_role,uploaded_by_guest_id,uploaded_by_name,approval_status,sort_order,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `).run(id, tid, 'VISITOR_GALLERY', req.file.filename, req.file.originalname, req.file.mimetype, req.file.size, req.body?.caption || '', req.body?.eventTag || '', 'GUEST', guest.id, guest.fullName, 'PENDING', 0, now);
+    res.status(201).json({
+      id,
+      storageKey: req.file.filename,
+      url: `/uploads/${req.file.filename}`,
+      caption: req.body?.caption || '',
+      uploaded_by_name: guest.fullName,
+      approvalStatus: 'PENDING',
+      message: 'Photo uploaded and sent for couple approval! It will appear in the gallery once approved.',
+    });
   });
 
   // ── RSVP ─────────────────────────────────────────────────────────────────────

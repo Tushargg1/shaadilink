@@ -548,6 +548,15 @@ export function CouplePortal({
     await loadAll();
   }
 
+  async function handleMediaApproval(id: string, action: 'APPROVE' | 'REJECT') {
+    await apiFetch(`/api/couple/media/${id}/approval`, {
+      method: 'PATCH',
+      body: JSON.stringify({ action }),
+    });
+    setMessage(action === 'APPROVE' ? 'Photo approved and added to gallery!' : 'Photo rejected');
+    await loadAll();
+  }
+
   async function handleAddGuest(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -876,6 +885,7 @@ export function CouplePortal({
   }
 
   const pendingReqCount = accessRequests.filter((r) => r.status === 'PENDING').length;
+  const pendingPhotoCount = media.filter((m) => m.approval_status === 'PENDING').length;
 
   return (
     <div className="min-h-screen bg-stone-50">
@@ -925,7 +935,7 @@ export function CouplePortal({
             { id: 'details', label: 'Wedding Details', icon: Crown },
             { id: 'events', label: 'Events & Festivals', icon: Calendar },
             { id: 'family', label: 'Both Families', icon: Users },
-            { id: 'photos', label: 'Photos & Galleries', icon: ImageIcon },
+            { id: 'photos', label: `Photos & Galleries${pendingPhotoCount > 0 ? ` (${pendingPhotoCount})` : ''}`, icon: ImageIcon },
             { id: 'guests', label: `Guests & Requests${pendingReqCount > 0 ? ` (${pendingReqCount})` : ''}`, icon: UserCheck },
             { id: 'live', label: 'Live Updates', icon: Bell },
             { id: 'rsvps', label: 'RSVP & Plate Count', icon: Utensils },
@@ -935,7 +945,13 @@ export function CouplePortal({
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as TabKey)}
+                onClick={() => {
+                  const next = tab.id as TabKey;
+                  setActiveTab(next);
+                  if (next === 'photos' || next === 'guests' || next === 'rsvps' || next === 'live') {
+                    void loadAll();
+                  }
+                }}
                 className={`inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-medium transition ${
                   activeTab === tab.id
                     ? 'border-rose-800 text-rose-900'
@@ -1543,48 +1559,123 @@ export function CouplePortal({
         )}
 
         {/* TAB 4: PHOTOS */}
-        {activeTab === 'photos' && (
-          <div className="space-y-6">
-            <form onSubmit={handleUploadMedia} className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
-              <h2 className="text-lg font-bold text-stone-900">Upload Pre-Wedding or Main Wedding Gallery Photos</h2>
-              <div className="grid gap-4 md:grid-cols-3">
-                <div>
-                  <label className="block text-xs font-medium text-stone-700">Gallery Bucket</label>
-                  <select value={uploadBucket} onChange={(e) => setUploadBucket(e.target.value as any)} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
-                    <option value="PREWEDDING">Pre-Wedding Photos</option>
-                    <option value="MAIN_GALLERY">Main Wedding Gallery</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-stone-700">Caption</label>
-                  <input value={uploadCaption} onChange={(e) => setUploadCaption(e.target.value)} placeholder="Jaipur palace shoot" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-stone-700">Image File</label>
-                  <input type="file" required accept="image/*" onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)} className="mt-1 w-full text-xs" />
-                </div>
-              </div>
-              <button type="submit" className="rounded-lg bg-rose-900 px-4 py-2 text-sm font-semibold text-white">Upload Photo</button>
-            </form>
-
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-              {media.map((m) => (
-                <div key={m.id} className="overflow-hidden rounded-xl border border-stone-200 bg-white">
-                  <img src={m.url} alt={m.caption || 'Wedding photo'} className="h-48 w-full object-cover" />
-                  <div className="flex items-center justify-between p-3 text-xs">
-                    <div>
-                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">{m.bucket}</span>
-                      <div className="mt-1 font-medium text-stone-800">{m.caption || m.original_filename}</div>
-                    </div>
-                    <button onClick={() => handleDeleteMedia(m.id)} className="text-stone-400 hover:text-red-600">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+        {activeTab === 'photos' && (() => {
+          const pendingMedia = media.filter((m) => m.approval_status === 'PENDING');
+          const otherMedia = media.filter((m) => m.approval_status !== 'PENDING');
+          return (
+            <div className="space-y-6">
+              {/* Pending Guest Photo Approvals */}
+              <div className="rounded-2xl border border-amber-200 bg-white p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-lg font-bold text-stone-900">
+                      Pending Guest Photo Approvals ({pendingMedia.length})
+                    </h2>
+                    <p className="text-xs text-stone-500">
+                      Photos uploaded by guests appear here first and are only shown on the wedding gallery after you approve them.
+                    </p>
                   </div>
                 </div>
-              ))}
+                {pendingMedia.length === 0 ? (
+                  <p className="text-xs text-stone-500">No guest photos waiting for approval.</p>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+                    {pendingMedia.map((m) => (
+                      <div key={m.id} className="overflow-hidden rounded-xl border border-amber-300 bg-amber-50/30">
+                        <img src={m.url} alt={m.caption || 'Pending guest photo'} className="h-44 w-full object-cover" />
+                        <div className="p-3 space-y-2 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                              PENDING APPROVAL
+                            </span>
+                            <span className="text-[11px] text-stone-500">By {m.uploaded_by_name || 'Guest'}</span>
+                          </div>
+                          <div className="font-medium text-stone-800">{m.caption || m.original_filename}</div>
+                          <div className="flex items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => handleMediaApproval(m.id, 'APPROVE')}
+                              className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800"
+                            >
+                              <Check className="h-3.5 w-3.5" /> Approve Photo
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleMediaApproval(m.id, 'REJECT')}
+                              className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 font-semibold text-red-700 hover:bg-red-100"
+                            >
+                              <X className="h-3.5 w-3.5" /> Reject
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <form onSubmit={handleUploadMedia} className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+                <h2 className="text-lg font-bold text-stone-900">Upload Pre-Wedding or Main Wedding Gallery Photos</h2>
+                <div className="grid gap-4 md:grid-cols-3">
+                  <div>
+                    <label className="block text-xs font-medium text-stone-700">Gallery Bucket</label>
+                    <select value={uploadBucket} onChange={(e) => setUploadBucket(e.target.value as any)} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                      <option value="PREWEDDING">Pre-Wedding Photos</option>
+                      <option value="MAIN_GALLERY">Main Wedding Gallery</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-700">Caption</label>
+                    <input value={uploadCaption} onChange={(e) => setUploadCaption(e.target.value)} placeholder="Jaipur palace shoot" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-700">Image File</label>
+                    <input type="file" required accept="image/*" onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)} className="mt-1 w-full text-xs" />
+                  </div>
+                </div>
+                <button type="submit" className="rounded-lg bg-rose-900 px-4 py-2 text-sm font-semibold text-white">Upload Photo</button>
+              </form>
+
+              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+                {otherMedia.map((m) => (
+                  <div key={m.id} className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+                    <img src={m.url} alt={m.caption || 'Wedding photo'} className="h-48 w-full object-cover" />
+                    <div className="flex items-start justify-between gap-2 p-3 text-xs">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">{m.bucket}</span>
+                          {m.approval_status === 'REJECTED' ? (
+                            <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold text-red-700">REJECTED</span>
+                          ) : (
+                            <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">APPROVED</span>
+                          )}
+                        </div>
+                        <div className="mt-1 font-medium text-stone-800">{m.caption || m.original_filename}</div>
+                        {m.uploaded_by_name && (
+                          <div className="text-[11px] text-stone-500">By {m.uploaded_by_name}</div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {m.approval_status === 'REJECTED' && (
+                          <button
+                            type="button"
+                            onClick={() => handleMediaApproval(m.id, 'APPROVE')}
+                            className="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800"
+                          >
+                            Approve
+                          </button>
+                        )}
+                        <button onClick={() => handleDeleteMedia(m.id)} className="text-stone-400 hover:text-red-600" title="Delete photo">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* TAB 5: GUESTS & ACCESS REQUESTS */}
         {activeTab === 'guests' && (

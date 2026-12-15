@@ -252,6 +252,7 @@ interface ThemeFeaturesExtensionProps {
   liveUpdates: any[];
   mainPhotos: any[];
   visitorPhotos: any[];
+  myPendingPhotos: any[];
   passes: any[];
   // Guest Login
   loginName: string;
@@ -319,6 +320,7 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
     liveUpdates,
     mainPhotos,
     visitorPhotos,
+    myPendingPhotos,
     passes,
     loginName,
     setLoginName,
@@ -935,6 +937,32 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
                         Upload to Visitor Gallery
                       </button>
                     </form>
+                  )}
+                  {myPendingPhotos.length > 0 && (
+                    <div
+                      className="rounded-xl border p-3.5 space-y-2"
+                      style={{ borderColor: theme.border }}
+                    >
+                      <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: theme.accent }}>
+                        Awaiting Couple Approval ({myPendingPhotos.length})
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {myPendingPhotos.map((p) => (
+                          <div key={p.id} className="overflow-hidden rounded-lg border" style={{ borderColor: theme.border }}>
+                            <img src={p.url} alt={p.caption || 'Pending'} className="h-28 w-full object-cover opacity-80" />
+                            <div className="p-1.5 text-[10px] flex items-center justify-between gap-1">
+                              <span className="truncate">{p.caption || 'Uploaded photo'}</span>
+                              <span
+                                className="shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-bold"
+                                style={{ borderColor: theme.border, color: theme.accent }}
+                              >
+                                Pending
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   )}
                   {visitorPhotos.length === 0 ? (
                     <p className="text-xs" style={{ color: theme.muted }}>

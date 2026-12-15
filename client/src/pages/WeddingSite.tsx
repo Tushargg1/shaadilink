@@ -150,6 +150,7 @@ export function WeddingSite({
   const [mainPhotos, setMainPhotos] = useState<any[]>([]);
   const [mainGalleryLocked, setMainGalleryLocked] = useState(false);
   const [visitorPhotos, setVisitorPhotos] = useState<any[]>([]);
+  const [myPendingPhotos, setMyPendingPhotos] = useState<any[]>([]);
   const [visitorGalleryLocked, setVisitorGalleryLocked] = useState(false);
   const [visitorFile, setVisitorFile] = useState<File | null>(null);
   const [visitorCaption, setVisitorCaption] = useState('');
@@ -213,8 +214,9 @@ export function WeddingSite({
     if (f?.visitor_gallery?.effectiveEnabled) {
       try {
         setVisitorGalleryLocked(false);
-        const vg = await apiFetch<{ photos: any[] }>('/api/gallery/visitor');
+        const vg = await apiFetch<{ photos: any[]; myPendingPhotos?: any[] }>('/api/gallery/visitor');
         setVisitorPhotos(vg.photos);
+        setMyPendingPhotos(vg.myPendingPhotos || []);
       } catch (err) {
         if (err instanceof ApiClientError && (err.status === 401 || err.status === 403)) {
           setVisitorGalleryLocked(true);
@@ -379,13 +381,13 @@ export function WeddingSite({
     const fd = new FormData();
     fd.append('file', visitorFile);
     fd.append('caption', visitorCaption);
-    await apiFetch('/api/gallery/visitor/upload', {
+    const res = await apiFetch<{ message?: string }>('/api/gallery/visitor/upload', {
       method: 'POST',
       body: fd,
     });
     setVisitorFile(null);
     setVisitorCaption('');
-    setUploadMsg('Your wedding photo was shared!');
+    setUploadMsg(res.message || 'Photo uploaded and sent for couple approval!');
     await loadGatedSections();
   }
 
@@ -518,6 +520,7 @@ export function WeddingSite({
     liveUpdates,
     mainPhotos,
     visitorPhotos,
+    myPendingPhotos,
     passes,
     loginName,
     setLoginName,
@@ -1376,6 +1379,27 @@ export function WeddingSite({
                           Upload to Visitor Gallery
                         </button>
                       </form>
+                    )}
+
+                    {myPendingPhotos.length > 0 && (
+                      <div className="rounded-xl border border-amber-400/30 bg-amber-950/30 p-4 space-y-2.5">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                          Awaiting Couple Approval ({myPendingPhotos.length})
+                        </div>
+                        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+                          {myPendingPhotos.map((p) => (
+                            <div key={p.id} className="overflow-hidden rounded-lg border border-amber-400/30 bg-black/40">
+                              <img src={p.url} alt={p.caption || 'Pending'} className="h-32 w-full object-cover opacity-80" />
+                              <div className="p-2 text-[11px] flex items-center justify-between gap-2">
+                                <span className="text-stone-200 truncate">{p.caption || 'Uploaded photo'}</span>
+                                <span className="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+                                  Pending
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     )}
 
                     {visitorPhotos.length === 0 ? (
