@@ -147,6 +147,8 @@ export interface TenantDto {
   planPurchased?: boolean;
   planPriceInr?: number;
   planPurchasedAt?: string | null;
+  requestedSlug?: string | null;
+  couplePaused?: boolean;
   adminFeatureOverrides: FeatureOverrideMap;
   coupleFeatureToggles: FeatureToggleMap;
   gatingConfig: GatingConfig;
@@ -186,6 +188,8 @@ export interface PublicTenantSummary {
   bridePhotoMediaId: string | null;
   planPurchased?: boolean;
   planPriceInr?: number;
+  requestedSlug?: string | null;
+  couplePaused?: boolean;
   status: TenantStatus;
 }
 

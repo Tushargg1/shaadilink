@@ -232,6 +232,56 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     });
   });
 
+  // ── Request Custom Link / Slug (requires Admin approval) ─────────────────────
+  const requestSlugSchema = z.object({
+    slug: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(/^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/, 'Link slug must be 3-50 lowercase letters, numbers, or hyphens'),
+  });
+
+  router.post('/request-slug', requireGroomOrBride, (req, res) => {
+    const parsed = requestSlugSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: 'VALIDATION_ERROR',
+        message: parsed.error.issues[0]?.message || 'Invalid link slug',
+      });
+      return;
+    }
+    const tid = req.tenantCtx!.tenant.id;
+    const newSlug = parsed.data.slug;
+    const conflict = db
+      .prepare(`SELECT id FROM tenants WHERE (slug=? OR requested_slug=?) AND id != ?`)
+      .get(newSlug, newSlug, tid);
+    if (conflict) {
+      res.status(409).json({ error: 'SLUG_TAKEN', message: 'This custom link is already taken or requested.' });
+      return;
+    }
+    db.prepare(`UPDATE tenants SET requested_slug=?, updated_at=? WHERE id=?`).run(
+      newSlug,
+      new Date().toISOString(),
+      tid,
+    );
+    res.json({ ok: true, requestedSlug: newSlug });
+  });
+
+  // ── Pause / Resume Wedding Site ─────────────────────────────────────────────
+  const pauseSchema = z.object({ paused: z.boolean() });
+
+  router.patch('/pause', requireGroomOrBride, (req, res) => {
+    const parsed = pauseSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const tid = req.tenantCtx!.tenant.id;
+    db.prepare(`UPDATE tenants SET couple_paused=?, updated_at=? WHERE id=?`).run(
+      parsed.data.paused ? 1 : 0,
+      new Date().toISOString(),
+      tid,
+    );
+    res.json({ ok: true, paused: parsed.data.paused });
+  });
+
   // ── Events ───────────────────────────────────────────────────────────────────
   router.get('/events', (req, res) => {
     const rows = db.prepare(`SELECT * FROM events WHERE tenant_id=? ORDER BY sort_order, event_date, start_time`).all(req.tenantCtx!.tenant.id);

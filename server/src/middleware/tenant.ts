@@ -81,6 +81,8 @@ interface TenantJoinRow {
   t_plan_purchased?: number;
   t_plan_price_inr?: number;
   t_plan_purchased_at?: string | null;
+  t_requested_slug?: string | null;
+  t_couple_paused?: number;
   t_admin_feature_overrides_json: string;
   t_couple_feature_toggles_json: string;
   t_gating_config_json: string;
@@ -270,6 +272,8 @@ function mapTenantJoinRow(row: TenantJoinRow): {
     planPurchased: row.t_plan_purchased === 1,
     planPriceInr: row.t_plan_price_inr ?? 999,
     planPurchasedAt: row.t_plan_purchased_at ?? null,
+    requestedSlug: row.t_requested_slug ?? null,
+    couplePaused: row.t_couple_paused === 1,
     adminFeatureOverrides: adminOverrides,
     coupleFeatureToggles: coupleToggles,
     gatingConfig,
@@ -313,6 +317,8 @@ export function toPublicTenantSummary(tenant: TenantDto): PublicTenantSummary {
     bridePhotoMediaId: tenant.bridePhotoMediaId,
     planPurchased: tenant.planPurchased ?? false,
     planPriceInr: tenant.planPriceInr ?? 999,
+    requestedSlug: tenant.requestedSlug ?? null,
+    couplePaused: tenant.couplePaused ?? false,
     status: tenant.status,
   };
 }
@@ -352,6 +358,8 @@ export function resolveTenant(db: DatabaseSync) {
       t.plan_purchased AS t_plan_purchased,
       t.plan_price_inr AS t_plan_price_inr,
       t.plan_purchased_at AS t_plan_purchased_at,
+      t.requested_slug AS t_requested_slug,
+      t.couple_paused AS t_couple_paused,
       t.admin_feature_overrides_json AS t_admin_feature_overrides_json,
       t.couple_feature_toggles_json AS t_couple_feature_toggles_json,
       t.gating_config_json AS t_gating_config_json,
@@ -528,18 +536,21 @@ export function resolveTenant(db: DatabaseSync) {
       rewrittenPathname.startsWith('/uploads/') ||
       !isApi;
 
-    if (row.t_status !== 'ACTIVE' && !isAdminExemptRoute) {
+    if ((row.t_status !== 'ACTIVE' || row.t_couple_paused === 1) && !isAdminExemptRoute) {
       const isPending = row.t_status === 'PENDING';
-      if (!(isPending && isPendingCoupleStudioRoute)) {
+      const isPaused = row.t_status === 'ACTIVE' && row.t_couple_paused === 1;
+      if (!((isPending || isPaused) && isPendingCoupleStudioRoute)) {
         sendErrorResponse(
           res,
           isApi,
           403,
-          isPending ? 'PENDING_APPROVAL' : 'TENANT_SUSPENDED',
+          isPending ? 'PENDING_APPROVAL' : isPaused ? 'SITE_PAUSED' : 'TENANT_SUSPENDED',
           isPending
             ? `Wedding link "/t/${resolvedSlug}" is pending admin approval.`
+            : isPaused
+            ? `Wedding site "/t/${resolvedSlug}" is currently paused by the couple.`
             : `Wedding site "${resolvedSlug}" is currently suspended`,
-          { slug: resolvedSlug, status: row.t_status },
+          { slug: resolvedSlug, status: row.t_status, paused: isPaused },
         );
         return;
       }

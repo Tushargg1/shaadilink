@@ -388,7 +388,8 @@ export function WeddingSite({
 
   const isCoupleOrAdmin = Boolean(data.auth.coupleUser || data.auth.platformUser);
 
-  if (tenant.status === 'PENDING' && !isCoupleOrAdmin) {
+  if ((tenant.status === 'PENDING' || tenant.couplePaused) && !isCoupleOrAdmin) {
+    const isPausedByCouple = Boolean(tenant.couplePaused);
     return (
       <div className="min-h-screen bg-[#FAF7F2] px-6 py-16 flex items-center justify-center">
         <div className="mx-auto max-w-md rounded-3xl border border-[#E5DDD0] bg-white p-8 text-center shadow-sm space-y-4">
@@ -396,11 +397,19 @@ export function WeddingSite({
             <Crown className="h-6 w-6" />
           </div>
           <div className="text-xs font-semibold uppercase tracking-widest text-amber-800">
-            Pending Admin Approval
+            {isPausedByCouple ? 'Site Paused by Couple' : 'Pending Admin Approval'}
           </div>
           <h1 className="text-2xl font-bold text-stone-900 font-serif">{tenant.title}</h1>
           <p className="text-sm text-stone-600 leading-relaxed">
-            This wedding link (<span className="font-mono text-xs">/t/{tenant.slug}</span>) is created and awaiting approval from the ShaadiLink Admin. Once approved, your invitation will be live for all guests.
+            {isPausedByCouple ? (
+              <>
+                The couple has temporarily paused public access to this wedding invitation (<span className="font-mono text-xs">/t/{tenant.slug}</span>) while making updates. Please check back shortly.
+              </>
+            ) : (
+              <>
+                This wedding link (<span className="font-mono text-xs">/t/{tenant.slug}</span>) is created and awaiting approval from the ShaadiLink Admin. Once approved, your invitation will be live for all guests.
+              </>
+            )}
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Link

@@ -125,6 +125,9 @@ export function CouplePortal({
   const [rsvpData, setRsvpData] = useState<{ summary: any; rsvps: any[]; passes: any[] } | null>(null);
 
   // Forms state
+  const [requestedSlugInput, setRequestedSlugInput] = useState('');
+  const [slugSubmitting, setSlugSubmitting] = useState(false);
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [evtTitle, setEvtTitle] = useState('');
   const [evtCategory, setEvtCategory] = useState<'MAIN_WEDDING' | 'HALDI' | 'MEHENDI' | 'SANGEET' | 'RECEPTION' | 'OTHER'>('HALDI');
   const [evtExtra, setEvtExtra] = useState(true);
@@ -174,6 +177,7 @@ export function CouplePortal({
         apiFetch<{ summary: any; rsvps: any[]; passes: any[] }>('/api/couple/rsvp-summary'),
       ]);
       setDetails(dRes.tenant);
+      setRequestedSlugInput(dRes.tenant.requested_slug || dRes.tenant.slug || '');
       setEvents(eRes.events);
       setFamilyMembers(fRes.familyMembers);
       setMedia(mRes.media);
@@ -293,6 +297,58 @@ export function CouplePortal({
     await loadAll();
   }
 
+  async function handleRequestSlug(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    const cleaned = requestedSlugInput
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-|-$/g, '');
+    if (!cleaned || cleaned.length < 3) {
+      setError('Custom link slug must be at least 3 characters (letters, numbers, hyphens).');
+      return;
+    }
+    setSlugSubmitting(true);
+    try {
+      const res = await apiFetch<{ ok: boolean; requestedSlug: string }>('/api/couple/request-slug', {
+        method: 'POST',
+        body: JSON.stringify({ slug: cleaned }),
+      });
+      setRequestedSlugInput(res.requestedSlug);
+      setMessage(`Custom link "/t/${res.requestedSlug}" submitted for Admin approval!`);
+      await onAuthChange();
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to request custom link');
+    } finally {
+      setSlugSubmitting(false);
+    }
+  }
+
+  async function handleTogglePause() {
+    if (!tenant) return;
+    setError(null);
+    setMessage(null);
+    const nextPaused = !tenant.couplePaused;
+    try {
+      await apiFetch('/api/couple/pause', {
+        method: 'PATCH',
+        body: JSON.stringify({ paused: nextPaused }),
+      });
+      setMessage(
+        nextPaused
+          ? 'Your wedding site is now paused. Visitors will see a paused notice until you resume it.'
+          : 'Your wedding site is now live again!',
+      );
+      await onAuthChange();
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to update pause status');
+    }
+  }
+
   async function handleUploadDetailImage(
     field: 'hero_image_url' | 'groom_image_url' | 'bride_image_url',
     file: File,
@@ -347,22 +403,56 @@ export function CouplePortal({
         groomBio: details.groom_bio,
         brideBio: details.bride_bio,
         themePreset: details.theme_preset,
+        musicEnabled: Boolean(details.music_enabled),
+        musicUrl: details.music_url || null,
       }),
     });
     setMessage('Wedding details updated');
     await onAuthChange();
   }
 
+  function startEditEvent(evt: any) {
+    setEditingEventId(evt.id);
+    setEvtTitle(evt.title || '');
+    setEvtCategory((evt.category as any) || 'HALDI');
+    setEvtExtra(evt.is_extra_festival === 1);
+    setEvtDate(evt.event_date || '2026-12-11');
+    setEvtStart(evt.start_time || '10:00');
+    setEvtEnd(evt.end_time || '13:00');
+    setEvtVenue(evt.venue_name || '');
+    setEvtAddress(evt.venue_address || '');
+    setEvtMapUrl(evt.map_url || '');
+    setEvtLat(evt.latitude !== null && evt.latitude !== undefined ? String(evt.latitude) : '');
+    setEvtLng(evt.longitude !== null && evt.longitude !== undefined ? String(evt.longitude) : '');
+    setEvtDress(evt.dress_code || '');
+    setEvtDesc(evt.description || '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function cancelEditEvent() {
+    setEditingEventId(null);
+    setEvtTitle('');
+    setEvtVenue('');
+    setEvtAddress('');
+    setEvtMapUrl('');
+    setEvtLat('');
+    setEvtLng('');
+    setEvtDress('');
+    setEvtDesc('');
+  }
+
   async function handleAddEvent(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    const existingEvt = editingEventId ? events.find((x) => x.id === editingEventId) : null;
     await apiFetch('/api/couple/events', {
       method: 'POST',
       body: JSON.stringify({
+        id: editingEventId || undefined,
         title: evtTitle,
         category: evtCategory,
         isExtraFestival: evtExtra,
-        isVisible: true,
+        isVisible: existingEvt ? existingEvt.is_visible === 1 : true,
         eventDate: evtDate,
         startTime: evtStart,
         endTime: evtEnd,
@@ -373,14 +463,12 @@ export function CouplePortal({
         longitude: evtLng ? Number(evtLng) : null,
         dressCode: evtDress,
         description: evtDesc,
-        sortOrder: events.length + 1,
+        sortOrder: existingEvt ? existingEvt.sort_order : events.length + 1,
       }),
     });
-    setEvtTitle('');
-    setEvtVenue('');
-    setEvtAddress('');
-    setEvtDesc('');
-    setMessage('Event added');
+    const wasEditing = Boolean(editingEventId);
+    cancelEditEvent();
+    setMessage(wasEditing ? 'Event updated' : 'Event added');
     await loadAll();
   }
 
@@ -809,10 +897,12 @@ export function CouplePortal({
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-6 py-8">
-        {/* Link Approval & Complete Plan Banner */}
+        {/* Link Approval, Pause & Complete Plan Banner */}
         <div
           className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 ${
-            tenant.status === 'PENDING'
+            tenant.couplePaused
+              ? 'border-stone-300 bg-stone-100 text-stone-900'
+              : tenant.status === 'PENDING'
               ? 'border-amber-300 bg-amber-50 text-amber-950'
               : 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
           }`}
@@ -820,10 +910,17 @@ export function CouplePortal({
           <div className="space-y-0.5">
             <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
               <span>
-                {tenant.status === 'PENDING'
+                {tenant.couplePaused
+                  ? `Site Paused by Couple (/t/${tenant.slug})`
+                  : tenant.status === 'PENDING'
                   ? `Public Link Pending Admin Approval (/t/${tenant.slug})`
                   : `Wedding Link Approved & Live (/t/${tenant.slug})`}
               </span>
+              {tenant.requestedSlug && (
+                <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[11px] font-semibold text-amber-950">
+                  Requested Link Pending Approval: /t/{tenant.requestedSlug}
+                </span>
+              )}
               {tenant.planPurchased ? (
                 <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
                   Plan Purchased · ₹{(tenant.planPriceInr ?? 1999).toLocaleString('en-IN')}
@@ -835,28 +932,43 @@ export function CouplePortal({
               )}
             </div>
             <p className="text-xs opacity-85">
-              {tenant.status === 'PENDING'
-                ? 'You can choose your template, buy the Complete Plan, and fill in all names, images, venue, date, time & location now. Your public invitation link will unlock for guests once the Admin approves it.'
+              {tenant.couplePaused
+                ? 'Public guests see a "Site Paused by Couple" notice right now. You can keep editing and click Resume Site whenever ready.'
+                : tenant.status === 'PENDING'
+                ? 'You can choose your template, customize all details & features, and request a custom link. Your public invitation unlocks once Admin approves it.'
                 : 'Your invitation link is approved and live for guests.'}
             </p>
           </div>
-          {!tenant.planPurchased && (
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                const tplSlug = details?.theme_preset || tenant.themePreset || 'royal-palace';
-                void handlePurchasePlan(tplSlug);
-              }}
-              className="rounded-xl bg-rose-900 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800 shadow-sm"
+              onClick={handleTogglePause}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold shadow-sm transition ${
+                tenant.couplePaused
+                  ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                  : 'border border-stone-300 bg-white text-stone-800 hover:bg-stone-50'
+              }`}
             >
-              Buy Complete Plan (₹
-              {getTemplatePriceInr(
-                TEMPLATES_DATA.find((t) => t.slug === (details?.theme_preset || tenant.themePreset))?.category,
-                details?.theme_preset || tenant.themePreset,
-              ).toLocaleString('en-IN')}
-              )
+              {tenant.couplePaused ? 'Resume Wedding Site' : 'Pause Site'}
             </button>
-          )}
+            {!tenant.planPurchased && (
+              <button
+                type="button"
+                onClick={() => {
+                  const tplSlug = details?.theme_preset || tenant.themePreset || 'royal-palace';
+                  void handlePurchasePlan(tplSlug);
+                }}
+                className="rounded-xl bg-rose-900 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800 shadow-sm"
+              >
+                Buy Complete Plan (₹
+                {getTemplatePriceInr(
+                  TEMPLATES_DATA.find((t) => t.slug === (details?.theme_preset || tenant.themePreset))?.category,
+                  details?.theme_preset || tenant.themePreset,
+                ).toLocaleString('en-IN')}
+                )
+              </button>
+            )}
+          </div>
         </div>
 
         {message && (
@@ -872,6 +984,7 @@ export function CouplePortal({
 
         {/* TAB 1: DETAILS & TEMPLATE */}
         {activeTab === 'details' && details && (
+          <div className="space-y-6">
           <form onSubmit={handleSaveDetails} className="space-y-6">
             {/* Template Picker */}
             <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
@@ -1063,9 +1176,37 @@ export function CouplePortal({
                   <label className="block text-xs font-medium text-stone-700">Blessing Text</label>
                   <input value={details.blessing_text || ''} onChange={(e) => setDetails({ ...details, blessing_text: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
                 </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Hero Subtitle / Tagline</label>
+                  <input value={details.hero_subtitle || ''} onChange={(e) => setDetails({ ...details, hero_subtitle: e.target.value })} placeholder="Two souls, one sacred journey" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Groom Bio</label>
+                  <input value={details.groom_bio || ''} onChange={(e) => setDetails({ ...details, groom_bio: e.target.value })} placeholder="Short intro about the groom" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-700">Bride Bio</label>
+                  <input value={details.bride_bio || ''} onChange={(e) => setDetails({ ...details, bride_bio: e.target.value })} placeholder="Short intro about the bride" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
                 <div className="md:col-span-3">
                   <label className="block text-xs font-medium text-stone-700">Our Story</label>
                   <textarea rows={3} value={details.story_text || ''} onChange={(e) => setDetails({ ...details, story_text: e.target.value })} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+                </div>
+                <div className="md:col-span-3 flex flex-wrap items-center gap-4 pt-1">
+                  <label className="flex items-center gap-2 text-xs font-medium text-stone-700">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(details.music_enabled)}
+                      onChange={(e) => setDetails({ ...details, music_enabled: e.target.checked ? 1 : 0 })}
+                    />
+                    Enable Background Shehnai / Wedding Music
+                  </label>
+                  <input
+                    value={details.music_url || ''}
+                    onChange={(e) => setDetails({ ...details, music_url: e.target.value })}
+                    placeholder="Optional custom audio MP3 URL"
+                    className="flex-1 min-w-[220px] rounded-lg border border-stone-300 px-3 py-1.5 text-xs"
+                  />
                 </div>
               </div>
             </div>
@@ -1118,13 +1259,62 @@ export function CouplePortal({
               Save All Wedding Details &amp; Template
             </button>
           </form>
+
+            {/* Custom Wedding Link Request (Requires Admin Approval) */}
+            <form onSubmit={handleRequestSlug} className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-bold text-stone-900">4. Customize Wedding Link (Requires Admin Approval)</h2>
+                  <p className="text-xs text-stone-500">
+                    Current link: <span className="font-mono font-semibold text-stone-800">/t/{tenant.slug}</span>
+                    {tenant.requestedSlug && (
+                      <span className="ml-2 font-semibold text-amber-800">
+                        • Pending Admin Approval: /t/{tenant.requestedSlug}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-1 min-w-[240px] items-center rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm">
+                  <span className="text-stone-400 select-none">/t/</span>
+                  <input
+                    value={requestedSlugInput}
+                    onChange={(e) => setRequestedSlugInput(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                    placeholder="baman-weds-priyanka"
+                    className="ml-1 flex-1 bg-transparent font-mono text-sm text-stone-900 outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={slugSubmitting}
+                  className="rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50"
+                >
+                  {slugSubmitting ? 'Submitting...' : 'Request Link Change'}
+                </button>
+              </div>
+            </form>
+          </div>
         )}
 
         {/* TAB 2: EVENTS */}
         {activeTab === 'events' && (
           <div className="space-y-6">
             <form onSubmit={handleAddEvent} className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
-              <h2 className="text-lg font-bold text-stone-900">Add Ceremony / Extra Festival</h2>
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold text-stone-900">
+                  {editingEventId ? 'Edit Ceremony / Festival' : 'Add Ceremony / Extra Festival'}
+                </h2>
+                {editingEventId && (
+                  <button
+                    type="button"
+                    onClick={cancelEditEvent}
+                    className="rounded-lg border border-stone-300 px-3 py-1 text-xs font-medium text-stone-700 hover:bg-stone-50"
+                  >
+                    Cancel Edit
+                  </button>
+                )}
+              </div>
               <div className="grid gap-4 md:grid-cols-3">
                 <div>
                   <label className="block text-xs font-medium text-stone-700">Event Title</label>
@@ -1190,9 +1380,16 @@ export function CouplePortal({
                   <input value={evtDesc} onChange={(e) => setEvtDesc(e.target.value)} className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm" />
                 </div>
               </div>
-              <button type="submit" className="inline-flex items-center gap-1.5 rounded-lg bg-rose-900 px-4 py-2 text-sm font-semibold text-white">
-                <Plus className="h-4 w-4" /> Add Event
-              </button>
+              <div className="flex items-center gap-2">
+                <button type="submit" className="inline-flex items-center gap-1.5 rounded-lg bg-rose-900 px-4 py-2 text-sm font-semibold text-white">
+                  <Plus className="h-4 w-4" /> {editingEventId ? 'Update Event' : 'Add Event'}
+                </button>
+                {editingEventId && (
+                  <button type="button" onClick={cancelEditEvent} className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50">
+                    Cancel
+                  </button>
+                )}
+              </div>
             </form>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -1206,6 +1403,13 @@ export function CouplePortal({
                       <p className="mt-1 text-xs text-stone-600">{evt.venue_name}</p>
                     </div>
                     <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => startEditEvent(evt)}
+                        className="rounded-full border border-stone-300 px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                      >
+                        Edit
+                      </button>
                       <button
                         onClick={() => handleToggleEventVisibility(evt)}
                         className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
@@ -1534,6 +1738,66 @@ export function CouplePortal({
 
         {/* TAB 8: SETTINGS */}
         {activeTab === 'settings' && (
+          <div className="space-y-6">
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-lg font-bold text-stone-900">Pause / Resume Wedding Site</h2>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      tenant.couplePaused ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'
+                    }`}
+                  >
+                    {tenant.couplePaused ? 'PAUSED' : 'LIVE'}
+                  </span>
+                </div>
+                <p className="text-xs text-stone-500">
+                  Temporarily hide your public wedding card from guests while you update events, photos, or details.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleTogglePause}
+                  className={`rounded-xl px-4 py-2 text-xs font-semibold shadow-sm ${
+                    tenant.couplePaused
+                      ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                      : 'bg-stone-900 text-white hover:bg-stone-800'
+                  }`}
+                >
+                  {tenant.couplePaused ? 'Resume Wedding Site Now' : 'Pause Wedding Site'}
+                </button>
+              </div>
+
+              <form onSubmit={handleRequestSlug} className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
+                <h2 className="text-lg font-bold text-stone-900">Custom Wedding Link</h2>
+                <p className="text-xs text-stone-500">
+                  Current: <span className="font-mono font-semibold">/t/{tenant.slug}</span>
+                  {tenant.requestedSlug && (
+                    <span className="ml-2 font-semibold text-amber-800">
+                      (Pending Admin Approval: /t/{tenant.requestedSlug})
+                    </span>
+                  )}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-1 min-w-[180px] items-center rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-sm">
+                    <span className="text-stone-400 select-none">/t/</span>
+                    <input
+                      value={requestedSlugInput}
+                      onChange={(e) => setRequestedSlugInput(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                      placeholder="custom-slug"
+                      className="ml-1 flex-1 bg-transparent font-mono text-sm text-stone-900 outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={slugSubmitting}
+                    className="rounded-lg bg-rose-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+                  >
+                    {slugSubmitting ? 'Sending...' : 'Request Change'}
+                  </button>
+                </div>
+              </form>
+            </div>
+
           <div className="grid gap-6 md:grid-cols-2">
             <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
               <h2 className="text-lg font-bold text-stone-900">Optional Feature Toggles</h2>
@@ -1572,6 +1836,7 @@ export function CouplePortal({
                 </label>
               ))}
             </div>
+          </div>
           </div>
         )}
       </main>

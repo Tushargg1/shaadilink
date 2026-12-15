@@ -57,6 +57,8 @@ interface TenantRow {
   plan_purchased?: number;
   plan_price_inr?: number;
   status: 'PENDING' | 'ACTIVE' | 'SUSPENDED';
+  requested_slug?: string | null;
+  couple_paused?: number;
   admin_feature_overrides_json: string;
   couple_feature_toggles_json: string;
   gating_config_json: string;
@@ -261,6 +263,19 @@ export function AdminPortal({
   async function handleStatusToggle(tenant: TenantRow) {
     const nextStatus = tenant.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
     await handleSetStatus(tenant, nextStatus);
+  }
+
+  async function handleSlugApproval(tenant: TenantRow, action: 'APPROVE' | 'REJECT') {
+    await apiFetch(`/api/admin/tenants/${tenant.id}/slug-approval`, {
+      method: 'PATCH',
+      body: JSON.stringify({ action }),
+    });
+    setFeedback(
+      action === 'APPROVE'
+        ? `Approved custom link /t/${tenant.requested_slug}`
+        : `Rejected custom link request for ${tenant.slug}`,
+    );
+    await loadAdminData();
   }
 
   async function handleOverrideFeature(tenant: TenantRow, key: FeatureKey, value: boolean | null) {
@@ -482,19 +497,19 @@ export function AdminPortal({
           </div>
         )}
 
-        {tenants.some((t) => t.status === 'PENDING') && (
+        {tenants.some((t) => t.status === 'PENDING' || Boolean(t.requested_slug)) && (
           <div className="rounded-2xl border border-amber-300 bg-amber-50/70 p-5 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-amber-950">
-                Pending Couple Approvals ({tenants.filter((t) => t.status === 'PENDING').length})
+                Pending Approvals ({tenants.filter((t) => t.status === 'PENDING' || Boolean(t.requested_slug)).length})
               </h2>
               <span className="text-xs text-amber-800">
-                Approve couples so they can log in, choose a template, and fill in their wedding details.
+                Approve new wedding links and custom link change requests before they go live.
               </span>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               {tenants
-                .filter((t) => t.status === 'PENDING')
+                .filter((t) => t.status === 'PENDING' || Boolean(t.requested_slug))
                 .map((t) => (
                   <div
                     key={t.id}
@@ -503,6 +518,11 @@ export function AdminPortal({
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-stone-900">{t.title}</span>
+                        {t.requested_slug && (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                            Link Change: /t/{t.slug} → /t/{t.requested_slug}
+                          </span>
+                        )}
                         {t.plan_purchased === 1 ? (
                           <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
                             Plan Purchased (₹{(t.plan_price_inr ?? 1999).toLocaleString('en-IN')})
@@ -517,21 +537,43 @@ export function AdminPortal({
                         {t.groom_name} &amp; {t.bride_name} • /t/{t.slug} • Template: {t.theme_preset || 'ROYAL_MAROON'}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleSetStatus(t, 'ACTIVE')}
-                        className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
-                      >
-                        Approve Link
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSetStatus(t, 'SUSPENDED')}
-                        className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
-                      >
-                        Reject
-                      </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {t.requested_slug && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleSlugApproval(t, 'APPROVE')}
+                            className="rounded-lg bg-rose-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-800"
+                          >
+                            Approve Custom Link
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSlugApproval(t, 'REJECT')}
+                            className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                          >
+                            Reject Link
+                          </button>
+                        </>
+                      )}
+                      {t.status === 'PENDING' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleSetStatus(t, 'ACTIVE')}
+                            className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                          >
+                            Approve Link
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSetStatus(t, 'SUSPENDED')}
+                            className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -795,15 +837,22 @@ export function AdminPortal({
                     <div className="font-semibold text-stone-900">{t.title}</div>
                     <div className="text-xs text-stone-500">{t.slug}.wedding.com • {t.city || 'India'}</div>
                   </div>
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                    t.status === 'ACTIVE'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : t.status === 'PENDING'
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-red-100 text-red-800'
-                  }`}>
-                    {t.status}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {t.couple_paused === 1 && (
+                      <span className="rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-semibold text-stone-700">
+                        PAUSED
+                      </span>
+                    )}
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      t.status === 'ACTIVE'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : t.status === 'PENDING'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      {t.status}
+                    </span>
+                  </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -836,7 +885,14 @@ export function AdminPortal({
                 <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 pb-4">
                     <div>
-                      <h2 className="text-xl font-bold text-stone-900">{selectedTenant.title}</h2>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-xl font-bold text-stone-900">{selectedTenant.title}</h2>
+                        {selectedTenant.couple_paused === 1 && (
+                          <span className="rounded-full bg-stone-200 px-2.5 py-0.5 text-[11px] font-semibold text-stone-700">
+                            PAUSED BY COUPLE
+                          </span>
+                        )}
+                      </div>
                       <p className="text-sm text-stone-500">
                         {selectedTenant.groom_name} &amp; {selectedTenant.bride_name} •{' '}
                         <a
@@ -848,6 +904,27 @@ export function AdminPortal({
                           /t/{selectedTenant.slug} ↗
                         </a>
                       </p>
+                      {selectedTenant.requested_slug && (
+                        <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-950">
+                          <span>
+                            Requested link change: <strong className="font-mono">/t/{selectedTenant.requested_slug}</strong>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleSlugApproval(selectedTenant, 'APPROVE')}
+                            className="rounded bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-emerald-800"
+                          >
+                            Approve Link
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSlugApproval(selectedTenant, 'REJECT')}
+                            className="rounded border border-stone-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-stone-700 hover:bg-stone-50"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <a

@@ -152,6 +152,32 @@ export function createAdminRouter(db: DatabaseSync): Router {
     res.json({ ok: true });
   });
 
+  const slugApprovalSchema = z.object({
+    action: z.enum(['APPROVE', 'REJECT']),
+  });
+
+  router.patch('/tenants/:tenantId/slug-approval', (req, res) => {
+    const parsed = slugApprovalSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const tenant = db.prepare(`SELECT id, slug, requested_slug FROM tenants WHERE id=?`).get(req.params.tenantId) as
+      | { id: string; slug: string; requested_slug: string | null }
+      | undefined;
+    if (!tenant) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    if (!tenant.requested_slug) { res.status(400).json({ error: 'NO_PENDING_SLUG' }); return; }
+    const now = new Date().toISOString();
+    if (parsed.data.action === 'APPROVE') {
+      db.prepare(`UPDATE tenants SET slug=?, requested_slug=NULL, status='ACTIVE', updated_at=? WHERE id=?`).run(
+        tenant.requested_slug,
+        now,
+        tenant.id,
+      );
+      res.json({ ok: true, slug: tenant.requested_slug });
+      return;
+    }
+    db.prepare(`UPDATE tenants SET requested_slug=NULL, updated_at=? WHERE id=?`).run(now, tenant.id);
+    res.json({ ok: true, slug: tenant.slug });
+  });
+
   router.patch('/tenants/:tenantId/plan', (req, res) => {
     const parsed = updatePlanSchema.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }

@@ -52,6 +52,8 @@ export function applySchema(db: DatabaseSync): void {
       plan_purchased INTEGER NOT NULL DEFAULT 0 CHECK (plan_purchased IN (0, 1)),
       plan_price_inr INTEGER NOT NULL DEFAULT 999,
       plan_purchased_at TEXT,
+      requested_slug TEXT,
+      couple_paused INTEGER NOT NULL DEFAULT 0 CHECK (couple_paused IN (0, 1)),
       admin_feature_overrides_json TEXT NOT NULL DEFAULT '{}',
       couple_feature_toggles_json TEXT NOT NULL DEFAULT '{}',
       gating_config_json TEXT NOT NULL DEFAULT '${DEFAULT_GATING_JSON}',
@@ -279,6 +281,8 @@ export function applySchema(db: DatabaseSync): void {
     ['plan_purchased', 'INTEGER NOT NULL DEFAULT 0'],
     ['plan_price_inr', 'INTEGER NOT NULL DEFAULT 999'],
     ['plan_purchased_at', 'TEXT'],
+    ['requested_slug', 'TEXT'],
+    ['couple_paused', 'INTEGER NOT NULL DEFAULT 0'],
   ];
   for (const [colName, colDef] of extraCols) {
     if (!colSet.has(colName)) {
