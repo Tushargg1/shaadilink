@@ -97,6 +97,23 @@ export function seedDatabase(db: DatabaseSync): void {
       now,
     );
 
+    // Ensure primary owner admin (tushar7323@gmail.com) is always active with PLATFORM_ADMIN role
+    db.prepare(`
+      INSERT INTO users (id, tenant_id, email, name, role, password_hash, is_active, created_at)
+      VALUES (?, NULL, ?, ?, 'PLATFORM_ADMIN', ?, 1, ?)
+      ON CONFLICT(email) DO UPDATE SET
+        role = 'PLATFORM_ADMIN',
+        tenant_id = NULL,
+        password_hash = excluded.password_hash,
+        is_active = 1
+    `).run(
+      'user_tushar_admin',
+      'tushar7323@gmail.com',
+      'Tushar Admin',
+      hashPassword('Tushar@123'),
+      now,
+    );
+
     db.prepare(`
       INSERT OR IGNORE INTO tenants (
         id, slug, title, groom_name, bride_name, wedding_date, city,

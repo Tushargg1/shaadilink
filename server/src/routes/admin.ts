@@ -229,5 +229,83 @@ export function createAdminRouter(db: DatabaseSync): Router {
     res.json({ tenantCount, guestCount, rsvpCount, totalPlates: plateCount });
   });
 
+  // ── Edit or Delete Wedding Site ──────────────────────────────────────────────
+  const adminUpdateTenantSchema = z.object({
+    title: z.string().min(1).max(200).optional(),
+    groomName: z.string().min(1).max(100).optional(),
+    brideName: z.string().min(1).max(100).optional(),
+    weddingDate: z.string().optional(),
+    city: z.string().optional(),
+    themePreset: z.string().min(1).max(120).optional(),
+  });
+
+  router.patch('/tenants/:tenantId', (req, res) => {
+    const parsed = adminUpdateTenantSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const d = parsed.data;
+    const fields: string[] = [];
+    const vals: any[] = [];
+    if (d.title !== undefined) { fields.push('title=?'); vals.push(d.title); }
+    if (d.groomName !== undefined) { fields.push('groom_name=?'); vals.push(d.groomName); }
+    if (d.brideName !== undefined) { fields.push('bride_name=?'); vals.push(d.brideName); }
+    if (d.weddingDate !== undefined) { fields.push('wedding_date=?'); vals.push(d.weddingDate); }
+    if (d.city !== undefined) { fields.push('city=?'); vals.push(d.city); }
+    if (d.themePreset !== undefined) { fields.push('theme_preset=?'); vals.push(d.themePreset); }
+    if (fields.length === 0) { res.json({ ok: true }); return; }
+    fields.push('updated_at=?');
+    vals.push(new Date().toISOString(), req.params.tenantId);
+    const result = db.prepare(`UPDATE tenants SET ${fields.join(',')} WHERE id=?`).run(...vals);
+    if (result.changes === 0) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    res.json({ ok: true });
+  });
+
+  router.delete('/tenants/:tenantId', (req, res) => {
+    const result = db.prepare(`DELETE FROM tenants WHERE id=?`).run(req.params.tenantId);
+    if (result.changes === 0) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    res.json({ ok: true });
+  });
+
+  // ── Template Management (Activate / Deactivate / Delete) ────────────────────
+  router.get('/templates', (_req, res) => {
+    const rows = db.prepare(`SELECT slug, status, updated_at FROM template_overrides`).all() as Array<{
+      slug: string;
+      status: string;
+      updated_at: string;
+    }>;
+    const statuses: Record<string, string> = {};
+    for (const r of rows) statuses[r.slug] = r.status;
+    res.json({ overrides: rows, statuses });
+  });
+
+  const templateStatusSchema = z.object({
+    status: z.enum(['ACTIVE', 'DEACTIVATED', 'DELETED']),
+  });
+
+  router.patch('/templates/:slug', (req, res) => {
+    const parsed = templateStatusSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const now = new Date().toISOString();
+    if (parsed.data.status === 'ACTIVE') {
+      db.prepare(`DELETE FROM template_overrides WHERE slug=?`).run(req.params.slug);
+    } else {
+      db.prepare(`
+        INSERT INTO template_overrides (slug, status, updated_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT(slug) DO UPDATE SET status=excluded.status, updated_at=excluded.updated_at
+      `).run(req.params.slug, parsed.data.status, now);
+    }
+    res.json({ ok: true, slug: req.params.slug, status: parsed.data.status });
+  });
+
+  router.delete('/templates/:slug', (req, res) => {
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO template_overrides (slug, status, updated_at)
+      VALUES (?, 'DELETED', ?)
+      ON CONFLICT(slug) DO UPDATE SET status='DELETED', updated_at=excluded.updated_at
+    `).run(req.params.slug, now);
+    res.json({ ok: true, slug: req.params.slug, status: 'DELETED' });
+  });
+
   return router;
 }

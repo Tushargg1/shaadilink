@@ -5,6 +5,21 @@ import { requireSectionAccess } from '../middleware/gating.js';
 export function createPublicRouter(db: DatabaseSync): Router {
   const router = Router();
 
+  // ── Public Template Status (deactivated/deleted templates) ───────────────────
+  router.get('/templates/status', (_req, res) => {
+    const rows = db.prepare(`SELECT slug, status FROM template_overrides WHERE status != 'ACTIVE'`).all() as Array<{
+      slug: string;
+      status: string;
+    }>;
+    const statuses: Record<string, string> = {};
+    const hiddenSlugs: string[] = [];
+    for (const r of rows) {
+      statuses[r.slug] = r.status;
+      hiddenSlugs.push(r.slug);
+    }
+    res.json({ hiddenSlugs, statuses });
+  });
+
   // ── Invitation Card data (public by default, respects gating & feature flags) ──
   router.get('/card', requireSectionAccess('invitationCard'), (req, res) => {
     if (!req.tenantCtx) { res.status(404).json({ error: 'WEDDING_NOT_FOUND' }); return; }

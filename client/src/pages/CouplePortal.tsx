@@ -92,6 +92,16 @@ export function CouplePortal({
 
   const [templateSearch, setTemplateSearch] = useState('');
   const [templateCat, setTemplateCat] = useState('all');
+  const [hiddenSlugs, setHiddenSlugs] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    fetch('/api/public/templates/status')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.hiddenSlugs?.length) setHiddenSlugs(new Set(d.hiddenSlugs));
+      })
+      .catch(() => {});
+  }, []);
 
   const [activeTab, setActiveTab] = useState<TabKey>('details');
   const [message, setMessage] = useState<string | null>(null);
@@ -760,6 +770,7 @@ export function CouplePortal({
 
               <div className="grid max-h-72 grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {TEMPLATES_DATA.filter((t) => {
+                  if (hiddenSlugs.has(t.slug)) return false;
                   const matchCat = templateCat === 'all' || t.category === templateCat;
                   const q = templateSearch.trim().toLowerCase();
                   const matchQ = !q || t.name.toLowerCase().includes(q) || t.slug.toLowerCase().includes(q) || t.categoryLabel.toLowerCase().includes(q);

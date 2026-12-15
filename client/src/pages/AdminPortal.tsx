@@ -5,11 +5,15 @@ import {
   CheckCircle2,
   Crown,
   ExternalLink,
+  LayoutGrid,
   LogOut,
   Plus,
+  Power,
+  Search,
   Settings,
   ShieldCheck,
   Ticket,
+  Trash2,
   Users,
   Utensils,
 } from 'lucide-react';
@@ -20,6 +24,7 @@ import {
   type GatingConfig,
 } from '@shared/types';
 import { ApiClientError, apiFetch } from '../lib/api';
+import { TEMPLATES_DATA } from '../components/TemplateShowcase';
 
 interface PlanRow {
   id: string;
@@ -43,7 +48,7 @@ interface TenantRow {
   plan_id: string;
   plan_name: string;
   plan_slug: string;
-  status: 'ACTIVE' | 'SUSPENDED';
+  status: 'PENDING' | 'ACTIVE' | 'SUSPENDED';
   admin_feature_overrides_json: string;
   couple_feature_toggles_json: string;
   gating_config_json: string;
@@ -88,6 +93,11 @@ export function AdminPortal({
   const [loginError, setLoginError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const [adminTab, setAdminTab] = useState<'sites' | 'templates'>('sites');
+  const [templateStatuses, setTemplateStatuses] = useState<Record<string, string>>({});
+  const [tplSearch, setTplSearch] = useState('');
+  const [tplFilter, setTplFilter] = useState<'all' | 'ACTIVE' | 'DEACTIVATED' | 'DELETED'>('all');
+
   const [plans, setPlans] = useState<PlanRow[]>([]);
   const [tenants, setTenants] = useState<TenantRow[]>([]);
   const [stats, setStats] = useState<StatsDto | null>(null);
@@ -114,14 +124,16 @@ export function AdminPortal({
   const loadAdminData = useCallback(async () => {
     if (!platformUser) return;
     try {
-      const [pRes, tRes, sRes] = await Promise.all([
+      const [pRes, tRes, sRes, tplRes] = await Promise.all([
         apiFetch<{ plans: PlanRow[] }>('/api/admin/plans'),
         apiFetch<{ tenants: TenantRow[] }>('/api/admin/tenants'),
         apiFetch<StatsDto>('/api/admin/stats'),
+        apiFetch<{ statuses: Record<string, string> }>('/api/admin/templates'),
       ]);
       setPlans(pRes.plans);
       setTenants(tRes.tenants);
       setStats(sRes);
+      setTemplateStatuses(tplRes.statuses || {});
       if (!selectedTenantId && tRes.tenants.length > 0) {
         setSelectedTenantId(tRes.tenants[0].id);
       }
@@ -266,6 +278,28 @@ export function AdminPortal({
     await loadTenantDetails();
   }
 
+  async function handleDeleteTenant(tenant: TenantRow) {
+    if (!window.confirm(`Delete wedding site "${tenant.title}" (${tenant.slug}) permanently?`)) return;
+    await apiFetch(`/api/admin/tenants/${tenant.id}`, { method: 'DELETE' });
+    setFeedback(`Deleted wedding site ${tenant.slug}`);
+    if (selectedTenantId === tenant.id) setSelectedTenantId(null);
+    await loadAdminData();
+  }
+
+  async function handleTemplateStatus(slug: string, status: 'ACTIVE' | 'DEACTIVATED' | 'DELETED') {
+    await apiFetch(`/api/admin/templates/${encodeURIComponent(slug)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
+    setTemplateStatuses((prev) => {
+      const next = { ...prev };
+      if (status === 'ACTIVE') delete next[slug];
+      else next[slug] = status;
+      return next;
+    });
+    setFeedback(`Template "${slug}" is now ${status}`);
+  }
+
   if (!platformUser) {
     return (
       <div className="min-h-screen bg-stone-50 px-6 py-12">
@@ -293,7 +327,7 @@ export function AdminPortal({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@shaadilink.in"
+                placeholder="tushar7323@gmail.com"
                 className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-rose-700 focus:outline-none"
               />
             </div>
@@ -338,8 +372,28 @@ export function AdminPortal({
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <div className="flex rounded-lg border border-stone-200 bg-stone-100 p-0.5 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setAdminTab('sites')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
+                  adminTab === 'sites' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
+                }`}
+              >
+                <Building2 className="h-3.5 w-3.5" /> Wedding Sites
+              </button>
+              <button
+                type="button"
+                onClick={() => setAdminTab('templates')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
+                  adminTab === 'templates' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" /> Templates ({TEMPLATES_DATA.length})
+              </button>
+            </div>
             <button
-              onClick={() => setShowCreate((v) => !v)}
+              onClick={() => { setAdminTab('sites'); setShowCreate((v) => !v); }}
               className="inline-flex items-center gap-1.5 rounded-lg bg-rose-900 px-3.5 py-2 text-sm font-semibold text-white hover:bg-rose-800"
             >
               <Plus className="h-4 w-4" />
@@ -503,6 +557,120 @@ export function AdminPortal({
           </form>
         )}
 
+        {adminTab === 'templates' ? (
+          <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-stone-900">Manage Wedding Templates</h2>
+                <p className="text-xs text-stone-500">
+                  Deactivate or delete any template to hide it from the public showcase and Couple Studio.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-stone-400" />
+                  <input
+                    value={tplSearch}
+                    onChange={(e) => setTplSearch(e.target.value)}
+                    placeholder="Search templates..."
+                    className="rounded-lg border border-stone-300 pl-8 pr-3 py-1.5 text-xs"
+                  />
+                </div>
+                <select
+                  value={tplFilter}
+                  onChange={(e) => setTplFilter(e.target.value as any)}
+                  className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="DEACTIVATED">Deactivated</option>
+                  <option value="DELETED">Deleted</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {TEMPLATES_DATA.filter((tpl) => {
+                const st = templateStatuses[tpl.slug] || 'ACTIVE';
+                const matchFilter = tplFilter === 'all' || st === tplFilter;
+                const q = tplSearch.trim().toLowerCase();
+                const matchQ =
+                  !q ||
+                  tpl.name.toLowerCase().includes(q) ||
+                  tpl.slug.toLowerCase().includes(q) ||
+                  tpl.categoryLabel.toLowerCase().includes(q);
+                return matchFilter && matchQ;
+              }).map((tpl) => {
+                const st = (templateStatuses[tpl.slug] || 'ACTIVE') as 'ACTIVE' | 'DEACTIVATED' | 'DELETED';
+                return (
+                  <div
+                    key={tpl.slug}
+                    className={`rounded-xl border p-3 space-y-2.5 ${
+                      st === 'DELETED'
+                        ? 'border-red-200 bg-red-50/40 opacity-75'
+                        : st === 'DEACTIVATED'
+                        ? 'border-amber-200 bg-amber-50/40'
+                        : 'border-stone-200 bg-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={tpl.screen1}
+                        alt={tpl.name}
+                        loading="lazy"
+                        className="h-16 w-12 shrink-0 rounded-lg object-cover border border-stone-200"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold text-stone-900">{tpl.name}</div>
+                        <div className="truncate text-[11px] text-stone-500">{tpl.slug}</div>
+                        <span
+                          className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            st === 'ACTIVE'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : st === 'DEACTIVATED'
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-red-100 text-red-800'
+                          }`}
+                        >
+                          {st}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 pt-1 border-t border-stone-100 text-xs">
+                      {st === 'ACTIVE' ? (
+                        <button
+                          type="button"
+                          onClick={() => handleTemplateStatus(tpl.slug, 'DEACTIVATED')}
+                          className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1.5 font-medium text-amber-900 hover:bg-amber-100"
+                        >
+                          <Power className="h-3 w-3" /> Deactivate
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleTemplateStatus(tpl.slug, 'ACTIVE')}
+                          className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1.5 font-medium text-emerald-900 hover:bg-emerald-100"
+                        >
+                          <Power className="h-3 w-3" /> Activate
+                        </button>
+                      )}
+                      {st !== 'DELETED' && (
+                        <button
+                          type="button"
+                          onClick={() => handleTemplateStatus(tpl.slug, 'DELETED')}
+                          className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 font-medium text-red-700 hover:bg-red-100"
+                          title="Delete template"
+                        >
+                          <Trash2 className="h-3 w-3" /> Delete
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-3">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500">
@@ -576,6 +744,13 @@ export function AdminPortal({
                         className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-50"
                       >
                         {selectedTenant.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTenant(selectedTenant)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-100"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Delete Site
                       </button>
                     </div>
                   </div>
@@ -700,6 +875,7 @@ export function AdminPortal({
             )}
           </div>
         </div>
+        )}
       </main>
     </div>
   );

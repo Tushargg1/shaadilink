@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ExternalLink,
   Eye,
@@ -662,9 +662,21 @@ export function TemplateShowcase() {
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(12);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [hiddenSlugs, setHiddenSlugs] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    fetch('/api/public/templates/status')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.hiddenSlugs?.length) setHiddenSlugs(new Set(d.hiddenSlugs));
+      })
+      .catch(() => {});
+  }, []);
+
+  const activeTemplates = TEMPLATES_DATA.filter((t) => !hiddenSlugs.has(t.slug));
 
   const sectionCounts: Record<TemplateSection, number> = {
-    all: TEMPLATES_DATA.length,
+    all: activeTemplates.length,
     'indian-sacred': 0,
     'royal-luxury': 0,
     'save-the-date': 0,
@@ -672,12 +684,12 @@ export function TemplateShowcase() {
     birthdays: 0,
     'baby-shower': 0,
   };
-  for (const t of TEMPLATES_DATA) {
+  for (const t of activeTemplates) {
     sectionCounts[getTemplateSection(t)]++;
   }
 
   const q = searchQuery.trim().toLowerCase();
-  const filtered = TEMPLATES_DATA.filter((t) => {
+  const filtered = activeTemplates.filter((t) => {
     const matchesSection = filter === 'all' || getTemplateSection(t) === filter;
     if (!matchesSection) return false;
     if (!q) return true;

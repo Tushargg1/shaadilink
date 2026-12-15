@@ -246,6 +246,12 @@ export function applySchema(db: DatabaseSync): void {
 
     CREATE INDEX IF NOT EXISTS idx_passes_tenant_rsvp ON entrance_passes(tenant_id, rsvp_id, member_index);
     CREATE INDEX IF NOT EXISTS idx_passes_tenant_guest ON entrance_passes(tenant_id, guest_id);
+
+    CREATE TABLE IF NOT EXISTS template_overrides (
+      slug TEXT PRIMARY KEY,
+      status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'DEACTIVATED', 'DELETED')),
+      updated_at TEXT NOT NULL
+    );
   `);
 
   // Ensure new columns exist on older SQLite databases

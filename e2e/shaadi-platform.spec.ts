@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import { createValidPngPayload } from './fixtures/media.js';
 import { apiBaseUrl, apexUrl, tenantHeaders, tenantPathUrl, tenantUrl } from './fixtures/urls.js';
 
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || 'admin@shaadilink.in';
-const ADMIN_PASS = process.env.SEED_ADMIN_PASSWORD || 'Admin@1234';
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || 'tushar7323@gmail.com';
+const ADMIN_PASS = process.env.SEED_ADMIN_PASSWORD || 'Tushar@123';
 
 test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
   test('1. Multi-tenancy, Admin tenant provisioning, subscription plans & feature toggles', async ({ page, browser }) => {
@@ -13,7 +13,7 @@ test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
 
     // 2. Admin Login
     await page.goto(apexUrl('/admin'));
-    await page.getByPlaceholder('admin@shaadilink.in').fill(ADMIN_EMAIL);
+    await page.getByPlaceholder('tushar7323@gmail.com').fill(ADMIN_EMAIL);
     await page.locator('input[type="password"]').fill(ADMIN_PASS);
     await page.getByRole('button', { name: /Sign In to Admin Portal/i }).click();
     await expect(page.getByText('ShaadiLink Admin Console')).toBeVisible();
