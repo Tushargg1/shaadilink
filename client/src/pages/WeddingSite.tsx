@@ -386,6 +386,41 @@ export function WeddingSite({
     }
   }
 
+  const isCoupleOrAdmin = Boolean(data.auth.coupleUser || data.auth.platformUser);
+
+  if (tenant.status === 'PENDING' && !isCoupleOrAdmin) {
+    return (
+      <div className="min-h-screen bg-[#FAF7F2] px-6 py-16 flex items-center justify-center">
+        <div className="mx-auto max-w-md rounded-3xl border border-[#E5DDD0] bg-white p-8 text-center shadow-sm space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-800">
+            <Crown className="h-6 w-6" />
+          </div>
+          <div className="text-xs font-semibold uppercase tracking-widest text-amber-800">
+            Pending Admin Approval
+          </div>
+          <h1 className="text-2xl font-bold text-stone-900 font-serif">{tenant.title}</h1>
+          <p className="text-sm text-stone-600 leading-relaxed">
+            This wedding link (<span className="font-mono text-xs">/t/{tenant.slug}</span>) is created and awaiting approval from the ShaadiLink Admin. Once approved, your invitation will be live for all guests.
+          </p>
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to={`/t/${tenant.slug}/couple/login`}
+              className="rounded-xl bg-[#6E162B] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#581022]"
+            >
+              Couple Studio Login
+            </Link>
+            <Link
+              to="/"
+              className="rounded-xl border border-stone-300 px-4 py-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+            >
+              Back to Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const groomFamily = card?.familyMembers.filter((f) => f.side === 'GROOM') ?? [];
   const brideFamily = card?.familyMembers.filter((f) => f.side === 'BRIDE') ?? [];
 

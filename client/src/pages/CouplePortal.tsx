@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import {
   ALL_FEATURE_KEYS,
+  getTemplatePriceInr,
   type FeatureKey,
   type GatingConfig,
   type TenantBootstrapResponse,
@@ -76,7 +77,12 @@ export function CouplePortal({
   const tenant = data.tenant;
   const coupleUser = data.auth.coupleUser;
 
-  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
+  const initialParams =
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const initialMode = initialParams?.get('mode') === 'register' ? 'register' : 'login';
+  const initialTheme = initialParams?.get('theme') || 'royal-palace';
+
+  const [authTab, setAuthTab] = useState<'login' | 'register'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [regGroom, setRegGroom] = useState('');
@@ -86,6 +92,7 @@ export function CouplePortal({
   const [regPassword, setRegPassword] = useState('');
   const [regDate, setRegDate] = useState('2026-12-11');
   const [regCity, setRegCity] = useState('Jaipur');
+  const [regTheme, setRegTheme] = useState(initialTheme);
   const [regNotice, setRegNotice] = useState<string | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -216,6 +223,8 @@ export function CouplePortal({
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
+      const selectedTpl = TEMPLATES_DATA.find((t) => t.slug === regTheme);
+      const planPriceInr = getTemplatePriceInr(selectedTpl?.category, regTheme);
       const res = await apiFetch<{ message: string; slug: string }>('/api/auth/couple/register', {
         method: 'POST',
         body: JSON.stringify({
@@ -226,17 +235,31 @@ export function CouplePortal({
           password: regPassword,
           weddingDate: regDate,
           city: regCity.trim(),
+          themePreset: regTheme,
+          planPurchased: true,
+          planPriceInr,
         }),
       });
-      setRegNotice(`${res.message} Your wedding URL will be /t/${res.slug}.`);
-      setRegPassword('');
-      setAuthTab('login');
-      setEmail(regEmail.trim());
+      window.location.href = `/t/${res.slug}/couple`;
     } catch (err) {
       setLoginError(err instanceof ApiClientError ? err.message : 'Registration failed');
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handlePurchasePlan(themeSlug: string) {
+    setError(null);
+    setMessage(null);
+    const tpl = TEMPLATES_DATA.find((t) => t.slug === themeSlug);
+    const planPriceInr = getTemplatePriceInr(tpl?.category, themeSlug);
+    await apiFetch('/api/couple/purchase-plan', {
+      method: 'POST',
+      body: JSON.stringify({ themePreset: themeSlug, planPriceInr }),
+    });
+    setMessage(`Complete Wedding Plan purchased (₹${planPriceInr.toLocaleString('en-IN')})! Your link will go live once Admin approves.`);
+    await onAuthChange();
+    await loadAll();
   }
 
   async function handleUploadDetailImage(
@@ -589,8 +612,22 @@ export function CouplePortal({
           ) : (
             <form onSubmit={handleRegister} className="mt-5 space-y-3.5">
               <p className="text-xs text-stone-600">
-                Submit your couple details for Admin approval. Once approved, you can log in, pick any of our 236+ templates, and customize all names, images, venue, date, time, and location pin.
+                Create your couple account and buy the Complete Wedding Plan (₹999–₹3,999 depending on template). You can customize your template &amp; details right away; your public wedding link goes live once approved by Admin.
               </p>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Selected Template &amp; Plan Price</label>
+                <select
+                  value={regTheme}
+                  onChange={(e) => setRegTheme(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                >
+                  {TEMPLATES_DATA.filter((t) => !hiddenSlugs.has(t.slug)).map((t) => (
+                    <option key={t.slug} value={t.slug}>
+                      {t.name} — ₹{getTemplatePriceInr(t.category, t.slug).toLocaleString('en-IN')}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-medium text-stone-700">Groom Name</label>
@@ -634,7 +671,12 @@ export function CouplePortal({
                 disabled={submitting}
                 className="w-full rounded-lg bg-rose-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800"
               >
-                {submitting ? 'Submitting...' : 'Request Admin Approval'}
+                {submitting
+                  ? 'Activating Couple Studio...'
+                  : `Create Account & Buy Plan (₹${getTemplatePriceInr(
+                      TEMPLATES_DATA.find((t) => t.slug === regTheme)?.category,
+                      regTheme,
+                    ).toLocaleString('en-IN')})`}
               </button>
             </form>
           )}
@@ -670,12 +712,14 @@ export function CouplePortal({
             >
               Gate Scanner
             </Link>
-            <Link
-              to={toTenantHref('/')}
+            <a
+              href={toTenantHref('/')}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
             >
-              Public Card <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
+              {tenant.status === 'PENDING' ? 'Preview Draft' : 'Public Card'} <ExternalLink className="h-3.5 w-3.5" />
+            </a>
             <button
               onClick={handleLogout}
               className="inline-flex items-center gap-1 rounded-lg bg-stone-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-stone-800"
@@ -717,6 +761,56 @@ export function CouplePortal({
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-6 py-8">
+        {/* Link Approval & Complete Plan Banner */}
+        <div
+          className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 ${
+            tenant.status === 'PENDING'
+              ? 'border-amber-300 bg-amber-50 text-amber-950'
+              : 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
+          }`}
+        >
+          <div className="space-y-0.5">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
+              <span>
+                {tenant.status === 'PENDING'
+                  ? `Public Link Pending Admin Approval (/t/${tenant.slug})`
+                  : `Wedding Link Approved & Live (/t/${tenant.slug})`}
+              </span>
+              {tenant.planPurchased ? (
+                <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                  Plan Purchased · ₹{(tenant.planPriceInr ?? 1999).toLocaleString('en-IN')}
+                </span>
+              ) : (
+                <span className="rounded-full bg-rose-900 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                  Plan Not Purchased Yet
+                </span>
+              )}
+            </div>
+            <p className="text-xs opacity-85">
+              {tenant.status === 'PENDING'
+                ? 'You can choose your template, buy the Complete Plan, and fill in all names, images, venue, date, time & location now. Your public invitation link will unlock for guests once the Admin approves it.'
+                : 'Your invitation link is approved and live for guests.'}
+            </p>
+          </div>
+          {!tenant.planPurchased && (
+            <button
+              type="button"
+              onClick={() => {
+                const tplSlug = details?.theme_preset || tenant.themePreset || 'royal-palace';
+                void handlePurchasePlan(tplSlug);
+              }}
+              className="rounded-xl bg-rose-900 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800 shadow-sm"
+            >
+              Buy Complete Plan (₹
+              {getTemplatePriceInr(
+                TEMPLATES_DATA.find((t) => t.slug === (details?.theme_preset || tenant.themePreset))?.category,
+                details?.theme_preset || tenant.themePreset,
+              ).toLocaleString('en-IN')}
+              )
+            </button>
+          )}
+        </div>
+
         {message && (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             {message}
@@ -798,7 +892,12 @@ export function CouplePortal({
                       </div>
                       <div className="p-2">
                         <div className="truncate text-xs font-semibold text-stone-900">{tpl.name}</div>
-                        <div className="truncate text-[10px] text-stone-500">{tpl.categoryLabel}</div>
+                        <div className="mt-0.5 flex items-center justify-between gap-1 text-[10px]">
+                          <span className="truncate text-stone-500">{tpl.categoryLabel}</span>
+                          <span className="shrink-0 font-bold text-rose-900">
+                            ₹{getTemplatePriceInr(tpl.category, tpl.slug).toLocaleString('en-IN')}
+                          </span>
+                        </div>
                       </div>
                     </button>
                   );

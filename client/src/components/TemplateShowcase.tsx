@@ -11,6 +11,7 @@ import { THE_DIGITAL_YES_ITEMS } from '../lib/theDigitalYesCatalog';
 import { MISSING_PIECE_ITEMS } from '../lib/missingPieceCatalog';
 import { ZAREQIA_ITEMS } from '../lib/zareqiaCatalog';
 import { AIKA_BOOK_ITEMS } from '../lib/aikaCatalog';
+import { getTemplatePriceInr } from '@shared/types';
 
 export interface TemplateItem {
   slug: string;
@@ -856,9 +857,14 @@ export function TemplateShowcase() {
 
                   {/* Template Info */}
                   <div className="mt-4 space-y-2">
-                    <span className="inline-block rounded-full bg-[#F5EFE6] px-2.5 py-0.5 text-[11px] font-semibold text-[#6E162B]">
-                      {t.categoryLabel}
-                    </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-block rounded-full bg-[#F5EFE6] px-2.5 py-0.5 text-[11px] font-semibold text-[#6E162B]">
+                        {t.categoryLabel}
+                      </span>
+                      <span className="text-xs font-bold tabular-nums text-[#6E162B]">
+                        ₹{getTemplatePriceInr(t.category, t.slug).toLocaleString('en-IN')}
+                      </span>
+                    </div>
 
                     <h3 className="font-editorial text-2xl font-semibold tracking-tight text-[#1E1614]">
                       {t.name}
@@ -890,10 +896,18 @@ export function TemplateShowcase() {
                     <ExternalLink className="h-3 w-3" />
                   </a>
 
+                  <a
+                    href={`/couple?mode=register&theme=${t.slug}`}
+                    className="flex items-center justify-center gap-1 rounded-xl border border-[#6E162B]/35 bg-[#FBF8F3] px-3 py-2.5 text-xs font-semibold text-[#6E162B] transition-colors hover:bg-[#6E162B] hover:text-white"
+                    title="Login and buy this template plan"
+                  >
+                    Buy ₹{getTemplatePriceInr(t.category, t.slug).toLocaleString('en-IN')}
+                  </a>
+
                   <button
                     type="button"
                     onClick={() => handleCopyLink(t.slug)}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[#D8CFC2] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#4A3F3B] transition-colors hover:bg-[#FBF8F3] hover:border-[#B88A44]"
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[#D8CFC2] bg-white px-3 py-2.5 text-xs font-semibold text-[#4A3F3B] transition-colors hover:bg-[#FBF8F3] hover:border-[#B88A44]"
                     title="Copy direct link"
                   >
                     {copiedSlug === t.slug ? (

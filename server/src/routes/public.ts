@@ -31,6 +31,13 @@ export function createPublicRouter(db: DatabaseSync): Router {
   router.get('/card', requireSectionAccess('invitationCard'), (req, res) => {
     if (!req.tenantCtx) { res.status(404).json({ error: 'WEDDING_NOT_FOUND' }); return; }
     const { tenant, features, gatingConfig } = req.tenantCtx;
+    if (tenant.status !== 'ACTIVE' && !req.auth?.coupleUser && !req.auth?.platformUser) {
+      res.status(403).json({
+        error: tenant.status === 'PENDING' ? 'PENDING_APPROVAL' : 'TENANT_SUSPENDED',
+        message: 'This wedding link is pending admin approval before going live.',
+      });
+      return;
+    }
     const tid = tenant.id;
 
     const extraFestivalsEnabled = features.extra_festivals?.effectiveEnabled ?? true;

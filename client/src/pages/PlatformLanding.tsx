@@ -219,15 +219,23 @@ export function PlatformLanding() {
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DDD0] pt-6">
               <span className="text-xs text-[#5C4E49]">
-                One-time payment per wedding · All features unlocked
+                One-time payment per wedding · Link goes live once admin approves
               </span>
-              <a
-                href="#templates"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#6E162B] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#FBF8F3] hover:bg-[#581022] transition-colors"
-              >
-                <span>Choose Your Template</span>
-                <ArrowRight className="h-4 w-4" />
-              </a>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href="#templates"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8CFC2] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#6E162B] hover:border-[#B88A44] transition-colors"
+                >
+                  <span>Browse Templates</span>
+                </a>
+                <Link
+                  to="/couple?mode=register"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#6E162B] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#FBF8F3] hover:bg-[#581022] transition-colors"
+                >
+                  <span>Login &amp; Buy Plan</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
           </div>
         </section>

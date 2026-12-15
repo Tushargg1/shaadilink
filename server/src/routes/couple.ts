@@ -208,6 +208,30 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     res.json({ ok: true });
   });
 
+  // ── Purchase Complete Wedding Plan (₹999 - ₹3,999 depending on template) ─────
+  const purchasePlanSchema = z.object({
+    themePreset: z.string().min(1).max(120),
+    planPriceInr: z.number().int().min(999).max(3999),
+  });
+
+  router.post('/purchase-plan', requireGroomOrBride, (req, res) => {
+    const parsed = purchasePlanSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const tid = req.tenantCtx!.tenant.id;
+    const now = new Date().toISOString();
+    db.prepare(`
+      UPDATE tenants
+      SET theme_preset=?, plan_purchased=1, plan_price_inr=?, plan_purchased_at=?, updated_at=?
+      WHERE id=?
+    `).run(parsed.data.themePreset, parsed.data.planPriceInr, now, now, tid);
+    res.json({
+      ok: true,
+      planPurchased: true,
+      planPriceInr: parsed.data.planPriceInr,
+      status: req.tenantCtx!.tenant.status,
+    });
+  });
+
   // ── Events ───────────────────────────────────────────────────────────────────
   router.get('/events', (req, res) => {
     const rows = db.prepare(`SELECT * FROM events WHERE tenant_id=? ORDER BY sort_order, event_date, start_time`).all(req.tenantCtx!.tenant.id);

@@ -54,6 +54,8 @@ interface TenantRow {
   plan_name: string;
   plan_slug: string;
   theme_preset?: string;
+  plan_purchased?: number;
+  plan_price_inr?: number;
   status: 'PENDING' | 'ACTIVE' | 'SUSPENDED';
   admin_feature_overrides_json: string;
   couple_feature_toggles_json: string;
@@ -499,9 +501,20 @@ export function AdminPortal({
                     className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-white p-4"
                   >
                     <div>
-                      <div className="font-semibold text-stone-900">{t.title}</div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-stone-900">{t.title}</span>
+                        {t.plan_purchased === 1 ? (
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                            Plan Purchased (₹{(t.plan_price_inr ?? 1999).toLocaleString('en-IN')})
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-600">
+                            Plan Selected
+                          </span>
+                        )}
+                      </div>
                       <div className="text-xs text-stone-500">
-                        {t.groom_name} &amp; {t.bride_name} • {t.slug}.wedding.com • {t.city || 'India'}
+                        {t.groom_name} &amp; {t.bride_name} • /t/{t.slug} • Template: {t.theme_preset || 'ROYAL_MAROON'}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -510,7 +523,7 @@ export function AdminPortal({
                         onClick={() => handleSetStatus(t, 'ACTIVE')}
                         className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
                       >
-                        Approve Couple
+                        Approve Link
                       </button>
                       <button
                         type="button"

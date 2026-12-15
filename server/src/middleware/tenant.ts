@@ -78,6 +78,9 @@ interface TenantJoinRow {
   t_bride_bio: string;
   t_bride_photo_media_id: string | null;
   t_plan_id: string;
+  t_plan_purchased?: number;
+  t_plan_price_inr?: number;
+  t_plan_purchased_at?: string | null;
   t_admin_feature_overrides_json: string;
   t_couple_feature_toggles_json: string;
   t_gating_config_json: string;
@@ -264,6 +267,9 @@ function mapTenantJoinRow(row: TenantJoinRow): {
     brideBio: row.t_bride_bio,
     bridePhotoMediaId: row.t_bride_photo_media_id,
     planId: row.t_plan_id,
+    planPurchased: row.t_plan_purchased === 1,
+    planPriceInr: row.t_plan_price_inr ?? 999,
+    planPurchasedAt: row.t_plan_purchased_at ?? null,
     adminFeatureOverrides: adminOverrides,
     coupleFeatureToggles: coupleToggles,
     gatingConfig,
@@ -305,6 +311,8 @@ export function toPublicTenantSummary(tenant: TenantDto): PublicTenantSummary {
     groomPhotoMediaId: tenant.groomPhotoMediaId,
     brideBio: tenant.brideBio,
     bridePhotoMediaId: tenant.bridePhotoMediaId,
+    planPurchased: tenant.planPurchased ?? false,
+    planPriceInr: tenant.planPriceInr ?? 999,
     status: tenant.status,
   };
 }
@@ -341,6 +349,9 @@ export function resolveTenant(db: DatabaseSync) {
       t.bride_bio AS t_bride_bio,
       t.bride_photo_media_id AS t_bride_photo_media_id,
       t.plan_id AS t_plan_id,
+      t.plan_purchased AS t_plan_purchased,
+      t.plan_price_inr AS t_plan_price_inr,
+      t.plan_purchased_at AS t_plan_purchased_at,
       t.admin_feature_overrides_json AS t_admin_feature_overrides_json,
       t.couple_feature_toggles_json AS t_couple_feature_toggles_json,
       t.gating_config_json AS t_gating_config_json,
@@ -504,19 +515,34 @@ export function resolveTenant(db: DatabaseSync) {
       rewrittenPathname === '/admin' ||
       rewrittenPathname.startsWith('/admin/');
 
+    const isPendingCoupleStudioRoute =
+      rewrittenPathname === '/couple' ||
+      rewrittenPathname.startsWith('/couple/') ||
+      rewrittenPathname === '/api/couple' ||
+      rewrittenPathname.startsWith('/api/couple/') ||
+      rewrittenPathname.startsWith('/api/auth/couple/') ||
+      rewrittenPathname === '/api/auth/logout' ||
+      rewrittenPathname === '/api/auth/me' ||
+      rewrittenPathname === '/api/tenant/bootstrap' ||
+      rewrittenPathname === '/api/public/card' ||
+      rewrittenPathname.startsWith('/uploads/') ||
+      !isApi;
+
     if (row.t_status !== 'ACTIVE' && !isAdminExemptRoute) {
       const isPending = row.t_status === 'PENDING';
-      sendErrorResponse(
-        res,
-        isApi,
-        403,
-        isPending ? 'PENDING_APPROVAL' : 'TENANT_SUSPENDED',
-        isPending
-          ? `Wedding site "${resolvedSlug}" is pending admin approval. Once approved, you can log in to choose your template and fill in all details.`
-          : `Wedding site "${resolvedSlug}" is currently suspended`,
-        { slug: resolvedSlug, status: row.t_status },
-      );
-      return;
+      if (!(isPending && isPendingCoupleStudioRoute)) {
+        sendErrorResponse(
+          res,
+          isApi,
+          403,
+          isPending ? 'PENDING_APPROVAL' : 'TENANT_SUSPENDED',
+          isPending
+            ? `Wedding link "/t/${resolvedSlug}" is pending admin approval.`
+            : `Wedding site "${resolvedSlug}" is currently suspended`,
+          { slug: resolvedSlug, status: row.t_status },
+        );
+        return;
+      }
     }
 
     const mapped = mapTenantJoinRow(row);

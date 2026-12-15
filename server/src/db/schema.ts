@@ -49,6 +49,9 @@ export function applySchema(db: DatabaseSync): void {
       bride_bio TEXT NOT NULL DEFAULT '',
       bride_photo_media_id TEXT REFERENCES media_assets(id) ON DELETE SET NULL,
       plan_id TEXT NOT NULL REFERENCES subscription_plans(id) ON DELETE RESTRICT,
+      plan_purchased INTEGER NOT NULL DEFAULT 0 CHECK (plan_purchased IN (0, 1)),
+      plan_price_inr INTEGER NOT NULL DEFAULT 999,
+      plan_purchased_at TEXT,
       admin_feature_overrides_json TEXT NOT NULL DEFAULT '{}',
       couple_feature_toggles_json TEXT NOT NULL DEFAULT '{}',
       gating_config_json TEXT NOT NULL DEFAULT '${DEFAULT_GATING_JSON}',
@@ -273,6 +276,9 @@ export function applySchema(db: DatabaseSync): void {
     ['hero_image_url', "TEXT NOT NULL DEFAULT ''"],
     ['groom_image_url', "TEXT NOT NULL DEFAULT ''"],
     ['bride_image_url', "TEXT NOT NULL DEFAULT ''"],
+    ['plan_purchased', 'INTEGER NOT NULL DEFAULT 0'],
+    ['plan_price_inr', 'INTEGER NOT NULL DEFAULT 999'],
+    ['plan_purchased_at', 'TEXT'],
   ];
   for (const [colName, colDef] of extraCols) {
     if (!colSet.has(colName)) {

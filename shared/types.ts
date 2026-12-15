@@ -144,6 +144,9 @@ export interface TenantDto {
   brideBio: string;
   bridePhotoMediaId: string | null;
   planId: string;
+  planPurchased?: boolean;
+  planPriceInr?: number;
+  planPurchasedAt?: string | null;
   adminFeatureOverrides: FeatureOverrideMap;
   coupleFeatureToggles: FeatureToggleMap;
   gatingConfig: GatingConfig;
@@ -181,7 +184,24 @@ export interface PublicTenantSummary {
   groomPhotoMediaId: string | null;
   brideBio: string;
   bridePhotoMediaId: string | null;
+  planPurchased?: boolean;
+  planPriceInr?: number;
   status: TenantStatus;
+}
+
+export function getTemplatePriceInr(category?: string, slug?: string): number {
+  const cat = (category || '').toLowerCase();
+  const s = (slug || '').toLowerCase();
+  if (cat === 'traditional' || s === 'royal-palace' || s === 'lotus-palace' || cat === 'missingpiece') {
+    return 3999;
+  }
+  if (cat.startsWith('onthelist') || cat === 'zareqia') {
+    return 2999;
+  }
+  if (cat === 'aika-book' || cat === 'webgency' || cat === 'modern') {
+    return 1999;
+  }
+  return 999;
 }
 
 export interface AuthUserDto {

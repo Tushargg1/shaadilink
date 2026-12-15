@@ -27,6 +27,9 @@ const coupleRegisterSchema = z.object({
   password: z.string().min(6).max(100),
   weddingDate: z.string().optional().default(''),
   city: z.string().optional().default(''),
+  themePreset: z.string().min(1).max(120).optional().default('ROYAL_MAROON'),
+  planPurchased: z.boolean().optional().default(true),
+  planPriceInr: z.number().int().min(999).max(3999).optional().default(1999),
 });
 
 const loginBodySchema = z.object({
@@ -145,16 +148,19 @@ export function createAuthRouter(db: DatabaseSync): Router {
     const title = `${d.groomName} & ${d.brideName} — Shubh Vivah`;
     const hashtag = `#${d.groomName.split(/\s+/)[0]}Ki${d.brideName.split(/\s+/)[0]}`;
 
+    const purchasedAt = d.planPurchased ? now : null;
     db.prepare(`
       INSERT INTO tenants (
         id, slug, title, groom_name, bride_name, wedding_date, city,
         theme_preset, reveal_style, music_enabled, music_url,
         hashtag, blessing_text, hero_subtitle, story_text,
-        groom_bio, bride_bio, plan_id, status, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, 'ROYAL_MAROON', 'CURTAIN', 0, NULL, ?, '', '', '', '', '', ?, 'PENDING', ?, ?)
+        groom_bio, bride_bio, plan_id, plan_purchased, plan_price_inr, plan_purchased_at,
+        status, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'CURTAIN', 0, NULL, ?, '', '', '', '', '', ?, ?, ?, ?, 'PENDING', ?, ?)
     `).run(
       tenantId, d.slug, title, d.groomName, d.brideName, d.weddingDate, d.city,
-      hashtag, defaultPlan.id, now, now
+      d.themePreset || 'ROYAL_MAROON', hashtag, defaultPlan.id,
+      d.planPurchased ? 1 : 0, d.planPriceInr ?? 1999, purchasedAt, now, now
     );
 
     db.prepare(`
@@ -162,11 +168,28 @@ export function createAuthRouter(db: DatabaseSync): Router {
       VALUES (?, ?, ?, ?, 'GROOM', ?, 1, ?)
     `).run(userId, tenantId, d.email, d.groomName, hashPassword(d.password), now);
 
+    const { rawToken, ttlMs } = createSession(db, {
+      scope: 'COUPLE',
+      tenantId,
+      userId,
+      guestId: null,
+      role: 'GROOM',
+    });
+
+    res.cookie(
+      COUPLE_COOKIE_NAME,
+      rawToken,
+      buildSessionCookieOptions(req, ttlMs),
+    );
+
     res.status(201).json({
       ok: true,
       slug: d.slug,
+      tenantSlug: d.slug,
       status: 'PENDING',
-      message: 'Registration submitted! Once approved by the admin, you can log in, choose your template, and fill in all wedding details.',
+      planPurchased: d.planPurchased,
+      planPriceInr: d.planPriceInr,
+      message: 'Account created and plan confirmed! Customize your template and details now — your public wedding link will go live once approved by the admin.',
     });
   });
 
@@ -182,6 +205,7 @@ export function createAuthRouter(db: DatabaseSync): Router {
 
     let tenantId = req.tenantCtx?.tenant.id ?? null;
     let tenantSlug = req.tenantCtx?.tenant.slug ?? null;
+    let tenantStatus = req.tenantCtx?.tenant.status ?? null;
     let row: UserAuthRow | undefined;
 
     if (tenantId) {
@@ -198,13 +222,6 @@ export function createAuthRouter(db: DatabaseSync): Router {
       `).get(parsed.data.email) as (UserAuthRow & { t_slug: string; t_status: string }) | undefined;
 
       if (globalRow) {
-        if (globalRow.t_status === 'PENDING') {
-          res.status(403).json({
-            error: 'PENDING_APPROVAL',
-            message: 'Your couple account is pending admin approval. Once approved, you can log in, choose your template, and fill in all details.',
-          });
-          return;
-        }
         if (globalRow.t_status === 'SUSPENDED') {
           res.status(403).json({
             error: 'TENANT_SUSPENDED',
@@ -215,6 +232,7 @@ export function createAuthRouter(db: DatabaseSync): Router {
         row = globalRow;
         tenantId = globalRow.tenant_id;
         tenantSlug = globalRow.t_slug;
+        tenantStatus = globalRow.t_status as any;
       }
     }
 
@@ -242,7 +260,7 @@ export function createAuthRouter(db: DatabaseSync): Router {
       buildSessionCookieOptions(req, ttlMs),
     );
 
-    res.json({ user: mapUserRowToDto(row), tenantSlug });
+    res.json({ user: mapUserRowToDto(row), tenantSlug, tenantStatus });
   });
 
   router.post('/auth/logout', (req, res) => {
