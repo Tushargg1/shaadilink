@@ -61,9 +61,13 @@ export default function App() {
     void loadBootstrap();
   }, [loadBootstrap]);
 
-  if (loading && !bootstrap && !errorState) {
+  const isSyncingTenantSwitch =
+    (pathSlug && bootstrap?.tenant?.slug !== pathSlug) ||
+    (!pathSlug && bootstrap?.mode === 'TENANT' && location.pathname.startsWith('/admin'));
+
+  if ((loading || isSyncingTenantSwitch) && !errorState) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-50 text-sm text-stone-600">
+      <div className="flex min-h-screen items-center justify-center bg-[#FBF8F3] text-sm text-stone-600">
         Loading ShaadiLink...
       </div>
     );

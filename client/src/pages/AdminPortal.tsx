@@ -53,6 +53,7 @@ interface TenantRow {
   plan_id: string;
   plan_name: string;
   plan_slug: string;
+  theme_preset?: string;
   status: 'PENDING' | 'ACTIVE' | 'SUSPENDED';
   admin_feature_overrides_json: string;
   couple_feature_toggles_json: string;
@@ -291,6 +292,15 @@ export function AdminPortal({
     await apiFetch(`/api/admin/tenants/${tenant.id}`, { method: 'DELETE' });
     setFeedback(`Deleted wedding site ${tenant.slug}`);
     if (selectedTenantId === tenant.id) setSelectedTenantId(null);
+    await loadAdminData();
+  }
+
+  async function handleTenantThemeChange(tenantId: string, themePreset: string) {
+    await apiFetch(`/api/admin/tenants/${tenantId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ themePreset }),
+    });
+    setFeedback(`Updated site template to ${themePreset}`);
     await loadAdminData();
   }
 
@@ -782,17 +792,26 @@ export function AdminPortal({
                     {t.status}
                   </span>
                 </div>
-                <div className="mt-3 flex items-center justify-between text-xs">
-                  <span className="rounded bg-amber-100 px-2 py-0.5 font-medium text-amber-900">
-                    {t.plan_name}
-                  </span>
-                  <Link
-                    to={`/t/${t.slug}`}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded bg-amber-100 px-2 py-0.5 font-medium text-amber-900">
+                      {t.plan_name}
+                    </span>
+                    <span className="rounded bg-stone-100 px-2 py-0.5 font-medium text-stone-700">
+                      {TEMPLATES_DATA.find((tpl) => tpl.slug === t.theme_preset)?.name ||
+                        t.theme_preset ||
+                        'ROYAL_MAROON'}
+                    </span>
+                  </div>
+                  <a
+                    href={`/t/${t.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex items-center gap-1 font-medium text-rose-800 hover:underline"
                   >
                     Open Site <ExternalLink className="h-3 w-3" />
-                  </Link>
+                  </a>
                 </div>
               </div>
             ))}
@@ -806,10 +825,26 @@ export function AdminPortal({
                     <div>
                       <h2 className="text-xl font-bold text-stone-900">{selectedTenant.title}</h2>
                       <p className="text-sm text-stone-500">
-                        {selectedTenant.groom_name} &amp; {selectedTenant.bride_name} • {selectedTenant.slug}.wedding.com
+                        {selectedTenant.groom_name} &amp; {selectedTenant.bride_name} •{' '}
+                        <a
+                          href={`/t/${selectedTenant.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-rose-800 hover:underline"
+                        >
+                          /t/{selectedTenant.slug} ↗
+                        </a>
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={`/t/${selectedTenant.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg bg-rose-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-rose-800"
+                      >
+                        Open Live Site <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
                       <select
                         aria-label="Subscription Plan"
                         value={selectedTenant.plan_id}
@@ -835,6 +870,56 @@ export function AdminPortal({
                       </button>
                     </div>
                   </div>
+
+                  {/* Picked Template Display & Selector */}
+                  {(() => {
+                    const activeTplSlug = selectedTenant.theme_preset || 'ROYAL_MAROON';
+                    const matchedTpl = TEMPLATES_DATA.find((tpl) => tpl.slug === activeTplSlug);
+                    return (
+                      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-stone-50/70 p-3.5">
+                        <div className="flex items-center gap-3">
+                          {matchedTpl ? (
+                            <img
+                              src={matchedTpl.screen1}
+                              alt={matchedTpl.name}
+                              className="h-14 w-10 rounded-lg object-cover border border-stone-200"
+                            />
+                          ) : (
+                            <div className="flex h-14 w-10 items-center justify-center rounded-lg border border-stone-200 bg-rose-900 text-xs font-bold text-amber-200">
+                              <Crown className="h-4 w-4" />
+                            </div>
+                          )}
+                          <div>
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+                              Picked Template / Theme
+                            </div>
+                            <div className="text-sm font-bold text-stone-900">
+                              {matchedTpl ? matchedTpl.name : activeTplSlug}
+                            </div>
+                            <div className="text-xs text-stone-500">
+                              Slug: <span className="font-mono">{activeTplSlug}</span>
+                              {matchedTpl ? ` • ${matchedTpl.categoryLabel}` : ''}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <select
+                            aria-label="Picked Template"
+                            value={activeTplSlug}
+                            onChange={(e) => handleTenantThemeChange(selectedTenant.id, e.target.value)}
+                            className="max-w-[220px] rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-800"
+                          >
+                            <option value="ROYAL_MAROON">Classic Preset (ROYAL_MAROON)</option>
+                            {TEMPLATES_DATA.filter((t) => templateStatuses[t.slug] !== 'DELETED').map((t) => (
+                              <option key={t.slug} value={t.slug}>
+                                {t.name} ({t.slug})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   <div>
                     <h3 className="flex items-center gap-2 text-sm font-semibold text-stone-800">
