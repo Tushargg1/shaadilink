@@ -63,9 +63,14 @@ export function createPublicRouter(db: DatabaseSync): Router {
       : [];
 
     const preweddingEnabled = features.prewedding_gallery?.effectiveEnabled ?? false;
-    const preweddingPhotos = preweddingEnabled
-      ? db.prepare(`SELECT id, storage_key, caption, sort_order, created_at FROM media_assets WHERE tenant_id=? AND bucket='PREWEDDING' ORDER BY sort_order, created_at`).all(tid)
-      : [];
+    const preweddingOpen =
+      !features.guest_gating?.effectiveEnabled ||
+      !gatingConfig.preweddingGallery ||
+      Boolean(req.auth?.guest || req.auth?.coupleUser || req.auth?.platformUser);
+    const preweddingPhotos =
+      preweddingEnabled && preweddingOpen
+        ? db.prepare(`SELECT id, storage_key, caption, sort_order, created_at FROM media_assets WHERE tenant_id=? AND bucket='PREWEDDING' AND approval_status='APPROVED' ORDER BY sort_order, created_at`).all(tid)
+        : [];
 
     res.json({
       tenant: {

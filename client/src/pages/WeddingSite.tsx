@@ -207,6 +207,7 @@ export function WeddingSite({
       } catch (err) {
         if (err instanceof ApiClientError && (err.status === 401 || err.status === 403)) {
           setMainGalleryLocked(true);
+          setMainPhotos([]);
         }
       }
     }
@@ -220,6 +221,8 @@ export function WeddingSite({
       } catch (err) {
         if (err instanceof ApiClientError && (err.status === 401 || err.status === 403)) {
           setVisitorGalleryLocked(true);
+          setVisitorPhotos([]);
+          setMyPendingPhotos([]);
         }
       }
     }
@@ -507,6 +510,13 @@ export function WeddingSite({
     isZareqiaTheme ||
     isAikaBookTheme;
 
+  const preweddingLocked = Boolean(
+    data.features?.guest_gating?.effectiveEnabled &&
+      gating.preweddingGallery &&
+      !guest &&
+      !coupleUser,
+  );
+
   const sharedExtensionProps = {
     data,
     card: card as any,
@@ -515,6 +525,7 @@ export function WeddingSite({
     brideName: displayBride,
     cardLocked,
     liveLocked,
+    preweddingLocked,
     mainGalleryLocked,
     visitorGalleryLocked,
     liveUpdates,
@@ -1120,7 +1131,7 @@ export function WeddingSite({
             )}
 
             {/* PRE-WEDDING PHOTOS WITH LIGHTBOX */}
-            {card?.features.preweddingGallery && card.preweddingPhotos.length > 0 && (
+            {card?.features.preweddingGallery && (preweddingLocked || card.preweddingPhotos.length > 0) && (
               <section id="prewedding" className="space-y-5">
                 <div className="text-center">
                   <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
@@ -1130,24 +1141,31 @@ export function WeddingSite({
                     Pre-Wedding Moments
                   </h2>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-                  {card.preweddingPhotos.map((p) => (
-                    <div
-                      key={p.id}
-                      onClick={() => setLightboxImg({ url: p.url, caption: p.caption })}
-                      className="group cursor-pointer overflow-hidden rounded-2xl border border-amber-400/30 bg-black/60 backdrop-blur-md shadow-2xl transition-transform hover:scale-[1.02]"
-                    >
-                      <img
-                        src={p.url}
-                        alt={p.caption || 'Pre-wedding'}
-                        className="h-56 w-full object-cover transition-transform group-hover:scale-105 duration-300"
-                      />
-                      {p.caption && (
-                        <div className="p-3 text-xs text-amber-200 font-medium">{p.caption}</div>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                {preweddingLocked ? (
+                  <div className="rounded-2xl border border-amber-400/30 bg-black/75 p-6 text-center text-sm text-stone-300">
+                    <Lock className="mx-auto mb-2 h-5 w-5 text-amber-300" />
+                    Log in with your name &amp; phone number below to view the Pre-Wedding Shoot photos.
+                  </div>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+                    {card.preweddingPhotos.map((p) => (
+                      <div
+                        key={p.id}
+                        onClick={() => setLightboxImg({ url: p.url, caption: p.caption })}
+                        className="group cursor-pointer overflow-hidden rounded-2xl border border-amber-400/30 bg-black/60 backdrop-blur-md shadow-2xl transition-transform hover:scale-[1.02]"
+                      >
+                        <img
+                          src={p.url}
+                          alt={p.caption || 'Pre-wedding'}
+                          className="h-56 w-full object-cover transition-transform group-hover:scale-105 duration-300"
+                        />
+                        {p.caption && (
+                          <div className="p-3 text-xs text-amber-200 font-medium">{p.caption}</div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </section>
             )}
           </>

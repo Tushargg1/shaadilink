@@ -91,6 +91,10 @@ export function parseGatingConfig(
       typeof obj.liveUpdates === 'boolean'
         ? obj.liveUpdates
         : DEFAULT_GATING_CONFIG.liveUpdates,
+    preweddingGallery:
+      typeof obj.preweddingGallery === 'boolean'
+        ? obj.preweddingGallery
+        : DEFAULT_GATING_CONFIG.preweddingGallery,
     mainGallery:
       typeof obj.mainGallery === 'boolean'
         ? obj.mainGallery

@@ -310,22 +310,25 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
     });
   });
 
-  router.post('/gallery/visitor/upload', requireFeature('visitor_gallery'), requireSectionAccess('visitorUpload'), requireGuest, upload.single('file'), (req: any, res) => {
+  router.post('/gallery/visitor/upload', requireFeature('visitor_gallery'), requireSectionAccess('visitorUpload'), upload.single('file'), (req: any, res) => {
     if (!req.file) { res.status(400).json({ error: 'NO_FILE' }); return; }
     const tid = req.tenantCtx!.tenant.id;
-    const guest = req.auth!.guest!;
+    const guest = req.auth?.guest;
+    const coupleUser = req.auth?.coupleUser;
+    const uploaderName = guest?.fullName || coupleUser?.name || (typeof req.body?.uploaderName === 'string' && req.body.uploaderName.trim()) || 'Guest Visitor';
+    const uploaderRole = coupleUser ? coupleUser.role : 'GUEST';
     const id = `media_${crypto.randomUUID().replace(/-/g, '')}`;
     const now = new Date().toISOString();
     db.prepare(`
       INSERT INTO media_assets (id,tenant_id,bucket,storage_key,original_filename,mime_type,size_bytes,caption,event_tag,uploaded_by_role,uploaded_by_guest_id,uploaded_by_name,approval_status,sort_order,created_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-    `).run(id, tid, 'VISITOR_GALLERY', req.file.filename, req.file.originalname, req.file.mimetype, req.file.size, req.body?.caption || '', req.body?.eventTag || '', 'GUEST', guest.id, guest.fullName, 'PENDING', 0, now);
+    `).run(id, tid, 'VISITOR_GALLERY', req.file.filename, req.file.originalname, req.file.mimetype, req.file.size, req.body?.caption || '', req.body?.eventTag || '', uploaderRole, guest?.id ?? null, uploaderName, 'PENDING', 0, now);
     res.status(201).json({
       id,
       storageKey: req.file.filename,
       url: `/uploads/${req.file.filename}`,
       caption: req.body?.caption || '',
-      uploaded_by_name: guest.fullName,
+      uploaded_by_name: uploaderName,
       approvalStatus: 'PENDING',
       message: 'Photo uploaded and sent for couple approval! It will appear in the gallery once approved.',
     });

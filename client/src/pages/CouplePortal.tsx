@@ -61,6 +61,7 @@ const FEATURE_LABELS: Record<FeatureKey, string> = {
 const GATING_LABELS: Record<keyof GatingConfig, string> = {
   invitationCard: 'Require Guest Login for Invitation Card',
   liveUpdates: 'Require Guest Login for Live Updates',
+  preweddingGallery: 'Require Guest Login for Pre-Wedding Photos',
   mainGallery: 'Require Guest Login for Main Wedding Gallery',
   visitorGallery: 'Require Guest Login for Visitor Gallery',
   visitorUpload: 'Require Guest Login to Upload Photos',
@@ -1562,8 +1563,68 @@ export function CouplePortal({
         {activeTab === 'photos' && (() => {
           const pendingMedia = media.filter((m) => m.approval_status === 'PENDING');
           const otherMedia = media.filter((m) => m.approval_status !== 'PENDING');
+          const gatingActive = Boolean(data.features?.guest_gating?.effectiveEnabled);
           return (
             <div className="space-y-6">
+              {/* Couple's Choice: Show Images With or Without Login */}
+              <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-lg font-bold text-stone-900">Show Images Without Login or Require Guest Login</h2>
+                    <p className="text-xs text-stone-500">
+                      Choose for each photo gallery whether guests can see images publicly without logging in or only after guest login.
+                    </p>
+                  </div>
+                  {!gatingActive && (
+                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                      Guest Verification is currently OFF in Settings (all photos are public)
+                    </span>
+                  )}
+                </div>
+                <div className="grid gap-3 md:grid-cols-2">
+                  {(
+                    [
+                      { key: 'preweddingGallery', label: 'Pre-Wedding Photos', openLabel: 'Show Without Login' },
+                      { key: 'mainGallery', label: 'Official Wedding Gallery', openLabel: 'Show Without Login' },
+                      { key: 'visitorGallery', label: 'Visitor Photo Gallery', openLabel: 'Show Without Login' },
+                      { key: 'visitorUpload', label: 'Visitor Photo Uploads', openLabel: 'Allow Without Login' },
+                    ] as const
+                  ).map((item) => {
+                    const requireLogin = Boolean(data.gatingConfig?.[item.key]);
+                    return (
+                      <div key={item.key} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 p-3 text-xs">
+                        <div>
+                          <div className="font-semibold text-stone-900">{item.label}</div>
+                          <div className="text-[11px] text-stone-500">
+                            {requireLogin ? 'Locked until guest logs in' : 'Visible publicly without login'}
+                          </div>
+                        </div>
+                        <div className="inline-flex rounded-lg border border-stone-200 bg-stone-50 p-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleGating(item.key, false)}
+                            className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                              !requireLogin ? 'bg-emerald-700 text-white shadow-sm' : 'text-stone-600 hover:text-stone-900'
+                            }`}
+                          >
+                            {item.openLabel}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleGating(item.key, true)}
+                            className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                              requireLogin ? 'bg-rose-900 text-white shadow-sm' : 'text-stone-600 hover:text-stone-900'
+                            }`}
+                          >
+                            Require Login
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Pending Guest Photo Approvals */}
               <div className="rounded-2xl border border-amber-200 bg-white p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">

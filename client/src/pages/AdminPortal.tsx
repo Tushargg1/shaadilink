@@ -85,6 +85,7 @@ const FEATURE_LABELS: Record<FeatureKey, string> = {
 const GATING_LABELS: Record<keyof GatingConfig, string> = {
   invitationCard: 'Gate Invitation Card',
   liveUpdates: 'Gate Live Updates',
+  preweddingGallery: 'Gate Pre-Wedding Gallery',
   mainGallery: 'Gate Main Gallery',
   visitorGallery: 'Gate Visitor Gallery',
   visitorUpload: 'Gate Visitor Photo Uploads',

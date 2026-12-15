@@ -32,7 +32,6 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   const loadBootstrap = useCallback(async () => {
-    setLoading(true);
     setErrorState(null);
     try {
       const res = await apiFetch<TenantBootstrapResponse>('/api/tenant/bootstrap');
@@ -65,7 +64,7 @@ export default function App() {
     (pathSlug && bootstrap?.tenant?.slug !== pathSlug) ||
     (!pathSlug && bootstrap?.mode === 'TENANT' && location.pathname.startsWith('/admin'));
 
-  if ((loading || isSyncingTenantSwitch) && !errorState) {
+  if (((!bootstrap && loading) || isSyncingTenantSwitch) && !errorState) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#FBF8F3] text-sm text-stone-600">
         Loading ShaadiLink...

@@ -64,6 +64,7 @@ export type PassStatus = 'VALID' | 'CHECKED_IN' | 'VOID';
 export type GatingSectionKey =
   | 'invitationCard'
   | 'liveUpdates'
+  | 'preweddingGallery'
   | 'mainGallery'
   | 'visitorGallery'
   | 'visitorUpload'
@@ -87,6 +88,7 @@ export type FeatureToggleMap = Partial<Record<FeatureKey, boolean>>;
 export interface GatingConfig {
   invitationCard: boolean;
   liveUpdates: boolean;
+  preweddingGallery: boolean;
   mainGallery: boolean;
   visitorGallery: boolean;
   visitorUpload: boolean;
@@ -96,6 +98,7 @@ export interface GatingConfig {
 export const DEFAULT_GATING_CONFIG: GatingConfig = {
   invitationCard: false,
   liveUpdates: true,
+  preweddingGallery: true,
   mainGallery: true,
   visitorGallery: true,
   visitorUpload: true,

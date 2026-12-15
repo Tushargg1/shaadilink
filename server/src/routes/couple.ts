@@ -127,6 +127,7 @@ const gatingConfigSchema = z.object({
   gatingConfig: z.object({
     invitationCard: z.boolean().optional(),
     liveUpdates: z.boolean().optional(),
+    preweddingGallery: z.boolean().optional(),
     mainGallery: z.boolean().optional(),
     visitorGallery: z.boolean().optional(),
     visitorUpload: z.boolean().optional(),

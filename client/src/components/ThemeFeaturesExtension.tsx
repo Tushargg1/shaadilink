@@ -247,6 +247,7 @@ interface ThemeFeaturesExtensionProps {
   brideName: string;
   cardLocked: boolean;
   liveLocked: boolean;
+  preweddingLocked?: boolean;
   mainGalleryLocked: boolean;
   visitorGalleryLocked: boolean;
   liveUpdates: any[];
@@ -315,6 +316,7 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
     brideName,
     cardLocked,
     liveLocked,
+    preweddingLocked,
     mainGalleryLocked,
     visitorGalleryLocked,
     liveUpdates,
@@ -625,8 +627,8 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
             </section>
           )}
 
-          {/* Pre-Wedding Photos (locked behind guest login) */}
-          {card?.features.preweddingGallery && card.preweddingPhotos.length > 0 && (
+          {/* Pre-Wedding Photos (respects couple's login gating choice) */}
+          {card?.features.preweddingGallery && (preweddingLocked || card.preweddingPhotos.length > 0) && (
             <section id="prewedding" className="space-y-4">
               <div className="text-center space-y-1">
                 {theme.ornamental && (
@@ -641,7 +643,7 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
                   Pre-Wedding Moments
                 </h2>
               </div>
-              {!guest ? (
+              {preweddingLocked ? (
                 <div className="rounded-2xl border p-6 text-center text-xs shadow-sm" style={cardBoxStyle}>
                   <Lock className="mx-auto mb-2 h-4 w-4" style={{ color: theme.accent }} />
                   <p style={{ color: theme.muted }}>
@@ -854,7 +856,7 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
               >
                 <Camera className="h-4 w-4" /> Official Wedding Gallery
               </h2>
-              {mainGalleryLocked || !guest ? (
+              {mainGalleryLocked ? (
                 <div className="rounded-xl border p-5 text-center text-xs" style={{ borderColor: theme.border, color: theme.muted }}>
                   <Lock className="mx-auto mb-1.5 h-4 w-4" style={{ color: theme.accent }} />
                   Log in with your name &amp; phone number to view the official wedding photo gallery.
@@ -896,7 +898,7 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
               >
                 <Upload className="h-4 w-4" /> Visitor Photo Gallery
               </h2>
-              {visitorGalleryLocked || !guest ? (
+              {visitorGalleryLocked ? (
                 <div className="rounded-xl border p-5 text-center text-xs" style={{ borderColor: theme.border, color: theme.muted }}>
                   <Lock className="mx-auto mb-1.5 h-4 w-4" style={{ color: theme.accent }} />
                   Log in with your name &amp; phone number to view and share visitor photos.

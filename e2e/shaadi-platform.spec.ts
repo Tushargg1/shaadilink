@@ -184,6 +184,23 @@ test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
     await expect(visitorPage.getByText('Dance floor candid!')).toBeVisible();
     await expect(visitorPage.getByText('Shared by Neha Gupta')).toBeVisible();
 
+    // Couple chooses to show Official Wedding Gallery without guest login -> unauthenticated visitor sees it
+    const mainGalRow = groomPage.locator('.rounded-xl', { hasText: 'Official Wedding Gallery' }).first();
+    await mainGalRow.getByRole('button', { name: 'Show Without Login' }).click();
+    await expect(groomPage.getByText(/Updated gating for mainGallery/i)).toBeVisible();
+
+    const anonCtx = await browser.newContext();
+    const anonPage = await anonCtx.newPage();
+    await anonPage.goto(tenantPathUrl('annu-aman', '/'));
+    await expect(anonPage.getByText('Royal Mandapam Shot')).toBeVisible();
+
+    // Switch back to Require Login -> anon visitor sees lock again
+    await mainGalRow.getByRole('button', { name: 'Require Login' }).click();
+    await expect(groomPage.getByText(/Updated gating for mainGallery/i)).toBeVisible();
+    await anonPage.reload();
+    await expect(anonPage.getByText('Royal Mandapam Shot')).not.toBeVisible();
+
+    await anonCtx.close();
     await groomCtx.close();
     await visitorCtx.close();
   });
