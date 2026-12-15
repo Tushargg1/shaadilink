@@ -12,6 +12,7 @@
     "test:e2e": "playwright test --config e2e/playwright.config.ts"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "cookie-parser": "^1.4.7",
     "express": "^4.22.3",
     "lucide-react": "^1.79.0",
