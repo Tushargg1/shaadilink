@@ -229,4 +229,71 @@ test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
     await scannerCtx.close();
     await guestCtx.close();
   });
+
+  test('5. Guest CSV Upload, Guest Referral Login, Provenance Tracking & Revocation', async ({ browser }) => {
+    const groomCtx = await browser.newContext();
+    const groomPage = await groomCtx.newPage();
+    await groomPage.goto(tenantPathUrl('annu-aman', '/couple/login'));
+    await groomPage.getByPlaceholder(/groom@/i).fill('groom@annu-aman.in');
+    await groomPage.locator('input[type="password"]').fill('Couple@1234');
+    await groomPage.getByRole('button', { name: 'Sign In to Couple Studio' }).click();
+    await expect(groomPage.getByText(/GROOM VIEW/i)).toBeVisible();
+
+    // 1. Couple uploads CSV guest list
+    await groomPage.getByRole('button', { name: /Guests & Requests/i }).click();
+    const csvBuffer = Buffer.from('Name,Phone,Side,MaxParty\nRohan Mehta,9876500011,GROOM,3\n', 'utf8');
+    await groomPage.locator('input[type="file"][accept*=".csv"]').setInputFiles({
+      name: 'guests.csv',
+      mimeType: 'text/csv',
+      buffer: csvBuffer,
+    });
+    await expect(groomPage.getByText(/Imported 1 guests/i)).toBeVisible();
+    await expect(groomPage.getByText('Rohan Mehta')).toBeVisible();
+    await expect(groomPage.getByText('Couple Guest List', { exact: true }).first()).toBeVisible();
+
+    // 2. Uploaded guest logs in and adds a referral guest
+    const guestCtx = await browser.newContext();
+    const guestPage = await guestCtx.newPage();
+    await guestPage.goto(tenantPathUrl('annu-aman', '/'));
+    await guestPage.getByPlaceholder('Full Name (e.g. Vikram Singh)').fill('Rohan Mehta');
+    await guestPage.getByPlaceholder('Phone Number (e.g. 9876543210)').fill('9876500011');
+    await guestPage.getByRole('button', { name: /Verify & Enter/i }).click();
+    await expect(guestPage.getByText('Welcome, Rohan Mehta')).toBeVisible();
+
+    await guestPage.getByPlaceholder(/Suresh Sharma/i).fill('Suresh Sharma');
+    await guestPage.getByPlaceholder(/9876500099/i).fill('9876500099');
+    await guestPage.getByRole('button', { name: /Add Referral Guest Login/i }).click();
+    await expect(guestPage.getByText(/Suresh Sharma has been added via your referral/i)).toBeVisible();
+
+    // 3. Referred guest logs in cleanly
+    const refCtx = await browser.newContext();
+    const refPage = await refCtx.newPage();
+    await refPage.goto(tenantPathUrl('annu-aman', '/'));
+    await refPage.getByPlaceholder('Full Name (e.g. Vikram Singh)').fill('Suresh Sharma');
+    await refPage.getByPlaceholder('Phone Number (e.g. 9876543210)').fill('9876500099');
+    await refPage.getByRole('button', { name: /Verify & Enter/i }).click();
+    await expect(refPage.getByText('Welcome, Suresh Sharma')).toBeVisible();
+
+    // 4. Couple sees "Who Referred Whom" provenance and revokes the referred guest
+    await groomPage.reload();
+    await groomPage.getByRole('button', { name: /Guests & Requests/i }).click();
+    await expect(groomPage.getByText(/Referrer: Rohan Mehta/i)).toBeVisible();
+    await expect(groomPage.getByText(/Referred by Rohan Mehta/i).first()).toBeVisible();
+
+    const sureshRow = groomPage.locator('tr', { hasText: 'Suresh Sharma' });
+    await sureshRow.getByRole('button', { name: 'Revoke' }).click();
+    await expect(groomPage.getByText(/Revoked access for Suresh Sharma/i)).toBeVisible();
+
+    // 5. Revoked guest loses active session & cannot log back in
+    await refPage.reload();
+    await expect(refPage.getByText('Welcome, Suresh Sharma')).not.toBeVisible();
+    await refPage.getByPlaceholder('Full Name (e.g. Vikram Singh)').fill('Suresh Sharma');
+    await refPage.getByPlaceholder('Phone Number (e.g. 9876543210)').fill('9876500099');
+    await refPage.getByRole('button', { name: /Verify & Enter/i }).click();
+    await expect(refPage.getByText(/revoked by the couple/i)).toBeVisible();
+
+    await groomCtx.close();
+    await guestCtx.close();
+    await refCtx.close();
+  });
 });

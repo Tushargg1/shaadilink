@@ -5,7 +5,7 @@ import { Router, type Response } from 'express';
 import multer from 'multer';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { normalizeName, normalizePhone } from '../../../shared/normalize.js';
+import { normalizeName, tryNormalizePhone } from '../../../shared/normalize.js';
 import { getConfig } from '../config.js';
 import { parseFeatureToggles, parseGatingConfig } from '../services/featureResolver.js';
 
@@ -365,6 +365,11 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     const parsed = addGuestSchema.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }); return; }
     const d = parsed.data;
+    const nPhone = tryNormalizePhone(d.phone);
+    if (!nPhone) {
+      res.status(400).json({ error: 'INVALID_PHONE', message: 'Phone number must have 10 valid digits.' });
+      return;
+    }
     const tid = req.tenantCtx!.tenant.id;
     const id = `guest_${crypto.randomUUID().replace(/-/g, '')}`;
     const now = new Date().toISOString();
@@ -372,7 +377,7 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
       db.prepare(`
         INSERT INTO guests (id,tenant_id,full_name,normalized_name,phone_raw,normalized_phone,side,max_party_size,status,source,created_at)
         VALUES (?,?,?,?,?,?,?,?,?,?,?)
-      `).run(id, tid, d.fullName, normalizeName(d.fullName), d.phone, normalizePhone(d.phone), d.side, d.maxPartySize, 'APPROVED', 'COUPLE_LIST', now);
+      `).run(id, tid, d.fullName, normalizeName(d.fullName), d.phone, nPhone, d.side, d.maxPartySize, 'APPROVED', 'COUPLE_LIST', now);
       res.status(201).json({ id, guest: db.prepare(`SELECT * FROM guests WHERE id=?`).get(id) });
     } catch (e: any) {
       if (e?.message?.includes('UNIQUE')) { res.status(409).json({ error: 'GUEST_ALREADY_EXISTS' }); return; }
@@ -385,16 +390,50 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }); return; }
     const tid = req.tenantCtx!.tenant.id;
     const now = new Date().toISOString();
-    let inserted = 0, skipped = 0;
+    let inserted = 0, skipped = 0, invalid = 0;
     const stmt = db.prepare(`
       INSERT OR IGNORE INTO guests (id,tenant_id,full_name,normalized_name,phone_raw,normalized_phone,side,max_party_size,status,source,created_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?)
     `);
     for (const g of parsed.data.guests) {
-      const result = stmt.run(`guest_${crypto.randomUUID().replace(/-/g, '')}`, tid, g.fullName, normalizeName(g.fullName), g.phone, normalizePhone(g.phone), g.side, g.maxPartySize, 'APPROVED', 'COUPLE_LIST', now);
+      const nPhone = tryNormalizePhone(g.phone);
+      const nName = normalizeName(g.fullName);
+      if (!nPhone || !nName) {
+        invalid++;
+        continue;
+      }
+      const result = stmt.run(`guest_${crypto.randomUUID().replace(/-/g, '')}`, tid, g.fullName.trim(), nName, g.phone.trim(), nPhone, g.side, g.maxPartySize, 'APPROVED', 'COUPLE_LIST', now);
       if (result.changes > 0) inserted++; else skipped++;
     }
-    res.json({ inserted, skipped });
+    res.json({ inserted, skipped, invalid });
+  });
+
+  const guestStatusSchema = z.object({
+    status: z.enum(['APPROVED', 'REVOKED']),
+  });
+
+  router.patch('/guests/:guestId/status', requireGroomOrBride, (req, res) => {
+    const parsed = guestStatusSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const tid = req.tenantCtx!.tenant.id;
+    const guestId = req.params.guestId;
+    const nextStatus = parsed.data.status;
+    const now = new Date().toISOString();
+
+    const result = db.prepare(`
+      UPDATE guests SET status=?, revoked_at=? WHERE id=? AND tenant_id=?
+    `).run(nextStatus, nextStatus === 'REVOKED' ? now : null, guestId, tid);
+    if (result.changes === 0) {
+      res.status(404).json({ error: 'NOT_FOUND' });
+      return;
+    }
+
+    if (nextStatus === 'REVOKED') {
+      db.prepare(`DELETE FROM sessions WHERE guest_id=? AND tenant_id=?`).run(guestId, tid);
+      db.prepare(`UPDATE entrance_passes SET status='VOID' WHERE guest_id=? AND tenant_id=? AND status='VALID'`).run(guestId, tid);
+    }
+
+    res.json({ ok: true, status: nextStatus });
   });
 
   router.delete('/guests/:guestId', requireGroomOrBride, (req, res) => {

@@ -6,7 +6,7 @@ import multer from 'multer';
 import QRCode from 'qrcode';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { normalizeName, normalizePhone } from '../../../shared/normalize.js';
+import { normalizeName, tryNormalizePhone } from '../../../shared/normalize.js';
 import { getConfig } from '../config.js';
 import { guestCookieName, buildSessionCookieOptions, createSession } from '../middleware/auth.js';
 import { requireFeature, requireSectionAccess } from '../middleware/gating.js';
@@ -60,6 +60,13 @@ const scanPassSchema = z.object({
   passToken: z.string().min(1),
 });
 
+const referralSchema = z.object({
+  fullName: z.string().trim().min(1).max(100),
+  phone: z.string().trim().min(6).max(20),
+  side: z.enum(['GROOM', 'BRIDE', 'BOTH']).optional(),
+  maxPartySize: z.number().int().min(1).max(10).optional().default(2),
+});
+
 export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<any>>): Router {
   const router = Router();
   const upload = createMulter();
@@ -71,17 +78,46 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
     if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }); return; }
     const tid = req.tenantCtx.tenant.id;
     const nName = normalizeName(parsed.data.fullName);
-    const nPhone = normalizePhone(parsed.data.phone);
+    const nPhone = tryNormalizePhone(parsed.data.phone);
+    if (!nPhone) {
+      res.status(400).json({ error: 'INVALID_PHONE', message: 'Please enter a valid 10-digit phone number.' });
+      return;
+    }
 
-    const guest = db.prepare(`
+    let guest = db.prepare(`
       SELECT * FROM guests
-      WHERE tenant_id=? AND normalized_phone=? AND normalized_name=? AND status='APPROVED'
+      WHERE tenant_id=? AND normalized_phone=? AND normalized_name=?
     `).get(tid, nPhone, nName) as any;
+
+    if (!guest && nName.length >= 2) {
+      const phoneMatches = db.prepare(`
+        SELECT * FROM guests WHERE tenant_id=? AND normalized_phone=?
+      `).all(tid, nPhone) as any[];
+      if (phoneMatches.length === 1) {
+        const candidate = phoneMatches[0];
+        const parts = String(candidate.normalized_name || '').split(' ');
+        if (
+          parts.includes(nName) ||
+          candidate.normalized_name.startsWith(`${nName} `) ||
+          nName.startsWith(`${candidate.normalized_name} `)
+        ) {
+          guest = candidate;
+        }
+      }
+    }
 
     if (!guest) {
       res.status(401).json({
         error: 'GUEST_NOT_FOUND',
         message: 'Name and phone number not found on the guest list. You can submit an access request.',
+      });
+      return;
+    }
+
+    if (guest.status === 'REVOKED') {
+      res.status(403).json({
+        error: 'GUEST_REVOKED',
+        message: 'Your access to this wedding site has been revoked by the couple.',
       });
       return;
     }
@@ -101,6 +137,8 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
         fullName: guest.full_name,
         side: guest.side,
         maxPartySize: guest.max_party_size,
+        source: guest.source,
+        referredByName: guest.referred_by_name || '',
       },
     });
   });
@@ -113,10 +151,21 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
     const d = parsed.data;
     const tid = req.tenantCtx.tenant.id;
     const nName = normalizeName(d.fullName);
-    const nPhone = normalizePhone(d.phone);
+    const nPhone = tryNormalizePhone(d.phone);
+    if (!nPhone) {
+      res.status(400).json({ error: 'INVALID_PHONE', message: 'Please enter a valid 10-digit phone number.' });
+      return;
+    }
 
-    const existing = db.prepare(`SELECT id FROM guests WHERE tenant_id=? AND normalized_phone=? AND normalized_name=? AND status='APPROVED'`).get(tid, nPhone, nName);
-    if (existing) { res.status(409).json({ error: 'ALREADY_ON_GUEST_LIST', message: 'You are already on the approved guest list! Please log in.' }); return; }
+    const existing = db.prepare(`SELECT id, status FROM guests WHERE tenant_id=? AND normalized_phone=? AND normalized_name=?`).get(tid, nPhone, nName) as any;
+    if (existing) {
+      if (existing.status === 'REVOKED') {
+        res.status(403).json({ error: 'GUEST_REVOKED', message: 'Your access was revoked by the couple.' });
+        return;
+      }
+      res.status(409).json({ error: 'ALREADY_ON_GUEST_LIST', message: 'You are already on the approved guest list! Please log in.' });
+      return;
+    }
 
     const pendingReq = db.prepare(`SELECT id FROM access_requests WHERE tenant_id=? AND normalized_phone=? AND normalized_name=? AND status='PENDING'`).get(tid, nPhone, nName);
     if (pendingReq) { res.status(409).json({ error: 'REQUEST_ALREADY_PENDING', message: 'Your access request is already pending approval.' }); return; }
@@ -127,6 +176,89 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
       VALUES (?,?,?,?,?,?,?,?,?,?)
     `).run(id, tid, d.fullName, nName, d.phone, nPhone, d.note, d.sideHint, 'PENDING', new Date().toISOString());
     res.status(201).json({ id, message: 'Access request submitted. The couple will review it shortly.' });
+  });
+
+  // ── Guest Referrals (Logged-in guests can refer another guest login) ─────────
+  router.get('/guest/referrals', requireGuest, (req, res) => {
+    const tid = req.tenantCtx!.tenant.id;
+    const guest = req.auth!.guest!;
+    const rows = db.prepare(`
+      SELECT id, full_name, phone_raw, side, max_party_size, status, created_at, revoked_at
+      FROM guests
+      WHERE tenant_id=? AND referred_by_guest_id=?
+      ORDER BY created_at DESC
+    `).all(tid, guest.id);
+    res.json({ referrals: rows });
+  });
+
+  router.post('/guest/referrals', requireGuest, (req, res) => {
+    const parsed = referralSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Please enter a valid full name and phone number.' });
+      return;
+    }
+    const d = parsed.data;
+    const tid = req.tenantCtx!.tenant.id;
+    const referrer = req.auth!.guest!;
+    const nName = normalizeName(d.fullName);
+    const nPhone = tryNormalizePhone(d.phone);
+    if (!nPhone) {
+      res.status(400).json({ error: 'INVALID_PHONE', message: 'Please enter a valid 10-digit phone number for the referral.' });
+      return;
+    }
+
+    const existing = db.prepare(`
+      SELECT id, status FROM guests WHERE tenant_id=? AND normalized_phone=? AND normalized_name=?
+    `).get(tid, nPhone, nName) as any;
+    if (existing) {
+      if (existing.status === 'REVOKED') {
+        res.status(403).json({
+          error: 'GUEST_REVOKED',
+          message: 'This person was revoked by the couple and cannot be referred.',
+        });
+        return;
+      }
+      res.status(409).json({
+        error: 'ALREADY_ON_GUEST_LIST',
+        message: 'This person is already approved on the guest list and can log in directly.',
+      });
+      return;
+    }
+
+    const id = `guest_${crypto.randomUUID().replace(/-/g, '')}`;
+    const now = new Date().toISOString();
+    const side = d.side ?? referrer.side ?? 'BOTH';
+
+    db.prepare(`
+      INSERT INTO guests (
+        id, tenant_id, full_name, normalized_name, phone_raw, normalized_phone,
+        side, max_party_size, status, source,
+        referred_by_guest_id, referred_by_name, referred_by_phone, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'APPROVED', 'GUEST_REFERRAL', ?, ?, ?, ?)
+    `).run(
+      id,
+      tid,
+      d.fullName,
+      nName,
+      d.phone,
+      nPhone,
+      side,
+      d.maxPartySize,
+      referrer.id,
+      referrer.fullName,
+      referrer.phoneRaw,
+      now,
+    );
+
+    const created = db.prepare(`
+      SELECT id, full_name, phone_raw, side, max_party_size, status, created_at, revoked_at
+      FROM guests WHERE id=?
+    `).get(id);
+    res.status(201).json({
+      id,
+      referral: created,
+      message: `${d.fullName} has been added via your referral and can now log in with their name & phone number.`,
+    });
   });
 
   // ── Live Updates SSE ─────────────────────────────────────────────────────────

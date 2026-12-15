@@ -157,6 +157,8 @@ export function CouplePortal({
   const [guestSide, setGuestSide] = useState<'GROOM' | 'BRIDE' | 'BOTH'>('BOTH');
   const [guestMaxParty, setGuestMaxParty] = useState(4);
   const [bulkText, setBulkText] = useState('');
+  const [guestFilter, setGuestFilter] = useState<'ALL' | 'COUPLE_LIST' | 'GUEST_REFERRAL' | 'ACCESS_REQUEST' | 'REVOKED'>('ALL');
+  const [guestSearch, setGuestSearch] = useState('');
 
   const [luCategory, setLuCategory] = useState<'BARAAT' | 'FOOD_DINNER' | 'EVENT' | 'GENERAL'>('BARAAT');
   const [luTitle, setLuTitle] = useState('');
@@ -568,24 +570,76 @@ export function CouplePortal({
     }
   }
 
-  async function handleBulkImport() {
-    const lines = bulkText
-      .split('\n')
+  function parseGuestImportText(rawText: string) {
+    const cleaned = rawText.replace(/^\uFEFF/, '');
+    const lines = cleaned
+      .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
-    const parsed = lines
-      .map((line) => {
-        const [fullName, phone] = line.split(',').map((s) => s.trim());
-        return fullName && phone ? { fullName, phone, side: 'BOTH' as const, maxPartySize: 4 } : null;
-      })
-      .filter((x): x is NonNullable<typeof x> => x !== null);
-    if (parsed.length === 0) return;
-    const res = await apiFetch<{ inserted: number; skipped: number }>('/api/couple/guests/bulk', {
+    const items: Array<{ fullName: string; phone: string; side: 'GROOM' | 'BRIDE' | 'BOTH'; maxPartySize: number }> = [];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const parts = line
+        .split(/[,\t;]+/)
+        .map((s) => s.trim().replace(/^["']|["']$/g, ''));
+      const fullName = parts[0] || '';
+      const phone = parts[1] || '';
+      if (i === 0 && /name/i.test(fullName) && /phone|mobile|number/i.test(phone)) {
+        continue;
+      }
+      if (!fullName || !phone) continue;
+      const rawSide = (parts[2] || '').toUpperCase();
+      const side: 'GROOM' | 'BRIDE' | 'BOTH' =
+        rawSide === 'GROOM' || rawSide === 'BRIDE' ? rawSide : 'BOTH';
+      const parsedParty = Number(parts[3]);
+      const maxPartySize = Number.isFinite(parsedParty) && parsedParty >= 1 && parsedParty <= 20 ? Math.floor(parsedParty) : 4;
+      items.push({ fullName, phone, side, maxPartySize });
+    }
+    return items;
+  }
+
+  async function importParsedGuests(parsed: Array<{ fullName: string; phone: string; side: 'GROOM' | 'BRIDE' | 'BOTH'; maxPartySize: number }>) {
+    if (parsed.length === 0) {
+      setError('No valid "Name, Phone" rows found to import.');
+      return;
+    }
+    setError(null);
+    const res = await apiFetch<{ inserted: number; skipped: number; invalid?: number }>('/api/couple/guests/bulk', {
       method: 'POST',
       body: JSON.stringify({ guests: parsed }),
     });
     setBulkText('');
-    setMessage(`Imported ${res.inserted} guests (${res.skipped} skipped)`);
+    const invalidNote = res.invalid ? `, ${res.invalid} invalid phone` : '';
+    setMessage(`Imported ${res.inserted} guests (${res.skipped} already on list${invalidNote})`);
+    await loadAll();
+  }
+
+  async function handleBulkImport() {
+    const parsed = parseGuestImportText(bulkText);
+    await importParsedGuests(parsed);
+  }
+
+  async function handleGuestCsvUpload(file: File) {
+    try {
+      const content = await file.text();
+      const parsed = parseGuestImportText(content);
+      await importParsedGuests(parsed);
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to upload guest list file');
+    }
+  }
+
+  async function handleGuestStatusToggle(guest: any) {
+    const nextStatus = guest.status === 'REVOKED' ? 'APPROVED' : 'REVOKED';
+    await apiFetch(`/api/couple/guests/${guest.id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    setMessage(
+      nextStatus === 'REVOKED'
+        ? `Revoked access for ${guest.full_name}`
+        : `Restored access for ${guest.full_name}`,
+    );
     await loadAll();
   }
 
@@ -1590,7 +1644,28 @@ export function CouplePortal({
               </form>
 
               <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
-                <h2 className="text-base font-bold text-stone-900">Bulk Import Guests</h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-base font-bold text-stone-900">Upload / Bulk Import Guest List</h2>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-rose-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-800">
+                    <Upload className="h-3.5 w-3.5" />
+                    Upload CSV / TXT
+                    <input
+                      type="file"
+                      accept=".csv,.txt,.tsv,text/csv,text/plain"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          void handleGuestCsvUpload(f);
+                          e.target.value = '';
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+                <p className="text-[11px] text-stone-500">
+                  Upload a CSV/TXT file or paste lines below (`Name, Phone` — optional `Side, MaxParty`). Guests uploaded here can log in immediately using their Name &amp; Phone.
+                </p>
                 <textarea
                   rows={4}
                   value={bulkText}
@@ -1604,38 +1679,229 @@ export function CouplePortal({
               </div>
             </div>
 
-            {/* Guest List */}
-            <div className="rounded-2xl border border-stone-200 bg-white p-6">
-              <h2 className="text-base font-bold text-stone-900">Approved Guest List ({guests.length})</h2>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b text-stone-500">
-                      <th className="py-2">Name</th>
-                      <th className="py-2">Phone</th>
-                      <th className="py-2">Side</th>
-                      <th className="py-2">Max Party</th>
-                      <th className="py-2">Source</th>
-                      <th className="py-2">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {guests.map((g) => (
-                      <tr key={g.id} className="border-b border-stone-100">
-                        <td className="py-2 font-medium">{g.full_name}</td>
-                        <td className="py-2">{g.phone_raw}</td>
-                        <td className="py-2">{g.side}</td>
-                        <td className="py-2">{g.max_party_size}</td>
-                        <td className="py-2">{g.source}</td>
-                        <td className="py-2">
-                          <button onClick={() => handleDeleteGuest(g.id)} className="text-red-700 hover:underline">Remove</button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            {/* Who Referred Whom Summary */}
+            {(() => {
+              const referredGuests = guests.filter((g) => g.source === 'GUEST_REFERRAL');
+              const grouped = new Map<string, { referrerName: string; referrerPhone: string; items: any[] }>();
+              for (const rg of referredGuests) {
+                const key = rg.referred_by_guest_id || rg.referred_by_phone || rg.referred_by_name || 'unknown';
+                if (!grouped.has(key)) {
+                  grouped.set(key, {
+                    referrerName: rg.referred_by_name || 'Guest',
+                    referrerPhone: rg.referred_by_phone || '',
+                    items: [],
+                  });
+                }
+                grouped.get(key)!.items.push(rg);
+              }
+              const coupleCount = guests.filter((g) => g.source === 'COUPLE_LIST').length;
+              const reqCount = guests.filter((g) => g.source === 'ACCESS_REQUEST').length;
+              const revokedCount = guests.filter((g) => g.status === 'REVOKED').length;
+
+              const q = guestSearch.trim().toLowerCase();
+              const filteredGuests = guests.filter((g) => {
+                if (guestFilter === 'REVOKED' && g.status !== 'REVOKED') return false;
+                if (guestFilter === 'COUPLE_LIST' && g.source !== 'COUPLE_LIST') return false;
+                if (guestFilter === 'GUEST_REFERRAL' && g.source !== 'GUEST_REFERRAL') return false;
+                if (guestFilter === 'ACCESS_REQUEST' && g.source !== 'ACCESS_REQUEST') return false;
+                if (!q) return true;
+                return (
+                  String(g.full_name || '').toLowerCase().includes(q) ||
+                  String(g.phone_raw || '').toLowerCase().includes(q) ||
+                  String(g.referred_by_name || '').toLowerCase().includes(q) ||
+                  String(g.referred_by_phone || '').toLowerCase().includes(q)
+                );
+              });
+
+              return (
+                <>
+                  <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 className="text-base font-bold text-stone-900">Guest Referrals — Who Referred Whom ({referredGuests.length})</h2>
+                        <p className="text-xs text-stone-500">
+                          Track every guest added via another logged-in guest&apos;s referral and revoke access anytime.
+                        </p>
+                      </div>
+                    </div>
+                    {grouped.size === 0 ? (
+                      <p className="text-xs text-stone-500">
+                        No guest referrals added yet. When logged-in guests refer friends/family numbers on your wedding site, they appear here with the referrer&apos;s name &amp; phone.
+                      </p>
+                    ) : (
+                      <div className="grid gap-3 md:grid-cols-2">
+                        {Array.from(grouped.entries()).map(([key, grp]) => (
+                          <div key={key} className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-2">
+                            <div className="text-xs font-bold text-stone-900">
+                              Referrer: {grp.referrerName}{' '}
+                              {grp.referrerPhone && <span className="font-mono font-normal text-stone-600">({grp.referrerPhone})</span>}
+                            </div>
+                            <div className="space-y-1.5">
+                              {grp.items.map((rg) => (
+                                <div key={rg.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs">
+                                  <div>
+                                    <span className="font-semibold text-stone-900">{rg.full_name}</span>
+                                    <span className="ml-2 font-mono text-stone-500">{rg.phone_raw}</span>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                        rg.status === 'REVOKED'
+                                          ? 'bg-red-100 text-red-700'
+                                          : 'bg-emerald-100 text-emerald-800'
+                                      }`}
+                                    >
+                                      {rg.status}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleGuestStatusToggle(rg)}
+                                      className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
+                                        rg.status === 'REVOKED'
+                                          ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                                          : 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
+                                      }`}
+                                    >
+                                      {rg.status === 'REVOKED' ? 'Restore' : 'Revoke'}
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Guest List */}
+                  <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="text-base font-bold text-stone-900">Guest Directory &amp; Login Access ({guests.length})</h2>
+                      <div className="relative">
+                        <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-stone-400" />
+                        <input
+                          value={guestSearch}
+                          onChange={(e) => setGuestSearch(e.target.value)}
+                          placeholder="Search name, phone, or referrer..."
+                          className="rounded-lg border border-stone-300 pl-8 pr-3 py-1.5 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      {(
+                        [
+                          { key: 'ALL', label: `All (${guests.length})` },
+                          { key: 'COUPLE_LIST', label: `Couple Guest List (${coupleCount})` },
+                          { key: 'GUEST_REFERRAL', label: `Referred (${referredGuests.length})` },
+                          { key: 'ACCESS_REQUEST', label: `Access Requests (${reqCount})` },
+                          { key: 'REVOKED', label: `Revoked (${revokedCount})` },
+                        ] as const
+                      ).map((pill) => (
+                        <button
+                          key={pill.key}
+                          type="button"
+                          onClick={() => setGuestFilter(pill.key)}
+                          className={`rounded-full px-3 py-1 font-semibold transition ${
+                            guestFilter === pill.key
+                              ? 'bg-rose-900 text-white'
+                              : 'border border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-100'
+                          }`}
+                        >
+                          {pill.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b text-stone-500">
+                            <th className="py-2 pr-3">Name</th>
+                            <th className="py-2 pr-3">Phone</th>
+                            <th className="py-2 pr-3">Side / Party</th>
+                            <th className="py-2 pr-3">Origin / Referred By</th>
+                            <th className="py-2 pr-3">Status</th>
+                            <th className="py-2">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredGuests.map((g) => (
+                            <tr key={g.id} className="border-b border-stone-100">
+                              <td className="py-2.5 pr-3 font-medium text-stone-900">{g.full_name}</td>
+                              <td className="py-2.5 pr-3 font-mono">{g.phone_raw}</td>
+                              <td className="py-2.5 pr-3">{g.side} • {g.max_party_size}</td>
+                              <td className="py-2.5 pr-3">
+                                {g.source === 'GUEST_REFERRAL' ? (
+                                  <div className="space-y-0.5">
+                                    <span className="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                                      Referred by {g.referred_by_name || 'Guest'}
+                                    </span>
+                                    {g.referred_by_phone && (
+                                      <div className="font-mono text-[10px] text-stone-500">Ref Phone: {g.referred_by_phone}</div>
+                                    )}
+                                  </div>
+                                ) : g.source === 'ACCESS_REQUEST' ? (
+                                  <span className="inline-block rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-900">
+                                    Access Request
+                                  </span>
+                                ) : (
+                                  <span className="inline-block rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-bold text-stone-700">
+                                    Couple Guest List
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-2.5 pr-3">
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                    g.status === 'REVOKED'
+                                      ? 'bg-red-100 text-red-700'
+                                      : 'bg-emerald-100 text-emerald-800'
+                                  }`}
+                                >
+                                  {g.status}
+                                </span>
+                              </td>
+                              <td className="py-2.5">
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleGuestStatusToggle(g)}
+                                    className={`rounded px-2 py-0.5 font-semibold ${
+                                      g.status === 'REVOKED'
+                                        ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                                        : 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
+                                    }`}
+                                  >
+                                    {g.status === 'REVOKED' ? 'Restore' : 'Revoke'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteGuest(g.id)}
+                                    className="text-stone-400 hover:text-red-700"
+                                    title="Delete permanently"
+                                  >
+                                    Delete
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                          {filteredGuests.length === 0 && (
+                            <tr>
+                              <td colSpan={6} className="py-6 text-center text-stone-500">
+                                No matching guests in this filter.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         )}
 

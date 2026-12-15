@@ -165,6 +165,12 @@ export function WeddingSite({
   const [rsvpMsg, setRsvpMsg] = useState<string | null>(null);
   const [rsvpError, setRsvpError] = useState<string | null>(null);
 
+  const [referrals, setReferrals] = useState<any[]>([]);
+  const [refName, setRefName] = useState('');
+  const [refPhone, setRefPhone] = useState('');
+  const [refMsg, setRefMsg] = useState<string | null>(null);
+  const [refError, setRefError] = useState<string | null>(null);
+
   const loadCard = useCallback(async () => {
     try {
       setCardLocked(false);
@@ -229,6 +235,17 @@ export function WeddingSite({
       } catch {
         // ignore
       }
+    }
+
+    if (guest) {
+      try {
+        const refRes = await apiFetch<{ referrals: any[] }>('/api/guest/referrals');
+        setReferrals(refRes.referrals || []);
+      } catch {
+        setReferrals([]);
+      }
+    } else {
+      setReferrals([]);
     }
   }, [data.features, guest]);
 
@@ -331,7 +348,28 @@ export function WeddingSite({
       body: JSON.stringify({ scope: 'GUEST' }),
     });
     setPasses([]);
+    setReferrals([]);
     await onAuthChange();
+  }
+
+  async function handleAddReferral(e: FormEvent) {
+    e.preventDefault();
+    setRefMsg(null);
+    setRefError(null);
+    try {
+      const res = await apiFetch<{ message: string; referral: any }>('/api/guest/referrals', {
+        method: 'POST',
+        body: JSON.stringify({ fullName: refName, phone: refPhone }),
+      });
+      setRefName('');
+      setRefPhone('');
+      setRefMsg(res.message);
+      if (res.referral) {
+        setReferrals((prev) => [res.referral, ...prev]);
+      }
+    } catch (err) {
+      setRefError(err instanceof ApiClientError ? err.message : 'Failed to add referral');
+    }
   }
 
   async function handleVisitorUpload(e: FormEvent) {
@@ -514,6 +552,14 @@ export function WeddingSite({
     rsvpMsg,
     rsvpError,
     handleRsvpSubmit,
+    referrals,
+    refName,
+    setRefName,
+    refPhone,
+    setRefPhone,
+    refMsg,
+    refError,
+    handleAddReferral,
     setLightboxImg,
     makeGoogleCalendarUrl,
   };
@@ -1518,6 +1564,83 @@ export function WeddingSite({
                   </div>
                 )}
               </>
+            )}
+          </section>
+        )}
+
+        {/* GUEST REFERRAL */}
+        {guest && (
+          <section
+            id="guest-referrals"
+            className="rounded-3xl border border-amber-400/50 bg-black/80 p-8 space-y-5 shadow-2xl"
+          >
+            <div>
+              <h2 className="flex items-center gap-2 text-xl font-bold text-white font-serif">
+                <Users className="h-5 w-5 text-amber-300" /> Invite / Refer Another Guest Login
+              </h2>
+              <p className="mt-1 text-xs text-stone-300">
+                Add a family member or friend&apos;s name and phone number so they can log in right away. The couple can view all referrals in their studio.
+              </p>
+            </div>
+            <form onSubmit={handleAddReferral} className="space-y-3">
+              {refMsg && (
+                <div className="rounded-lg bg-emerald-950/80 border border-emerald-400 px-3 py-2 text-sm text-emerald-200">
+                  {refMsg}
+                </div>
+              )}
+              {refError && (
+                <div className="rounded-lg bg-rose-950/80 border border-rose-400 px-3 py-2 text-sm text-rose-200">
+                  {refError}
+                </div>
+              )}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input
+                  required
+                  value={refName}
+                  onChange={(e) => setRefName(e.target.value)}
+                  placeholder="Guest Full Name (e.g. Suresh Sharma)"
+                  className="rounded-lg border border-stone-600 bg-black/60 px-3 py-2 text-sm text-white placeholder-stone-400"
+                />
+                <input
+                  required
+                  value={refPhone}
+                  onChange={(e) => setRefPhone(e.target.value)}
+                  placeholder="10-digit Phone Number (e.g. 9876500099)"
+                  className="rounded-lg border border-stone-600 bg-black/60 px-3 py-2 text-sm text-white placeholder-stone-400"
+                />
+              </div>
+              <button
+                type="submit"
+                className="rounded-lg bg-rose-900 border border-amber-400/50 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-800 transition-colors"
+              >
+                Add Referral Guest Login
+              </button>
+            </form>
+            {referrals.length > 0 && (
+              <div className="space-y-2 pt-3 border-t border-white/10">
+                <div className="text-xs font-semibold uppercase tracking-wider text-amber-200">
+                  Guests Referred By You ({referrals.length})
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {referrals.map((r) => (
+                    <div key={r.id} className="flex items-center justify-between rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs">
+                      <div>
+                        <div className="font-semibold text-white">{r.full_name}</div>
+                        <div className="font-mono text-[11px] text-stone-400">{r.phone_raw}</div>
+                      </div>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          r.status === 'REVOKED'
+                            ? 'bg-red-950 text-red-300 border border-red-400/40'
+                            : 'bg-emerald-950 text-emerald-300 border border-emerald-400/40'
+                        }`}
+                      >
+                        {r.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
           </section>
         )}

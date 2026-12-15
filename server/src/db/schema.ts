@@ -93,7 +93,11 @@ export function applySchema(db: DatabaseSync): void {
       side TEXT NOT NULL DEFAULT 'BOTH' CHECK (side IN ('GROOM', 'BRIDE', 'BOTH')),
       max_party_size INTEGER NOT NULL DEFAULT 4 CHECK (max_party_size >= 1),
       status TEXT NOT NULL DEFAULT 'APPROVED' CHECK (status IN ('APPROVED', 'REVOKED')),
-      source TEXT NOT NULL DEFAULT 'COUPLE_LIST' CHECK (source IN ('COUPLE_LIST', 'ACCESS_REQUEST')),
+      source TEXT NOT NULL DEFAULT 'COUPLE_LIST' CHECK (source IN ('COUPLE_LIST', 'ACCESS_REQUEST', 'GUEST_REFERRAL')),
+      referred_by_guest_id TEXT REFERENCES guests(id) ON DELETE SET NULL,
+      referred_by_name TEXT NOT NULL DEFAULT '',
+      referred_by_phone TEXT NOT NULL DEFAULT '',
+      revoked_at TEXT,
       created_at TEXT NOT NULL,
       UNIQUE (tenant_id, normalized_phone, normalized_name)
     );
@@ -288,6 +292,54 @@ export function applySchema(db: DatabaseSync): void {
     if (!colSet.has(colName)) {
       db.exec(`ALTER TABLE tenants ADD COLUMN ${colName} ${colDef}`);
     }
+  }
+
+  // Ensure new referral/revocation columns & CHECK constraint exist on guests
+  const guestDdlRow = db.prepare(`SELECT sql FROM sqlite_master WHERE type='table' AND name='guests'`).get() as { sql?: string } | undefined;
+  if (guestDdlRow?.sql && !guestDdlRow.sql.includes("'GUEST_REFERRAL'")) {
+    const gCols = new Set(
+      (db.prepare(`PRAGMA table_info(guests)`).all() as Array<{ name: string }>).map((c) => c.name),
+    );
+    const refIdExpr = gCols.has('referred_by_guest_id') ? 'referred_by_guest_id' : 'NULL';
+    const refNameExpr = gCols.has('referred_by_name') ? 'referred_by_name' : "''";
+    const refPhoneExpr = gCols.has('referred_by_phone') ? 'referred_by_phone' : "''";
+    const revokedAtExpr = gCols.has('revoked_at') ? 'revoked_at' : 'NULL';
+    db.exec(`
+      PRAGMA foreign_keys = OFF;
+      CREATE TABLE guests_new (
+        id TEXT PRIMARY KEY,
+        tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+        full_name TEXT NOT NULL,
+        normalized_name TEXT NOT NULL,
+        phone_raw TEXT NOT NULL,
+        normalized_phone TEXT NOT NULL,
+        side TEXT NOT NULL DEFAULT 'BOTH' CHECK (side IN ('GROOM', 'BRIDE', 'BOTH')),
+        max_party_size INTEGER NOT NULL DEFAULT 4 CHECK (max_party_size >= 1),
+        status TEXT NOT NULL DEFAULT 'APPROVED' CHECK (status IN ('APPROVED', 'REVOKED')),
+        source TEXT NOT NULL DEFAULT 'COUPLE_LIST' CHECK (source IN ('COUPLE_LIST', 'ACCESS_REQUEST', 'GUEST_REFERRAL')),
+        referred_by_guest_id TEXT REFERENCES guests(id) ON DELETE SET NULL,
+        referred_by_name TEXT NOT NULL DEFAULT '',
+        referred_by_phone TEXT NOT NULL DEFAULT '',
+        revoked_at TEXT,
+        created_at TEXT NOT NULL,
+        UNIQUE (tenant_id, normalized_phone, normalized_name)
+      );
+      INSERT INTO guests_new (
+        id, tenant_id, full_name, normalized_name, phone_raw, normalized_phone,
+        side, max_party_size, status, source,
+        referred_by_guest_id, referred_by_name, referred_by_phone, revoked_at, created_at
+      )
+      SELECT
+        id, tenant_id, full_name, normalized_name, phone_raw, normalized_phone,
+        side, max_party_size, status, source,
+        ${refIdExpr}, ${refNameExpr}, ${refPhoneExpr}, ${revokedAtExpr}, created_at
+      FROM guests;
+      DROP TABLE guests;
+      ALTER TABLE guests_new RENAME TO guests;
+      CREATE INDEX IF NOT EXISTS idx_guests_tenant_lookup ON guests(tenant_id, normalized_phone, normalized_name);
+      CREATE INDEX IF NOT EXISTS idx_guests_tenant_status ON guests(tenant_id, status);
+      PRAGMA foreign_keys = ON;
+    `);
   }
 
   // Migrate legacy CHECK constraints on tenants (theme_preset enum / status without PENDING)

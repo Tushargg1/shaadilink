@@ -231,6 +231,10 @@ interface GuestSessionRow {
   max_party_size: number;
   status: GuestStatus;
   source: GuestSource;
+  referred_by_guest_id?: string | null;
+  referred_by_name?: string;
+  referred_by_phone?: string;
+  revoked_at?: string | null;
   created_at: string;
 }
 
@@ -272,7 +276,8 @@ export function attachAuth(db: DatabaseSync) {
 
   const guestFallbackStmt = db.prepare(`
     SELECT id, tenant_id, full_name, normalized_name, phone_raw, normalized_phone,
-           side, max_party_size, status, source, created_at
+           side, max_party_size, status, source,
+           referred_by_guest_id, referred_by_name, referred_by_phone, revoked_at, created_at
     FROM guests
     WHERE id = ? AND tenant_id = ? AND status = 'APPROVED'
   `);
@@ -312,6 +317,10 @@ export function attachAuth(db: DatabaseSync) {
       g.max_party_size AS max_party_size,
       g.status AS status,
       g.source AS source,
+      g.referred_by_guest_id AS referred_by_guest_id,
+      g.referred_by_name AS referred_by_name,
+      g.referred_by_phone AS referred_by_phone,
+      g.revoked_at AS revoked_at,
       g.created_at AS created_at
     FROM sessions s
     JOIN guests g ON g.id = s.guest_id
@@ -435,6 +444,10 @@ export function attachAuth(db: DatabaseSync) {
               maxPartySize: row.max_party_size,
               status: row.status,
               source: row.source,
+              referredByGuestId: row.referred_by_guest_id ?? null,
+              referredByName: row.referred_by_name ?? '',
+              referredByPhone: row.referred_by_phone ?? '',
+              revokedAt: row.revoked_at ?? null,
               createdAt: row.created_at,
             };
           }
@@ -454,6 +467,10 @@ export function attachAuth(db: DatabaseSync) {
                 maxPartySize: g.max_party_size,
                 status: g.status,
                 source: g.source,
+                referredByGuestId: g.referred_by_guest_id ?? null,
+                referredByName: g.referred_by_name ?? '',
+                referredByPhone: g.referred_by_phone ?? '',
+                revokedAt: g.revoked_at ?? null,
                 createdAt: g.created_at,
               };
             }

@@ -289,6 +289,15 @@ interface ThemeFeaturesExtensionProps {
   rsvpMsg: string | null;
   rsvpError: string | null;
   handleRsvpSubmit: (e: FormEvent) => void;
+  // Referrals
+  referrals: any[];
+  refName: string;
+  setRefName: (v: string) => void;
+  refPhone: string;
+  setRefPhone: (v: string) => void;
+  refMsg: string | null;
+  refError: string | null;
+  handleAddReferral: (e: FormEvent) => void;
   // Lightbox & Calendar
   setLightboxImg: (img: { url: string; caption?: string } | null) => void;
   makeGoogleCalendarUrl: (evt: any) => string;
@@ -344,6 +353,14 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
     rsvpMsg,
     rsvpError,
     handleRsvpSubmit,
+    referrals,
+    refName,
+    setRefName,
+    refPhone,
+    setRefPhone,
+    refMsg,
+    refError,
+    handleAddReferral,
     setLightboxImg,
     makeGoogleCalendarUrl,
   } = props;
@@ -1115,6 +1132,94 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
                 </div>
               )}
             </>
+          )}
+        </section>
+      )}
+
+      {/* Invite / Refer Another Guest Login (for logged-in guests) */}
+      {guest && (
+        <section
+          id="guest-referrals"
+          className="rounded-2xl border p-6 shadow-sm space-y-4"
+          style={cardBoxStyle}
+        >
+          <div>
+            <h2
+              className="flex items-center gap-2 text-lg font-bold"
+              style={{ fontFamily: theme.fontHeading, color: theme.accent }}
+            >
+              <Users className="h-4 w-4" /> Invite / Refer Another Guest Login
+            </h2>
+            <p className="mt-1 text-xs" style={{ color: theme.muted }}>
+              Add a family member or friend&apos;s name &amp; phone number so they can log in right away. All referrals are visible to the couple.
+            </p>
+          </div>
+          <form onSubmit={handleAddReferral} className="space-y-3">
+            {refMsg && (
+              <div className="rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700">
+                {refMsg}
+              </div>
+            )}
+            {refError && (
+              <div className="rounded-lg border border-red-400/50 bg-red-500/10 px-3 py-2 text-xs text-red-500">
+                {refError}
+              </div>
+            )}
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <input
+                required
+                value={refName}
+                onChange={(e) => setRefName(e.target.value)}
+                placeholder="Guest Full Name (e.g. Suresh Sharma)"
+                className="rounded-lg border px-3 py-2 text-xs"
+                style={inputStyle}
+              />
+              <input
+                required
+                value={refPhone}
+                onChange={(e) => setRefPhone(e.target.value)}
+                placeholder="10-digit Phone (e.g. 9876500099)"
+                className="rounded-lg border px-3 py-2 text-xs"
+                style={inputStyle}
+              />
+            </div>
+            <button
+              type="submit"
+              className="rounded-full px-5 py-2 text-xs font-semibold transition-opacity hover:opacity-90"
+              style={primaryBtnStyle}
+            >
+              Add Referral Guest Login
+            </button>
+          </form>
+          {referrals.length > 0 && (
+            <div className="space-y-2 pt-3 border-t" style={{ borderColor: theme.border }}>
+              <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: theme.accent }}>
+                Guests Referred By You ({referrals.length})
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {referrals.map((r) => (
+                  <div
+                    key={r.id}
+                    className="flex items-center justify-between rounded-xl border px-3 py-2 text-xs"
+                    style={{ borderColor: theme.border }}
+                  >
+                    <div>
+                      <div className="font-semibold">{r.full_name}</div>
+                      <div className="font-mono text-[11px]" style={{ color: theme.muted }}>{r.phone_raw}</div>
+                    </div>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        r.status === 'REVOKED'
+                          ? 'bg-red-500/15 text-red-500'
+                          : 'bg-emerald-500/15 text-emerald-600'
+                      }`}
+                    >
+                      {r.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </section>
       )}

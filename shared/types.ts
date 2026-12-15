@@ -53,7 +53,7 @@ export type LiveUpdatePublisherRole = 'GROOM' | 'BRIDE' | 'PLATFORM_ADMIN';
 
 export type GuestSide = 'GROOM' | 'BRIDE' | 'BOTH';
 export type GuestStatus = 'APPROVED' | 'REVOKED';
-export type GuestSource = 'COUPLE_LIST' | 'ACCESS_REQUEST';
+export type GuestSource = 'COUPLE_LIST' | 'ACCESS_REQUEST' | 'GUEST_REFERRAL';
 
 export type AccessRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type AttendingStatus = 'ATTENDING' | 'NOT_ATTENDING';
@@ -229,6 +229,10 @@ export interface GuestDto {
   maxPartySize: number;
   status: GuestStatus;
   source: GuestSource;
+  referredByGuestId?: string | null;
+  referredByName?: string;
+  referredByPhone?: string;
+  revokedAt?: string | null;
   createdAt: string;
 }
 
