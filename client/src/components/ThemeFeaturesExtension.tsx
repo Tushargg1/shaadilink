@@ -135,6 +135,7 @@ export function extractThemeFromIframeDoc(doc: Document): ThemeExtensionTokens |
 
 interface ThemeFeaturesExtensionProps {
   theme: ThemeExtensionTokens;
+  showEvents?: boolean;
   data: TenantBootstrapResponse;
   card: PublicCardResponse | null;
   displayTitle: string;
@@ -192,6 +193,7 @@ interface ThemeFeaturesExtensionProps {
 export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
   const {
     theme,
+    showEvents = false,
     data,
     card,
     displayTitle,
@@ -274,93 +276,48 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
 
   return (
     <div
-      className="relative w-full px-4 py-10 space-y-10"
+      className="relative w-full px-4 py-8 space-y-8"
       style={{
         backgroundColor: theme.bg,
         color: theme.text,
         fontFamily: theme.fontBody,
       }}
     >
-      {/* Subtle Theme-Matched Navigation & Portal Strip */}
-      <div
-        className="rounded-2xl border p-3.5 shadow-sm backdrop-blur-sm"
-        style={cardBoxStyle}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style={{ borderColor: theme.border }}>
-          <span
-            className="text-sm font-bold tracking-wide"
-            style={{ fontFamily: theme.fontHeading, color: theme.accent }}
-          >
-            {displayTitle}
+      {/* Subtle logged-in welcome bar (shown ONLY after guest logs in) */}
+      {guest && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-xs shadow-sm"
+          style={cardBoxStyle}
+        >
+          <span className="font-semibold" style={{ color: theme.accent }}>
+            Welcome, {guest.fullName}
           </span>
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-            {guest ? (
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1"
-                style={{ borderColor: theme.border, color: theme.accent }}
-              >
-                Welcome, {guest.fullName}
-                <button
-                  type="button"
-                  onClick={handleGuestLogout}
-                  title="Sign out guest"
-                  className="opacity-80 hover:opacity-100"
-                >
-                  <LogOut className="h-3 w-3" />
-                </button>
-              </span>
-            ) : (
-              <a
-                href="#guest-login"
-                className="rounded-full px-3 py-1 transition-opacity hover:opacity-90"
-                style={primaryBtnStyle}
-              >
-                Guest Login
-              </a>
+          <div className="flex flex-wrap items-center gap-2 font-semibold">
+            {data.features?.family_details?.effectiveEnabled && (
+              <a href="#family" className="hover:opacity-80">Families</a>
             )}
-            <Link
-              to={toTenantHref('/couple/login')}
-              className="rounded-full border px-2.5 py-1 transition-opacity hover:opacity-80"
+            {data.features?.live_updates?.effectiveEnabled && (
+              <a href="#live-updates" className="hover:opacity-80">Live Updates</a>
+            )}
+            {(data.features?.main_gallery?.effectiveEnabled ||
+              data.features?.visitor_gallery?.effectiveEnabled) && (
+              <a href="#galleries" className="hover:opacity-80">Galleries</a>
+            )}
+            {data.features?.rsvp_passes?.effectiveEnabled && (
+              <a href="#rsvp" className="hover:opacity-80">RSVP &amp; Passes</a>
+            )}
+            <button
+              type="button"
+              onClick={handleGuestLogout}
+              title="Sign out guest"
+              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 opacity-85 hover:opacity-100"
               style={outlineBtnStyle}
             >
-              {coupleUser ? 'Couple Studio' : 'Couple Login'}
-            </Link>
-            <Link
-              to={toTenantHref('/scanner')}
-              className="rounded-full border px-2.5 py-1 transition-opacity hover:opacity-80"
-              style={outlineBtnStyle}
-            >
-              Scanner
-            </Link>
+              <LogOut className="h-3 w-3" /> Sign Out
+            </button>
           </div>
         </div>
-        <nav className="flex flex-wrap items-center justify-center gap-3 pt-2.5 text-[11px] font-semibold uppercase tracking-wider" style={{ color: theme.muted }}>
-          <a href="#events" className="hover:opacity-100 transition-opacity" style={{ color: theme.accent }}>
-            Events
-          </a>
-          {data.features?.family_details?.effectiveEnabled && (
-            <a href="#family" className="hover:opacity-100 transition-opacity">
-              Families
-            </a>
-          )}
-          {data.features?.live_updates?.effectiveEnabled && (
-            <a href="#live-updates" className="hover:opacity-100 transition-opacity">
-              Live Updates
-            </a>
-          )}
-          {(data.features?.main_gallery?.effectiveEnabled ||
-            data.features?.visitor_gallery?.effectiveEnabled) && (
-            <a href="#galleries" className="hover:opacity-100 transition-opacity">
-              Galleries
-            </a>
-          )}
-          {data.features?.rsvp_passes?.effectiveEnabled && (
-            <a href="#rsvp" className="hover:opacity-100 transition-opacity">
-              RSVP &amp; Passes
-            </a>
-          )}
-        </nav>
-      </div>
+      )}
 
       {/* Private Card Lock */}
       {cardLocked && !guest && !coupleUser ? (
@@ -378,8 +335,8 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
         </section>
       ) : (
         <>
-          {/* Ceremonies & Schedule */}
-          {card && card.events.length > 0 && (
+          {/* Ceremonies & Schedule (only when template doesn't already render events) */}
+          {showEvents && card && card.events.length > 0 && (
             <section id="events" className="space-y-4">
               <div className="text-center space-y-1">
                 {theme.ornamental && (
@@ -545,7 +502,7 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
             </section>
           )}
 
-          {/* Pre-Wedding Photos */}
+          {/* Pre-Wedding Photos (locked behind guest login) */}
           {card?.features.preweddingGallery && card.preweddingPhotos.length > 0 && (
             <section id="prewedding" className="space-y-4">
               <div className="text-center space-y-1">
@@ -561,25 +518,41 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
                   Pre-Wedding Moments
                 </h2>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                {card.preweddingPhotos.map((p) => (
-                  <div
-                    key={p.id}
-                    onClick={() => setLightboxImg({ url: p.url, caption: p.caption })}
-                    className="group cursor-pointer overflow-hidden rounded-xl border shadow-sm"
-                    style={cardBoxStyle}
+              {!guest ? (
+                <div className="rounded-2xl border p-6 text-center text-xs shadow-sm" style={cardBoxStyle}>
+                  <Lock className="mx-auto mb-2 h-4 w-4" style={{ color: theme.accent }} />
+                  <p style={{ color: theme.muted }}>
+                    Please log in with your ShaadiLink guest pass below to view the Pre-Wedding Shoot photos.
+                  </p>
+                  <a
+                    href="#guest-login"
+                    className="mt-3 inline-block rounded-full px-4 py-1.5 text-[11px] font-semibold"
+                    style={primaryBtnStyle}
                   >
-                    <img
-                      src={p.url}
-                      alt={p.caption || 'Pre-wedding'}
-                      className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    {p.caption && (
-                      <div className="p-2 text-[11px] font-medium">{p.caption}</div>
-                    )}
-                  </div>
-                ))}
-              </div>
+                    Log In to View Photos
+                  </a>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  {card.preweddingPhotos.map((p) => (
+                    <div
+                      key={p.id}
+                      onClick={() => setLightboxImg({ url: p.url, caption: p.caption })}
+                      className="group cursor-pointer overflow-hidden rounded-xl border shadow-sm"
+                      style={cardBoxStyle}
+                    >
+                      <img
+                        src={p.url}
+                        alt={p.caption || 'Pre-wedding'}
+                        className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      {p.caption && (
+                        <div className="p-2 text-[11px] font-medium">{p.caption}</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           )}
         </>
@@ -758,10 +731,10 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
               >
                 <Camera className="h-4 w-4" /> Official Wedding Gallery
               </h2>
-              {mainGalleryLocked ? (
+              {mainGalleryLocked || !guest ? (
                 <div className="rounded-xl border p-5 text-center text-xs" style={{ borderColor: theme.border, color: theme.muted }}>
                   <Lock className="mx-auto mb-1.5 h-4 w-4" style={{ color: theme.accent }} />
-                  Log in with your name &amp; phone number to view the wedding photo gallery.
+                  Log in with your name &amp; phone number to view the official wedding photo gallery.
                 </div>
               ) : mainPhotos.length === 0 ? (
                 <p className="text-xs" style={{ color: theme.muted }}>No wedding photos uploaded yet.</p>
@@ -800,7 +773,7 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
               >
                 <Upload className="h-4 w-4" /> Visitor Photo Gallery
               </h2>
-              {visitorGalleryLocked ? (
+              {visitorGalleryLocked || !guest ? (
                 <div className="rounded-xl border p-5 text-center text-xs" style={{ borderColor: theme.border, color: theme.muted }}>
                   <Lock className="mx-auto mb-1.5 h-4 w-4" style={{ color: theme.accent }} />
                   Log in with your name &amp; phone number to view and share visitor photos.
@@ -1041,6 +1014,17 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
           )}
         </section>
       )}
+
+      {/* Discreet Couple & Gate Scanner access */}
+      <div className="pt-2 text-center text-[11px] flex items-center justify-center gap-4" style={{ color: theme.muted }}>
+        <Link to={toTenantHref('/couple/login')} className="hover:underline">
+          {coupleUser ? 'Couple Studio' : 'Couple Login'}
+        </Link>
+        <span>•</span>
+        <Link to={toTenantHref('/scanner')} className="hover:underline">
+          Gate Scanner
+        </Link>
+      </div>
     </div>
   );
 }
