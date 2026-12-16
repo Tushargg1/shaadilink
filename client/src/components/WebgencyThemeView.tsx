@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { extractThemeFromIframeDoc, type ThemeExtensionTokens } from './ThemeFeaturesExtension';
+import { injectHideScrollbarStyle } from '../lib/iframeScrollbar';
 
 export const WEBGENCY_SLUGS = [
   'wg-thesacredgarden',
@@ -61,7 +62,9 @@ export function WebgencyThemeView({
     if (!iframe) return;
     try {
       const doc = iframe.contentDocument;
-      if (!doc || !doc.body) return;
+      if (!doc) return;
+      injectHideScrollbarStyle(doc);
+      if (!doc.body) return;
       const pair = DEMO_COUPLE_MAP[presetId];
       if (!pair) return;
 
@@ -116,8 +119,12 @@ export function WebgencyThemeView({
   };
 
   useEffect(() => {
-    const t = setTimeout(hydrateIframe, 600);
-    return () => clearTimeout(t);
+    const t0 = setTimeout(hydrateIframe, 120);
+    const t1 = setTimeout(hydrateIframe, 600);
+    return () => {
+      clearTimeout(t0);
+      clearTimeout(t1);
+    };
   }, [presetId, groomName, brideName]);
 
   return (

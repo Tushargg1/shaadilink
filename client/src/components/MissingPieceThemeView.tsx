@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { MISSING_PIECE_MAP } from '../lib/missingPieceCatalog';
 import { extractThemeFromIframeDoc, type ThemeExtensionTokens } from './ThemeFeaturesExtension';
+import { injectHideScrollbarStyle } from '../lib/iframeScrollbar';
 
 const MP_DEMO_PAIRS: Array<[string, string]> = [
   ['Abhishek', 'Kanika'],
@@ -55,7 +56,9 @@ export function MissingPieceThemeView({
     if (!iframe) return;
     try {
       const doc = iframe.contentDocument;
-      if (!doc || !doc.body) return;
+      if (!doc) return;
+      injectHideScrollbarStyle(doc);
+      if (!doc.body) return;
       const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
       const nodes: Text[] = [];
       let n = walker.nextNode();
@@ -110,9 +113,11 @@ export function MissingPieceThemeView({
   };
 
   useEffect(() => {
+    const t0 = setTimeout(hydrate, 120);
     const t1 = setTimeout(hydrate, 700);
     const t2 = setTimeout(hydrate, 1800);
     return () => {
+      clearTimeout(t0);
       clearTimeout(t1);
       clearTimeout(t2);
     };

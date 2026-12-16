@@ -1,4 +1,5 @@
 import { THE_DIGITAL_YES_MAP } from '../lib/theDigitalYesCatalog';
+import { useNativeScrollbarWidth } from '../lib/iframeScrollbar';
 
 export function TheDigitalYesThemeView({
   presetId,
@@ -12,6 +13,7 @@ export function TheDigitalYesThemeView({
   city?: string;
   heroImageUrl?: string;
 }) {
+  const sbWidth = useNativeScrollbarWidth();
   const item = THE_DIGITAL_YES_MAP[presetId];
   if (!item) return null;
 
@@ -24,7 +26,10 @@ export function TheDigitalYesThemeView({
         key={presetId}
         src={src}
         title={item.name}
-        className={`w-full border-0 bg-black ${is3d ? 'h-[calc(100dvh+52px)]' : 'h-[100dvh]'}`}
+        style={{
+          width: sbWidth > 0 ? `calc(100% + ${sbWidth}px)` : '100%',
+        }}
+        className={`block border-0 bg-black ${is3d ? 'h-[calc(100dvh+52px)]' : 'h-[100dvh]'}`}
         allow="autoplay; fullscreen"
         allowFullScreen
         referrerPolicy="no-referrer-when-downgrade"

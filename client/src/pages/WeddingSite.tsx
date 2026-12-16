@@ -676,7 +676,7 @@ export function WeddingSite({
   return (
     <div className="relative min-h-screen bg-[#F5EFE6] text-stone-100 selection:bg-amber-400 selection:text-black">
       <div
-        className={`relative mx-auto min-h-screen w-full max-w-[430px] shadow-[0_0_60px_rgba(30,22,20,0.16)] ${
+        className={`relative mx-auto min-h-screen w-full max-w-[430px] overflow-x-hidden shadow-[0_0_60px_rgba(30,22,20,0.16)] ${
           isCustomHeroTemplate && !isTempleTheme ? '' : 'bg-transparent'
         }`}
         style={
