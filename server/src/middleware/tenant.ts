@@ -84,6 +84,8 @@ interface TenantJoinRow {
   t_requested_slug?: string | null;
   t_custom_domain?: string | null;
   t_couple_paused?: number;
+  t_go_live_at?: string | null;
+  t_expires_at?: string | null;
   t_admin_feature_overrides_json: string;
   t_couple_feature_toggles_json: string;
   t_gating_config_json: string;
@@ -364,6 +366,8 @@ export function resolveTenant(db: DatabaseSync) {
       t.requested_slug AS t_requested_slug,
       t.custom_domain AS t_custom_domain,
       t.couple_paused AS t_couple_paused,
+      t.go_live_at AS t_go_live_at,
+      t.expires_at AS t_expires_at,
       t.admin_feature_overrides_json AS t_admin_feature_overrides_json,
       t.couple_feature_toggles_json AS t_couple_feature_toggles_json,
       t.gating_config_json AS t_gating_config_json,
@@ -578,6 +582,36 @@ export function resolveTenant(db: DatabaseSync) {
             ? `Wedding site "/t/${resolvedSlug}" is currently paused by the couple.`
             : `Wedding site "${resolvedSlug}" is currently suspended`,
           { slug: resolvedSlug, status: row.t_status, paused: isPaused },
+        );
+        return;
+      }
+    }
+
+    // Enforce max 1-month (30-day) validity for Normal Site plan
+    if (row.p_slug === 'normal' && !isAdminExemptRoute) {
+      const startIso = (row.t_go_live_at || row.t_created_at || new Date().toISOString()).slice(0, 10);
+      const maxEndDt = new Date(startIso + 'T00:00:00Z');
+      maxEndDt.setUTCDate(maxEndDt.getUTCDate() + 30);
+      const maxEndIso = maxEndDt.toISOString().slice(0, 10);
+      const effectiveExpiry =
+        row.t_expires_at && row.t_expires_at < maxEndIso ? row.t_expires_at : maxEndIso;
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const isCoupleManagementRoute =
+        rewrittenPathname === '/couple' ||
+        rewrittenPathname.startsWith('/couple/') ||
+        rewrittenPathname === '/api/couple' ||
+        rewrittenPathname.startsWith('/api/couple/') ||
+        rewrittenPathname.startsWith('/api/auth/couple/') ||
+        rewrittenPathname === '/api/auth/logout' ||
+        rewrittenPathname === '/api/auth/me';
+      if (todayIso > effectiveExpiry && !isCoupleManagementRoute) {
+        sendErrorResponse(
+          res,
+          isApi,
+          403,
+          'SITE_EXPIRED',
+          `Wedding link "/t/${resolvedSlug}" has expired after its 1-month validity period and is now inactive.`,
+          { slug: resolvedSlug, expiredAt: effectiveExpiry },
         );
         return;
       }

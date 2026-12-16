@@ -30,6 +30,7 @@ const coupleRegisterSchema = z.object({
   weddingDate: z.string().optional().default(''),
   city: z.string().optional().default(''),
   themePreset: z.string().min(1).max(120).optional().default('ROYAL_MAROON'),
+  planId: z.enum(['plan_normal', 'plan_all_features']).optional(),
   planPurchased: z.boolean().optional().default(true),
   planPriceInr: z.number().int().min(999).max(3999).optional().default(1999),
 });
@@ -144,8 +145,12 @@ export function createAuthRouter(db: DatabaseSync): Router {
       return;
     }
 
-    const defaultPlan = (db.prepare(`SELECT id FROM subscription_plans WHERE is_active=1 ORDER BY price_inr DESC LIMIT 1`).get() as { id: string } | undefined);
-    if (!defaultPlan) {
+    const selectedPlan = (
+      d.planId
+        ? db.prepare(`SELECT id, slug, features_json FROM subscription_plans WHERE id=? AND is_active=1`).get(d.planId)
+        : db.prepare(`SELECT id, slug, features_json FROM subscription_plans WHERE is_active=1 ORDER BY price_inr DESC LIMIT 1`).get()
+    ) as { id: string; slug: string; features_json: string } | undefined;
+    if (!selectedPlan) {
       res.status(500).json({ error: 'NO_PLAN', message: 'No active subscription plan available' });
       return;
     }
@@ -157,18 +162,27 @@ export function createAuthRouter(db: DatabaseSync): Router {
     const hashtag = `#${d.groomName.split(/\s+/)[0]}Ki${d.brideName.split(/\s+/)[0]}`;
 
     const purchasedAt = d.planPurchased ? now : null;
+    const expiresAt =
+      selectedPlan.slug === 'normal'
+        ? (() => {
+            const dt = new Date();
+            dt.setUTCDate(dt.getUTCDate() + 30);
+            return dt.toISOString().slice(0, 10);
+          })()
+        : null;
     db.prepare(`
       INSERT INTO tenants (
         id, slug, title, groom_name, bride_name, wedding_date, city,
         theme_preset, reveal_style, music_enabled, music_url,
         hashtag, blessing_text, hero_subtitle, story_text,
         groom_bio, bride_bio, plan_id, plan_purchased, plan_price_inr, plan_purchased_at,
-        status, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'CURTAIN', 0, NULL, ?, '', '', '', '', '', ?, ?, ?, ?, 'PENDING', ?, ?)
+        couple_feature_toggles_json, expires_at, status, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'CURTAIN', 0, NULL, ?, '', '', '', '', '', ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)
     `).run(
       tenantId, d.slug, title, d.groomName, d.brideName, d.weddingDate, d.city,
-      d.themePreset || 'ROYAL_MAROON', hashtag, defaultPlan.id,
-      d.planPurchased ? 1 : 0, d.planPriceInr ?? 1999, purchasedAt, now, now
+      d.themePreset || 'ROYAL_MAROON', hashtag, selectedPlan.id,
+      d.planPurchased ? 1 : 0, d.planPriceInr ?? 1999, purchasedAt,
+      selectedPlan.features_json, expiresAt, now, now
     );
 
     db.prepare(`

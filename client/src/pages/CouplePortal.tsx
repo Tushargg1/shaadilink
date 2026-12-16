@@ -113,6 +113,9 @@ export function CouplePortal({
   const [regDate, setRegDate] = useState('2026-12-11');
   const [regCity, setRegCity] = useState('Jaipur');
   const [regTheme, setRegTheme] = useState(initialTheme);
+  const [regPlanId, setRegPlanId] = useState<'plan_normal' | 'plan_all_features'>(() =>
+    getUrlParam('plan') === 'plan_normal' ? 'plan_normal' : 'plan_all_features',
+  );
   const [regNotice, setRegNotice] = useState<string | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -331,7 +334,7 @@ export function CouplePortal({
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
       const selectedTpl = TEMPLATES_DATA.find((t) => t.slug === regTheme);
-      const planPriceInr = getTemplatePriceInr(selectedTpl?.category, regTheme);
+      const planPriceInr = regPlanId === 'plan_normal' ? 999 : getTemplatePriceInr(selectedTpl?.category, regTheme);
       const res = await apiFetch<{ message: string; slug: string }>('/api/auth/couple/register', {
         method: 'POST',
         body: JSON.stringify({
@@ -343,6 +346,7 @@ export function CouplePortal({
           weddingDate: regDate,
           city: regCity.trim(),
           themePreset: regTheme,
+          planId: regPlanId,
           planPurchased: true,
           planPriceInr,
         }),
@@ -1063,10 +1067,39 @@ export function CouplePortal({
           ) : (
             <form onSubmit={handleRegister} className="mt-5 space-y-3.5">
               <p className="text-xs text-stone-600">
-                Create your couple account and buy the Complete Wedding Plan (₹999–₹3,999 depending on template). You can customize your template &amp; details right away; your public wedding link goes live once approved by Admin.
+                Choose your package and customize your template &amp; details right away; your public wedding link goes live once approved by Admin.
               </p>
               <div>
-                <label className="block text-xs font-medium text-stone-700">Selected Template &amp; Plan Price</label>
+                <label className="block text-xs font-medium text-stone-700">Select Package</label>
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRegPlanId('plan_normal')}
+                    className={`rounded-lg border p-2.5 text-left text-xs transition ${
+                      regPlanId === 'plan_normal'
+                        ? 'border-rose-800 bg-rose-50 text-rose-950'
+                        : 'border-stone-300 bg-white text-stone-700'
+                    }`}
+                  >
+                    <div className="font-bold">Normal Site — ₹999</div>
+                    <div className="text-[11px] text-stone-500">Site only • Max 1 month, then link expires</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRegPlanId('plan_all_features')}
+                    className={`rounded-lg border p-2.5 text-left text-xs transition ${
+                      regPlanId === 'plan_all_features'
+                        ? 'border-rose-800 bg-rose-50 text-rose-950'
+                        : 'border-stone-300 bg-white text-stone-700'
+                    }`}
+                  >
+                    <div className="font-bold">All Features — ₹999–₹3,999</div>
+                    <div className="text-[11px] text-stone-500">Never-ending link • Groom manages all features</div>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-stone-700">Selected Template</label>
                 <select
                   value={regTheme}
                   onChange={(e) => setRegTheme(e.target.value)}

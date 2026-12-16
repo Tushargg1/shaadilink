@@ -95,18 +95,21 @@ describe('two-layer feature resolver & gating middleware', () => {
     env = createTempTestEnv(true);
     const now = new Date().toISOString();
 
-    // Essential tenant with main_gallery toggled off by couple & live_updates excluded by plan
+    // Normal tenant with all add-on features excluded by plan, plus All-Features tenant with main_gallery toggled off by couple
     env.db
       .prepare(
         `INSERT INTO tenants (
           id, slug, title, groom_name, bride_name, plan_id,
           admin_feature_overrides_json, couple_feature_toggles_json, status, created_at, updated_at
         ) VALUES (
-          'tenant_essential', 'essential-pair', 'Essential Pair', 'A', 'B', 'plan_essential',
+          'tenant_essential', 'essential-pair', 'Essential Pair', 'A', 'B', 'plan_normal',
+          '{}', '{}', 'ACTIVE', ?, ?
+        ), (
+          'tenant_couple_off', 'couple-off-pair', 'Couple Off Pair', 'C', 'D', 'plan_all_features',
           '{}', '{"main_gallery": false}', 'ACTIVE', ?, ?
         )`,
       )
-      .run(now, now);
+      .run(now, now, now, now);
 
     const app = express();
     app.use(express.json());
@@ -140,10 +143,10 @@ describe('two-layer feature resolver & gating middleware', () => {
         reason: 'PLAN_EXCLUDED',
       });
 
-      // Couple disabled -> 403 FEATURE_DISABLED
+      // Couple disabled on All-Features plan -> 403 FEATURE_DISABLED
       const rCoupleDisabled = await rawHttpRequest(srv.port, {
         path: '/api/test/main-gallery',
-        headers: { Host: `essential-pair.localhost:${srv.port}` },
+        headers: { Host: `couple-off-pair.localhost:${srv.port}` },
       });
       expect(rCoupleDisabled.status).toBe(403);
       expect(rCoupleDisabled.json<{ error: string; reason: string }>()).toMatchObject({

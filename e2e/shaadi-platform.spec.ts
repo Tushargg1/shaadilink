@@ -18,12 +18,12 @@ test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
     await page.getByRole('button', { name: /Sign In to Admin Portal/i }).click();
     await expect(page.getByText('ShaadiLink Admin Console')).toBeVisible();
 
-    // 3. Create new couple wedding site on Essential plan
+    // 3. Create new couple wedding site on Normal Site (1 Month Max) plan
     const slug = `riya-kabir-${Date.now().toString().slice(-4)}`;
     await page.getByRole('button', { name: /New Wedding Site/i }).click();
     await page.getByPlaceholder('riya-kabir', { exact: true }).fill(slug);
     await page.getByPlaceholder('Riya & Kabir — Shubh Vivah').fill('Riya & Kabir — Royal Wedding');
-    await page.locator('select').first().selectOption('plan_essential');
+    await page.locator('select').first().selectOption('plan_normal');
     await page.getByPlaceholder('Kabir Malhotra').fill('Kabir Malhotra');
     await page.getByPlaceholder('Riya Kapoor').fill('Riya Kapoor');
     await page.getByPlaceholder('groom@riya-kabir.in').fill(`groom@${slug}.in`);

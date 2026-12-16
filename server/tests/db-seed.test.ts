@@ -66,25 +66,32 @@ describe('database schema & seed', () => {
       return row.cnt;
     };
 
-    expect(count('subscription_plans')).toBe(3);
+    expect(count('subscription_plans')).toBe(2);
     expect(count('users')).toBe(5);
     expect(count('tenants')).toBe(1);
     expect(count('events')).toBe(4);
     expect(count('family_members')).toBe(4);
     expect(count('guests')).toBe(2);
 
-    const essential = db
-      .prepare(`SELECT features_json FROM subscription_plans WHERE id = 'plan_essential'`)
+    const normal = db
+      .prepare(`SELECT features_json FROM subscription_plans WHERE id = 'plan_normal'`)
       .get() as { features_json: string };
-    const essentialFeatures = JSON.parse(essential.features_json) as Record<
+    const normalFeatures = JSON.parse(normal.features_json) as Record<
       string,
       boolean
     >;
-    expect(essentialFeatures.prewedding_gallery).toBe(false);
-    expect(essentialFeatures.live_updates).toBe(false);
-    expect(essentialFeatures.visitor_gallery).toBe(false);
-    expect(essentialFeatures.main_gallery).toBe(true);
-    expect(essentialFeatures.rsvp_passes).toBe(true);
+    expect(normalFeatures.prewedding_gallery).toBe(false);
+    expect(normalFeatures.live_updates).toBe(false);
+    expect(normalFeatures.visitor_gallery).toBe(false);
+    expect(normalFeatures.main_gallery).toBe(false);
+    expect(normalFeatures.rsvp_passes).toBe(false);
+
+    const allFeat = db
+      .prepare(`SELECT features_json FROM subscription_plans WHERE id = 'plan_all_features'`)
+      .get() as { features_json: string };
+    const allFeatObj = JSON.parse(allFeat.features_json) as Record<string, boolean>;
+    expect(allFeatObj.live_updates).toBe(true);
+    expect(allFeatObj.rsvp_passes).toBe(true);
   });
 
   it('enforces case-insensitive email uniqueness and tenant guest uniqueness', () => {

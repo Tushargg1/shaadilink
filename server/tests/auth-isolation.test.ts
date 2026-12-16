@@ -28,7 +28,7 @@ describe('auth & multi-tenant session isolation', () => {
       .prepare(
         `INSERT INTO tenants (
           id, slug, title, groom_name, bride_name, plan_id, status, created_at, updated_at
-        ) VALUES ('tenant_rohan_priya', 'rohan-priya', 'Rohan & Priya', 'Rohan', 'Priya', 'plan_premium', 'ACTIVE', ?, ?)`,
+        ) VALUES ('tenant_rohan_priya', 'rohan-priya', 'Rohan & Priya', 'Rohan', 'Priya', 'plan_all_features', 'ACTIVE', ?, ?)`,
       )
       .run(now, now);
 

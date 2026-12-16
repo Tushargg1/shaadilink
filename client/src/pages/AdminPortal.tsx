@@ -117,8 +117,16 @@ function classifyClientStage(t: TenantRow): Exclude<ClientStage, 'ALL'> {
   if (t.status === 'PENDING') return 'FUTURE';
   if (t.status === 'SUSPENDED') return 'PREVIOUS';
   if (t.go_live_at && t.go_live_at > today) return 'FUTURE';
-  if (t.expires_at && t.expires_at < today) return 'PREVIOUS';
-  if (!t.expires_at && t.wedding_date && diffDays(t.wedding_date, today) > 14) return 'PREVIOUS';
+  if (t.plan_slug === 'normal') {
+    const startRef = t.go_live_at || (t.created_at ? t.created_at.slice(0, 10) : today);
+    const maxDt = new Date(startRef + 'T00:00:00Z');
+    maxDt.setUTCDate(maxDt.getUTCDate() + 30);
+    const maxIso = maxDt.toISOString().slice(0, 10);
+    const effectiveExpiry = t.expires_at && t.expires_at < maxIso ? t.expires_at : maxIso;
+    if (today > effectiveExpiry) return 'PREVIOUS';
+  } else if (t.expires_at && t.expires_at < today) {
+    return 'PREVIOUS';
+  }
   return 'ACTIVE';
 }
 
@@ -126,12 +134,13 @@ function formatClientTiming(t: TenantRow): { badge: string; detail: string } {
   const today = todayIsoDate();
   const stage = classifyClientStage(t);
   const startRef = t.go_live_at || (t.created_at ? t.created_at.slice(0, 10) : today);
+  const isNormal = t.plan_slug === 'normal';
   if (stage === 'FUTURE') {
     if (t.go_live_at && t.go_live_at > today) {
       const daysUntil = diffDays(today, t.go_live_at);
       return {
         badge: `Go-Live in ${daysUntil}d`,
-        detail: `Wants live on ${t.go_live_at}${t.wedding_date ? ` • Wedding ${t.wedding_date}` : ''}`,
+        detail: `Wants live on ${t.go_live_at}${isNormal ? ' (1 Month Max)' : ' (Never-Ending Link)'}`,
       };
     }
     return {
@@ -143,15 +152,25 @@ function formatClientTiming(t: TenantRow): { badge: string; detail: string } {
     const endRef = t.expires_at || t.wedding_date || today;
     const endedDays = Math.max(0, diffDays(endRef, today));
     return {
-      badge: t.status === 'SUSPENDED' ? 'Suspended' : `Ended ${endedDays}d ago`,
-      detail: `Ended ${endRef}${t.wedding_date ? ` • Wedding ${t.wedding_date}` : ''}`,
+      badge: t.status === 'SUSPENDED' ? 'Suspended' : `Inactive (${endedDays}d ago)`,
+      detail: `Expired ${endRef}${t.wedding_date ? ` • Wedding ${t.wedding_date}` : ''}`,
     };
   }
   const liveDays = Math.max(0, diffDays(startRef, today));
-  const remaining = t.expires_at ? ` • ${Math.max(0, diffDays(today, t.expires_at))}d left` : '';
+  if (isNormal) {
+    const maxDt = new Date(startRef + 'T00:00:00Z');
+    maxDt.setUTCDate(maxDt.getUTCDate() + 30);
+    const maxIso = maxDt.toISOString().slice(0, 10);
+    const effectiveExpiry = t.expires_at && t.expires_at < maxIso ? t.expires_at : maxIso;
+    const left = Math.max(0, diffDays(today, effectiveExpiry));
+    return {
+      badge: liveDays === 0 ? 'Live Today' : `Live ${liveDays}d`,
+      detail: `Live since ${startRef} • ${left}d left (1 Month Max)`,
+    };
+  }
   return {
     badge: liveDays === 0 ? 'Live Today' : `Live ${liveDays}d`,
-    detail: `Live since ${startRef}${remaining}`,
+    detail: `Live since ${startRef} • Never-Ending Link`,
   };
 }
 
@@ -228,7 +247,7 @@ export function AdminPortal({
   const [newBrideName, setNewBrideName] = useState('');
   const [newDate, setNewDate] = useState('2026-12-20');
   const [newCity, setNewCity] = useState('Udaipur');
-  const [newPlanId, setNewPlanId] = useState('plan_premium');
+  const [newPlanId, setNewPlanId] = useState('plan_all_features');
   const [newGroomEmail, setNewGroomEmail] = useState('');
   const [newGroomPassword, setNewGroomPassword] = useState('Couple@1234');
   const [newBrideEmail, setNewBrideEmail] = useState('');
@@ -1268,21 +1287,14 @@ export function AdminPortal({
                           onClick={() => applyPlanDurationPreset(30)}
                           className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
                         >
-                          +30d Essential
+                          +30d (1 Month Max)
                         </button>
                         <button
                           type="button"
-                          onClick={() => applyPlanDurationPreset(90)}
+                          onClick={() => setSchedExpires('')}
                           className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
                         >
-                          +90d Premium
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => applyPlanDurationPreset(365)}
-                          className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
-                        >
-                          +365d Bespoke
+                          Never-Ending Link
                         </button>
                       </div>
                     </div>

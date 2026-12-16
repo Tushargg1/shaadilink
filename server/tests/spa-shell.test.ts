@@ -24,8 +24,8 @@ describe('SPA shell, OG metadata injection & API 404 guard', () => {
         `INSERT INTO tenants (
           id, slug, title, groom_name, bride_name, hero_subtitle, plan_id, status, created_at, updated_at
         ) VALUES
-          ('tenant_xss', 'xss-couple', 'A & B <script>alert(1)</script>', 'Rohan"', 'Priya''s', 'Live <img src=x>', 'plan_premium', 'ACTIVE', ?, ?),
-          ('tenant_susp', 'susp-couple', 'Paused', 'C', 'D', '', 'plan_essential', 'SUSPENDED', ?, ?)`,
+          ('tenant_xss', 'xss-couple', 'A & B <script>alert(1)</script>', 'Rohan"', 'Priya''s', 'Live <img src=x>', 'plan_all_features', 'ACTIVE', ?, ?),
+          ('tenant_susp', 'susp-couple', 'Paused', 'C', 'D', '', 'plan_normal', 'SUSPENDED', ?, ?)`,
       )
       .run(now, now, now, now);
 

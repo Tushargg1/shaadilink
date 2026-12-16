@@ -4,15 +4,15 @@ import { DEFAULT_GATING_CONFIG, type PlanFeatureSet } from '../../../shared/type
 import { withTransaction } from './client.js';
 import { hashPassword } from '../middleware/auth.js';
 
-const ESSENTIAL_FEATURES: PlanFeatureSet = {
-  extra_festivals: true,
-  family_details: true,
+const NORMAL_SITE_FEATURES: PlanFeatureSet = {
+  extra_festivals: false,
+  family_details: false,
   prewedding_gallery: false,
   live_updates: false,
-  guest_gating: true,
-  main_gallery: true,
+  guest_gating: false,
+  main_gallery: false,
   visitor_gallery: false,
-  rsvp_passes: true,
+  rsvp_passes: false,
 };
 
 const ALL_TRUE_FEATURES: PlanFeatureSet = {
@@ -30,41 +30,38 @@ export function seedDatabase(db: DatabaseSync): void {
   const now = new Date().toISOString();
 
   withTransaction(db, () => {
-    const insertPlan = db.prepare(`
-      INSERT OR IGNORE INTO subscription_plans (
+    const upsertPlan = db.prepare(`
+      INSERT INTO subscription_plans (
         id, slug, name, price_inr, max_events, max_guests, max_photos, features_json, is_active, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        slug = excluded.slug,
+        name = excluded.name,
+        price_inr = excluded.price_inr,
+        max_events = excluded.max_events,
+        max_guests = excluded.max_guests,
+        max_photos = excluded.max_photos,
+        features_json = excluded.features_json,
+        is_active = 1
     `);
 
-    insertPlan.run(
-      'plan_essential',
-      'essential',
-      'Essential',
-      4999,
+    upsertPlan.run(
+      'plan_normal',
+      'normal',
+      'Normal Site (1 Month Max)',
+      999,
       3,
-      150,
-      50,
-      JSON.stringify(ESSENTIAL_FEATURES),
+      1,
+      1,
+      JSON.stringify(NORMAL_SITE_FEATURES),
       1,
       now,
     );
-    insertPlan.run(
-      'plan_premium',
-      'premium',
-      'Premium',
-      11999,
-      8,
-      500,
-      300,
-      JSON.stringify(ALL_TRUE_FEATURES),
-      1,
-      now,
-    );
-    insertPlan.run(
-      'plan_bespoke',
-      'bespoke',
-      'Bespoke',
-      24999,
+    upsertPlan.run(
+      'plan_all_features',
+      'all-features',
+      'All Features (Never-Ending Link)',
+      3999,
       25,
       2500,
       2000,
@@ -72,6 +69,11 @@ export function seedDatabase(db: DatabaseSync): void {
       1,
       now,
     );
+
+    // Migrate any legacy 3-tier plans to the 2-package model
+    db.prepare(`UPDATE tenants SET plan_id = 'plan_normal' WHERE plan_id = 'plan_essential'`).run();
+    db.prepare(`UPDATE tenants SET plan_id = 'plan_all_features' WHERE plan_id IN ('plan_premium', 'plan_bespoke')`).run();
+    db.prepare(`DELETE FROM subscription_plans WHERE id NOT IN ('plan_normal', 'plan_all_features')`).run();
 
     const adminEmail = (
       process.env.SEED_ADMIN_EMAIL || 'admin@shaadilink.in'
@@ -150,7 +152,7 @@ export function seedDatabase(db: DatabaseSync): void {
       null,
       'Design researcher, Kathak dancer, and curator of every joyful detail of this wedding.',
       null,
-      'plan_bespoke',
+      'plan_all_features',
       '{}',
       JSON.stringify(ALL_TRUE_FEATURES),
       JSON.stringify(DEFAULT_GATING_CONFIG),

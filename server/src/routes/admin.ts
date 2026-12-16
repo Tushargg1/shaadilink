@@ -16,6 +16,18 @@ function requirePlatformAdmin(req: any, res: any, next: any) {
   next();
 }
 
+function addDaysIso(isoDate: string, days: number): string {
+  const dt = new Date(isoDate.slice(0, 10) + 'T00:00:00Z');
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return dt.toISOString().slice(0, 10);
+}
+
+function capNormalExpiry(startIso: string, requestedExpires: string | null | undefined): string {
+  const maxIso = addDaysIso(startIso, 30);
+  if (requestedExpires && requestedExpires <= maxIso) return requestedExpires;
+  return maxIso;
+}
+
 const createTenantSchema = z.object({
   slug: z.string().min(3).max(64),
   title: z.string().min(1).max(200),
@@ -118,6 +130,10 @@ export function createAdminRouter(db: DatabaseSync): Router {
     const planFeatures = parsePlanFeatures(plan.features_json);
     const defaultGating = { invitationCard:false, liveUpdates:true, mainGallery:true, visitorGallery:true, visitorUpload:true, rsvpPasses:true };
 
+    const startIso = d.goLiveAt || now.slice(0, 10);
+    const effectiveExpiresAt =
+      plan.slug === 'normal' ? capNormalExpiry(startIso, d.expiresAt) : d.expiresAt || null;
+
     db.prepare(`
       INSERT INTO tenants (
         id, slug, title, groom_name, bride_name, wedding_date, city,
@@ -133,7 +149,7 @@ export function createAdminRouter(db: DatabaseSync): Router {
       `#${d.groomName.split(' ')[0]}Ki${d.brideName.split(' ')[0]}`, '', '', '',
       '', null, '', null,
       d.planId, '{}', JSON.stringify(planFeatures),
-      JSON.stringify(defaultGating), d.goLiveAt || null, d.expiresAt || null, 'ACTIVE', now, now,
+      JSON.stringify(defaultGating), d.goLiveAt || null, effectiveExpiresAt, 'ACTIVE', now, now,
     );
 
     db.prepare(`INSERT INTO users (id,tenant_id,email,name,role,password_hash,is_active,created_at) VALUES (?,?,?,?,?,?,?,?)`).run(
@@ -204,10 +220,26 @@ export function createAdminRouter(db: DatabaseSync): Router {
   router.patch('/tenants/:tenantId/plan', (req, res) => {
     const parsed = updatePlanSchema.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
-    const plan = db.prepare(`SELECT * FROM subscription_plans WHERE id=? AND is_active=1`).get(parsed.data.planId);
+    const plan = db.prepare(`SELECT * FROM subscription_plans WHERE id=? AND is_active=1`).get(parsed.data.planId) as any;
     if (!plan) { res.status(400).json({ error: 'PLAN_NOT_FOUND' }); return; }
-    db.prepare(`UPDATE tenants SET plan_id=?, updated_at=? WHERE id=?`).run(parsed.data.planId, new Date().toISOString(), req.params.tenantId);
-    res.json({ ok: true });
+    const existing = db.prepare(`SELECT go_live_at, created_at, expires_at FROM tenants WHERE id=?`).get(req.params.tenantId) as any;
+    if (!existing) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    const planFeatures = parsePlanFeatures(plan.features_json);
+    const startIso = (existing.go_live_at || existing.created_at || new Date().toISOString()).slice(0, 10);
+    const nextExpires = plan.slug === 'normal' ? capNormalExpiry(startIso, existing.expires_at) : null;
+    db.prepare(`
+      UPDATE tenants
+      SET plan_id=?, plan_price_inr=?, couple_feature_toggles_json=?, expires_at=?, updated_at=?
+      WHERE id=?
+    `).run(
+      parsed.data.planId,
+      plan.price_inr,
+      JSON.stringify(planFeatures),
+      nextExpires,
+      new Date().toISOString(),
+      req.params.tenantId,
+    );
+    res.json({ ok: true, expiresAt: nextExpires });
   });
 
   const scheduleSchema = z.object({
@@ -221,10 +253,16 @@ export function createAdminRouter(db: DatabaseSync): Router {
       res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() });
       return;
     }
-    const existing = db.prepare(`SELECT id, go_live_at, expires_at FROM tenants WHERE id=?`).get(req.params.tenantId) as any;
+    const existing = db
+      .prepare(`SELECT t.id, t.go_live_at, t.expires_at, t.created_at, p.slug AS plan_slug FROM tenants t JOIN subscription_plans p ON p.id=t.plan_id WHERE t.id=?`)
+      .get(req.params.tenantId) as any;
     if (!existing) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
     const nextGoLive = parsed.data.goLiveAt !== undefined ? parsed.data.goLiveAt : existing.go_live_at;
-    const nextExpires = parsed.data.expiresAt !== undefined ? parsed.data.expiresAt : existing.expires_at;
+    let nextExpires = parsed.data.expiresAt !== undefined ? parsed.data.expiresAt : existing.expires_at;
+    if (existing.plan_slug === 'normal') {
+      const startIso = (nextGoLive || existing.created_at || new Date().toISOString()).slice(0, 10);
+      nextExpires = capNormalExpiry(startIso, nextExpires);
+    }
     db.prepare(`UPDATE tenants SET go_live_at=?, expires_at=?, updated_at=? WHERE id=?`).run(
       nextGoLive || null,
       nextExpires || null,

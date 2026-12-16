@@ -25,7 +25,7 @@ describe('tenant resolution middleware', () => {
       .prepare(
         `INSERT INTO tenants (
           id, slug, title, groom_name, bride_name, plan_id, status, created_at, updated_at
-        ) VALUES ('tenant_suspended', 'suspended-wed', 'Suspended Wedding', 'A', 'B', 'plan_essential', 'SUSPENDED', ?, ?)`,
+        ) VALUES ('tenant_suspended', 'suspended-wed', 'Suspended Wedding', 'A', 'B', 'plan_normal', 'SUSPENDED', ?, ?)`,
       )
       .run(now, now);
 
@@ -349,5 +349,34 @@ describe('tenant resolution middleware', () => {
     expect(body.mode).toBe('TENANT');
     expect(body.tenant?.slug).toBe('annu-aman');
     expect(body.tenant?.customDomain).toBe('wedding.custom.org');
+  });
+
+  it('expires Normal Site links after 1 month (30 days) while All Features stays never-ending', async () => {
+    const oldDate = '2025-01-01';
+    const now = new Date().toISOString();
+    env.db
+      .prepare(
+        `INSERT INTO tenants (
+          id, slug, title, groom_name, bride_name, plan_id, go_live_at, status, created_at, updated_at
+        ) VALUES ('tenant_expired_normal', 'old-normal', 'Old Normal', 'A', 'B', 'plan_normal', ?, 'ACTIVE', ?, ?)`,
+      )
+      .run(oldDate, now, now);
+
+    const expiredRes = await rawHttpRequest(srv.port, {
+      path: '/api/public/card',
+      headers: { Host: 'old-normal.wedding.com' },
+    });
+    expect(expiredRes.status).toBe(403);
+    expect(expiredRes.json<{ error: string }>().error).toBe('SITE_EXPIRED');
+
+    // All Features site with old go_live_at remains active (never-ending)
+    env.db
+      .prepare(`UPDATE tenants SET go_live_at = ? WHERE id = 'tenant_annu_aman'`)
+      .run(oldDate);
+    const lifetimeRes = await rawHttpRequest(srv.port, {
+      path: '/api/public/card',
+      headers: { Host: 'annu-aman.wedding.com' },
+    });
+    expect(lifetimeRes.status).toBe(200);
   });
 });

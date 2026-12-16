@@ -251,10 +251,11 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     res.json({ ok: true });
   });
 
-  // ── Purchase Complete Wedding Plan (₹999 - ₹3,999 depending on template) ─────
+  // ── Purchase Plan (Normal 1-Month Site or All-Features Never-Ending Link) ───
   const purchasePlanSchema = z.object({
     themePreset: z.string().min(1).max(120),
     planPriceInr: z.number().int().min(999).max(3999),
+    planId: z.enum(['plan_normal', 'plan_all_features']).optional(),
   });
 
   router.post('/purchase-plan', requireGroomOrBride, (req, res) => {
@@ -262,11 +263,31 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
     const tid = req.tenantCtx!.tenant.id;
     const now = new Date().toISOString();
+    const chosenPlanId = parsed.data.planId || req.tenantCtx!.plan.id;
+    const plan = db.prepare(`SELECT id, slug, features_json FROM subscription_plans WHERE id=?`).get(chosenPlanId) as any;
+    const nextExpires =
+      plan?.slug === 'normal'
+        ? (() => {
+            const dt = new Date();
+            dt.setUTCDate(dt.getUTCDate() + 30);
+            return dt.toISOString().slice(0, 10);
+          })()
+        : null;
     db.prepare(`
       UPDATE tenants
-      SET theme_preset=?, plan_purchased=1, plan_price_inr=?, plan_purchased_at=?, updated_at=?
+      SET theme_preset=?, plan_id=?, plan_purchased=1, plan_price_inr=?, plan_purchased_at=?,
+          couple_feature_toggles_json=COALESCE(?, couple_feature_toggles_json), expires_at=?, updated_at=?
       WHERE id=?
-    `).run(parsed.data.themePreset, parsed.data.planPriceInr, now, now, tid);
+    `).run(
+      parsed.data.themePreset,
+      plan?.id || chosenPlanId,
+      parsed.data.planPriceInr,
+      now,
+      plan?.features_json || null,
+      nextExpires,
+      now,
+      tid,
+    );
     res.json({
       ok: true,
       planPurchased: true,
