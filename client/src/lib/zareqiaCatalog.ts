@@ -193,22 +193,6 @@ export const ZAREQIA_ITEMS: ZareqiaItem[] = [
     "desc": "Pearlescent lavender envelope, ivory blossoms, and a pearl charm reveal"
   },
   {
-    "slug": "zq-royal-elegance",
-    "name": "Royal Elegance",
-    "isRoyal": true,
-    "categoryLabel": "Premium",
-    "icon": "👑",
-    "poster": "https://zareqia.com/__l5e/assets-v1/d9689561-7e1c-4a94-a49e-be67adcf8a9d/Royal_Elegance.webp",
-    "video": "https://zareqia.com/__l5e/assets-v1/3ad8184f-bec9-40f9-a6da-62f441a41f73/demo-royal-elegance.mp4",
-    "welcomeBg": "",
-    "generalBg": "",
-    "endBg": "",
-    "bg": "#292524",
-    "accent": "#f59e0b",
-    "text": "#fefce8",
-    "desc": "Velvet cream and crimson cinematic experience with palace motifs"
-  },
-  {
     "slug": "zq-royal-prestige",
     "name": "Royal Prestige",
     "isRoyal": true,
@@ -351,22 +335,6 @@ export const ZAREQIA_ITEMS: ZareqiaItem[] = [
     "accent": "#fbbf24",
     "text": "#f8fafc",
     "desc": "Deep navy and gold with geometric patterns and book-style opening"
-  },
-  {
-    "slug": "zq-royal-elegance",
-    "name": "Majestic Love",
-    "isRoyal": false,
-    "categoryLabel": "Classic Luxury",
-    "icon": "✨",
-    "poster": "/theme-previews/tirupati-balaji-1.webp",
-    "video": "https://zareqia.com/__l5e/assets-v1/3ad8184f-bec9-40f9-a6da-62f441a41f73/demo-royal-elegance.mp4",
-    "welcomeBg": "",
-    "generalBg": "",
-    "endBg": "",
-    "bg": "#292524",
-    "accent": "#f59e0b",
-    "text": "#fefce8",
-    "desc": "Classic ivory and gold with palace motifs and velvet curtain reveal"
   },
   {
     "slug": "zq-mughal-emerald",
