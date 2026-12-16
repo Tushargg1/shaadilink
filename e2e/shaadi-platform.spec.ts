@@ -32,11 +32,22 @@ test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
 
     await expect(page.getByText(`Created wedding site ${slug}.wedding.com`)).toBeVisible();
 
-    // Verify Admin stays on same tab after refresh
+    // Verify Admin stays on same tab after refresh & deleted template link is blocked
     await page.getByRole('button', { name: /Templates \(/i }).click();
     await expect(page.getByText('Manage Wedding Templates')).toBeVisible();
     await page.reload();
     await expect(page.getByText('Manage Wedding Templates')).toBeVisible();
+
+    const tplCard = page.locator('.rounded-xl', { hasText: 'beach-coastal' }).first();
+    await tplCard.getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText(/Template "beach-coastal" is now DELETED/i)).toBeVisible();
+
+    const delCtx = await browser.newContext();
+    const delPage = await delCtx.newPage();
+    await delPage.goto(tenantPathUrl('annu-aman', '/?theme=beach-coastal'));
+    await expect(delPage.getByText('This Template Is No Longer Available')).toBeVisible();
+    await delCtx.close();
+
     await page.getByRole('button', { name: /Wedding Sites/i }).click();
 
     // 4. Verify subdomain routing resolves the new couple site

@@ -139,7 +139,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
 
   const sseClients = new Map<string, Set<Response>>();
 
-  app.use('/api', createTenantRouter());
+  app.use('/api', createTenantRouter(db));
   app.use('/api', createAuthRouter(db));
   app.use('/api/admin', createAdminRouter(db));
   app.use('/api/couple', createCoupleRouter(db, sseClients));

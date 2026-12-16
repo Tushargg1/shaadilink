@@ -1,11 +1,26 @@
 import { Router } from 'express';
+import type { DatabaseSync } from 'node:sqlite';
 import type { TenantBootstrapResponse } from '../../../shared/types.js';
 import { toPublicTenantSummary } from '../middleware/tenant.js';
 
-export function createTenantRouter(): Router {
+function loadDisabledTemplates(db: DatabaseSync): Record<string, string> {
+  const rows = db.prepare(`SELECT slug, status FROM template_overrides WHERE status != 'ACTIVE'`).all() as Array<{
+    slug: string;
+    status: string;
+  }>;
+  const map: Record<string, string> = {};
+  for (const r of rows) {
+    map[r.slug] = r.status;
+  }
+  return map;
+}
+
+export function createTenantRouter(db: DatabaseSync): Router {
   const router = Router();
 
   router.get('/tenant/bootstrap', (req, res) => {
+    const disabledTemplates = loadDisabledTemplates(db);
+
     if (!req.tenantCtx) {
       const payload: TenantBootstrapResponse = {
         mode: 'PLATFORM',
@@ -13,6 +28,7 @@ export function createTenantRouter(): Router {
         plan: null,
         features: null,
         gatingConfig: null,
+        disabledTemplates,
         auth: {
           platformUser: req.auth?.platformUser ?? null,
           coupleUser: null,
@@ -34,6 +50,7 @@ export function createTenantRouter(): Router {
       },
       features,
       gatingConfig,
+      disabledTemplates,
       auth: {
         platformUser: null,
         coupleUser: req.auth?.coupleUser ?? null,

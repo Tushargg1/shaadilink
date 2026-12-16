@@ -95,7 +95,8 @@ export function WeddingSite({
   // Active Wedding Template & Background Video Preset
   const resolvePresetFromTenant = (preset: string) => {
     if (!preset || preset === 'ROYAL_MAROON' || preset === 'MARIGOLD_DUSK' || preset === 'MIDNIGHT_NIKAH' || preset === 'MINIMALIST_IVORY') {
-      return 'diya-courtyard';
+      const fallbacks = ['diya-courtyard', 'golden-bokeh', 'royal-blush', 'beach-coastal', 'balaji-temple'];
+      return fallbacks.find((s) => !data.disabledTemplates?.[s]) || 'balaji-temple';
     }
     if (preset === 'KALYANA_MANDAPAM' || preset === 'EMERALD_DEVOTION') {
       return 'balaji-temple';
@@ -427,6 +428,50 @@ export function WeddingSite({
     } catch (err) {
       setRsvpError(err instanceof ApiClientError ? err.message : 'RSVP failed');
     }
+  }
+
+  const urlThemeParam =
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('theme')?.trim() || '' : '';
+  const blockedThemeStatus = urlThemeParam
+    ? data.disabledTemplates?.[urlThemeParam]
+    : data.disabledTemplates?.[tenant.themePreset];
+
+  if (blockedThemeStatus === 'DELETED' || blockedThemeStatus === 'DEACTIVATED') {
+    const isDeleted = blockedThemeStatus === 'DELETED';
+    return (
+      <div className="min-h-screen bg-[#FAF7F2] px-6 py-16 flex items-center justify-center">
+        <div className="mx-auto max-w-md rounded-3xl border border-[#E5DDD0] bg-white p-8 text-center shadow-sm space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-rose-800">
+            <Crown className="h-6 w-6" />
+          </div>
+          <div className="text-xs font-semibold uppercase tracking-widest text-rose-800">
+            {isDeleted ? 'Theme Deleted' : 'Theme Deactivated'}
+          </div>
+          <h1 className="text-2xl font-bold text-stone-900 font-serif">
+            {isDeleted ? 'This Template Is No Longer Available' : 'This Template Is Currently Paused'}
+          </h1>
+          <p className="text-sm text-stone-600 leading-relaxed">
+            {isDeleted
+              ? `The template "${urlThemeParam || tenant.themePreset}" has been permanently deleted by the ShaadiLink administrator, so its link is disabled.`
+              : `The template "${urlThemeParam || tenant.themePreset}" has been deactivated by the ShaadiLink administrator.`}
+          </p>
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/#templates"
+              className="rounded-xl bg-[#6E162B] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#581022]"
+            >
+              Browse Active Templates
+            </Link>
+            <Link
+              to="/"
+              className="rounded-xl border border-stone-300 px-4 py-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+            >
+              Back to Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const isCoupleOrAdmin = Boolean(data.auth.coupleUser || data.auth.platformUser);

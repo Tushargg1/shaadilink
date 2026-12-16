@@ -355,6 +355,7 @@ export interface TenantBootstrapResponse {
   plan: { id: string; slug: string; name: string } | null;
   features: FeatureMap | null;
   gatingConfig: GatingConfig | null;
+  disabledTemplates?: Record<string, string>;
   auth: {
     platformUser: AuthUserDto | null;
     coupleUser: AuthUserDto | null;
