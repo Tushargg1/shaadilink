@@ -46,9 +46,9 @@ export function ZareqiaThemeView({
     setTimeout(() => setGateState('open'), 1000);
   };
 
-  const heroBg = item.welcomeBg || item.poster;
-  const bodyBg = item.generalBg || item.poster;
-  const endBg = item.endBg || item.poster;
+  const heroBg = item.welcomeBg || item.generalBg || '';
+  const bodyBg = item.generalBg || item.endBg || '';
+  const endBg = item.endBg || item.generalBg || '';
 
   return (
     <div
@@ -106,19 +106,25 @@ export function ZareqiaThemeView({
 
       {/* HERO SECTION */}
       <section className="relative flex min-h-screen w-full flex-col items-center justify-center px-4 py-16 text-center overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${heroBg})`,
-            opacity: item.welcomeBg ? 0.92 : 0.55,
-          }}
-        />
+        {heroBg ? (
+          <div
+            className="absolute inset-0 bg-cover bg-center opacity-90"
+            style={{ backgroundImage: `url(${heroBg})` }}
+          />
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `radial-gradient(circle at 50% 25%, ${item.accent}2B 0%, ${item.bg} 72%)`,
+            }}
+          />
+        )}
         <div
           className="absolute inset-0"
           style={{
-            background: item.welcomeBg
+            background: heroBg
               ? 'linear-gradient(180deg, rgba(10,8,7,0.35) 0%, rgba(10,8,7,0.55) 55%, rgba(10,8,7,0.88) 100%)'
-              : 'linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.45) 50%, rgba(0,0,0,0.88) 100%)',
+              : 'linear-gradient(180deg, rgba(10,8,7,0.15) 0%, rgba(10,8,7,0.35) 60%, rgba(10,8,7,0.85) 100%)',
           }}
         />
 
@@ -171,10 +177,12 @@ export function ZareqiaThemeView({
       {/* EVENTS SCHEDULE */}
       {events.length > 0 && (
         <section className="relative px-4 py-14">
-          <div
-            className="absolute inset-0 bg-cover bg-center opacity-20"
-            style={{ backgroundImage: `url(${bodyBg})` }}
-          />
+          {bodyBg && (
+            <div
+              className="absolute inset-0 bg-cover bg-center opacity-20"
+              style={{ backgroundImage: `url(${bodyBg})` }}
+            />
+          )}
           <div className="relative z-10 w-full space-y-6">
             <div className="text-center">
               <span className="text-[11px] uppercase tracking-[0.28em]" style={{ color: item.accent }}>
@@ -220,10 +228,12 @@ export function ZareqiaThemeView({
 
       {/* FAMILY & CLOSING */}
       <footer className="relative px-6 py-20 text-center">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-25"
-          style={{ backgroundImage: `url(${endBg})` }}
-        />
+        {endBg && (
+          <div
+            className="absolute inset-0 bg-cover bg-center opacity-25"
+            style={{ backgroundImage: `url(${endBg})` }}
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
         <div className="relative z-10 mx-auto max-w-2xl space-y-4">
           {familyMembers.length > 0 && (
