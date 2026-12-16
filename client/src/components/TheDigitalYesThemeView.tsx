@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { Calendar, ChevronDown, Clock, MapPin, Sparkles } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Calendar, ChevronDown, Clock, MapPin } from 'lucide-react';
 import { THE_DIGITAL_YES_MAP } from '../lib/theDigitalYesCatalog';
 import { MuhuratCountdown } from './MuhuratCountdown';
 import { FallingPetals } from './FallingPetals';
@@ -43,7 +43,6 @@ export function TheDigitalYesThemeView({
   children,
 }: TheDigitalYesThemeViewProps) {
   const item = THE_DIGITAL_YES_MAP[presetId];
-  const [curtainOpen, setCurtainOpen] = useState(false);
 
   if (!item) return null;
 
@@ -74,9 +73,6 @@ export function TheDigitalYesThemeView({
       ? `${venueName}, ${city}`
       : venueName || city || 'Rambagh Palace, Jaipur';
 
-  const gInitial = (groomName || 'B').trim().charAt(0).toUpperCase();
-  const bInitial = (brideName || 'P').trim().charAt(0).toUpperCase();
-
   return (
     <div
       className="relative min-h-screen w-full overflow-x-hidden"
@@ -86,63 +82,7 @@ export function TheDigitalYesThemeView({
         fontFamily: "'Cormorant Garamond', Georgia, serif",
       }}
     >
-      {/* Interactive Opening Envelope / Wax Seal Reveal */}
-      {!curtainOpen && (
-        <div
-          className="fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 flex flex-col items-center justify-center px-6 text-center transition-all duration-700"
-          style={{
-            backgroundColor: palette.bg,
-            backgroundImage: `linear-gradient(180deg, ${isDark ? 'rgba(18,12,14,0.72)' : 'rgba(251,248,243,0.78)'}, ${isDark ? 'rgba(18,12,14,0.92)' : 'rgba(251,248,243,0.94)'}), url(${primaryVisual})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        >
-          <div
-            className="w-full max-w-sm rounded-3xl border p-8 shadow-2xl backdrop-blur-sm space-y-5"
-            style={{
-              backgroundColor: isDark ? 'rgba(18,12,14,0.78)' : 'rgba(255,255,255,0.88)',
-              borderColor: palette.border,
-            }}
-          >
-            <div
-              className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 text-lg font-bold tracking-wider shadow-md"
-              style={{
-                borderColor: palette.accent,
-                color: palette.accent,
-                backgroundColor: isDark ? 'rgba(212,175,55,0.12)' : 'rgba(110,22,43,0.06)',
-              }}
-            >
-              {gInitial}&amp;{bInitial}
-            </div>
-            <div
-              className="text-[11px] font-semibold uppercase tracking-[0.28em]"
-              style={{ color: palette.accent, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
-            >
-              {item.name} · Digital Suite
-            </div>
-            <h2 className="text-3xl font-bold leading-tight">
-              {groomName} <span style={{ color: palette.accent }}>&amp;</span> {brideName}
-            </h2>
-            <p className="text-xs leading-relaxed" style={{ color: palette.muted, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
-              {blessingText || item.desc}
-            </p>
-            <button
-              type="button"
-              onClick={() => setCurtainOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-widest shadow-lg transition-transform hover:scale-105 cursor-pointer"
-              style={{
-                backgroundColor: palette.accent,
-                color: palette.accentText,
-                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-              }}
-            >
-              <Sparkles className="h-3.5 w-3.5" /> Open Invitation
-            </button>
-          </div>
-        </div>
-      )}
-
-      <FallingPetals active={curtainOpen} count={16} />
+      <FallingPetals active={true} count={14} />
 
       {/* 1. FIRST HOME PAGE / HERO */}
       <section className="relative flex min-h-screen flex-col items-center justify-between px-5 py-12 text-center overflow-hidden">

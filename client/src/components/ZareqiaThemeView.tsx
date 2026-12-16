@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Calendar, Clock, MapPin, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { Calendar, Clock, MapPin, Volume2, VolumeX } from 'lucide-react';
 import { ZAREQIA_MAP } from '../lib/zareqiaCatalog';
 import { MuhuratCountdown } from './MuhuratCountdown';
 import { FallingPetals } from './FallingPetals';
@@ -93,7 +93,9 @@ export function ZareqiaThemeView({
                 onEnded={() => setGateState('open')}
                 className="absolute inset-0 h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-black/35" />
+              {gateState === 'playing' && (
+                <div className="pointer-events-none absolute inset-0 bg-black/15" />
+              )}
             </>
           ) : (
             <>
@@ -116,31 +118,9 @@ export function ZareqiaThemeView({
             <button
               type="button"
               onClick={handleOpen}
-              className="relative z-10 flex flex-col items-center gap-4 rounded-3xl border px-10 py-8 text-center shadow-2xl backdrop-blur-md transition-transform hover:scale-105"
-              style={{
-                backgroundColor: 'rgba(15, 12, 10, 0.72)',
-                borderColor: item.accent,
-              }}
-            >
-              <div
-                className="flex h-20 w-20 items-center justify-center rounded-full border-2 text-2xl font-bold tracking-widest shadow-lg"
-                style={{ borderColor: item.accent, color: item.accent }}
-              >
-                {gInitial}&amp;{bInitial}
-              </div>
-              <div className="text-xs uppercase tracking-[0.3em] opacity-80">
-                {item.name}
-              </div>
-              <div className="text-2xl font-bold tracking-wide text-white">
-                {groomName} &amp; {brideName}
-              </div>
-              <span
-                className="mt-1 inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold uppercase tracking-widest text-stone-950 shadow-lg"
-                style={{ backgroundColor: item.accent }}
-              >
-                <Sparkles className="h-3.5 w-3.5" /> Tap to Open Invitation
-              </span>
-            </button>
+              aria-label={`Tap to open ${groomName} & ${brideName} invitation`}
+              className="absolute inset-0 z-10 cursor-pointer bg-transparent focus:outline-none"
+            />
           )}
 
           {gateState === 'playing' && item.video && (
