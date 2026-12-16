@@ -26,7 +26,7 @@ import {
   type GatingConfig,
   type TenantBootstrapResponse,
 } from '@shared/types';
-import { ApiClientError, apiFetch, toTenantHref } from '../lib/api';
+import { ApiClientError, apiFetch, getUrlParam, setUrlParams, toTenantHref } from '../lib/api';
 import { TEMPLATES_DATA } from '../components/TemplateShowcase';
 
 function extractCoordsFromMapUrl(url: string): { lat: number; lng: number } | null {
@@ -67,6 +67,17 @@ const GATING_LABELS: Record<keyof GatingConfig, string> = {
   visitorUpload: 'Require Guest Login to Upload Photos',
   rsvpPasses: 'Require Guest Login for RSVP & Passes',
 };
+
+const VALID_TABS: readonly TabKey[] = [
+  'details',
+  'events',
+  'family',
+  'photos',
+  'guests',
+  'live',
+  'rsvps',
+  'settings',
+];
 
 export function CouplePortal({
   data,
@@ -111,7 +122,15 @@ export function CouplePortal({
       .catch(() => {});
   }, []);
 
-  const [activeTab, setActiveTab] = useState<TabKey>('details');
+  const [activeTab, setActiveTabState] = useState<TabKey>(() => {
+    const raw = getUrlParam('tab') as TabKey | null;
+    return raw && VALID_TABS.includes(raw) ? raw : 'details';
+  });
+
+  const setActiveTab = (next: TabKey) => {
+    setActiveTabState(next);
+    setUrlParams({ tab: next === 'details' ? null : next });
+  };
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -732,7 +751,7 @@ export function CouplePortal({
           <div className="mt-5 flex rounded-xl bg-stone-100 p-1">
             <button
               type="button"
-              onClick={() => { setAuthTab('login'); setLoginError(null); }}
+              onClick={() => { setAuthTab('login'); setUrlParams({ mode: null }); setLoginError(null); }}
               className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${
                 authTab === 'login' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
               }`}
@@ -741,7 +760,7 @@ export function CouplePortal({
             </button>
             <button
               type="button"
-              onClick={() => { setAuthTab('register'); setLoginError(null); }}
+              onClick={() => { setAuthTab('register'); setUrlParams({ mode: 'register' }); setLoginError(null); }}
               className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${
                 authTab === 'register' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
               }`}

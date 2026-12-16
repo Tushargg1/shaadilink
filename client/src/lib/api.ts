@@ -44,6 +44,34 @@ export function toApiPath(apiPath: string, pathname?: string): string {
   return apiPath;
 }
 
+export function getUrlParam(key: string): string | null {
+  if (typeof window === 'undefined') return null;
+  return new URLSearchParams(window.location.search).get(key);
+}
+
+export function setUrlParams(
+  updates: Record<string, string | null | undefined>,
+): void {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  let changed = false;
+  for (const [key, val] of Object.entries(updates)) {
+    const prev = url.searchParams.get(key);
+    if (val === null || val === undefined || val === '') {
+      if (prev !== null) {
+        url.searchParams.delete(key);
+        changed = true;
+      }
+    } else if (prev !== val) {
+      url.searchParams.set(key, val);
+      changed = true;
+    }
+  }
+  if (changed) {
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  }
+}
+
 export function toTenantHref(subPath: string, pathname?: string): string {
   const slug = getPathTenantSlug(pathname);
   const normalized = subPath.startsWith('/') ? subPath : `/${subPath}`;

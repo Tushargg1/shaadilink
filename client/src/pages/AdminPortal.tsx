@@ -23,7 +23,7 @@ import {
   type FeatureKey,
   type GatingConfig,
 } from '@shared/types';
-import { ApiClientError, apiFetch } from '../lib/api';
+import { ApiClientError, apiFetch, getUrlParam, setUrlParams } from '../lib/api';
 import {
   TEMPLATES_DATA,
   SECTION_TABS,
@@ -104,17 +104,42 @@ export function AdminPortal({
   const [loginError, setLoginError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const [adminTab, setAdminTab] = useState<'sites' | 'templates'>('sites');
+  const [adminTab, setAdminTabState] = useState<'sites' | 'templates'>(() =>
+    getUrlParam('tab') === 'templates' ? 'templates' : 'sites',
+  );
   const [templateStatuses, setTemplateStatuses] = useState<Record<string, string>>({});
   const [templateCategories, setTemplateCategories] = useState<Record<string, string>>({});
-  const [tplSection, setTplSection] = useState<TemplateSection>('all');
+  const [tplSection, setTplSectionState] = useState<TemplateSection>(() => {
+    const raw = getUrlParam('section') as TemplateSection | null;
+    return raw && SECTION_TABS.some((s) => s.id === raw) ? raw : 'all';
+  });
   const [tplSearch, setTplSearch] = useState('');
-  const [tplFilter, setTplFilter] = useState<'all' | 'ACTIVE' | 'DEACTIVATED'>('all');
+  const [tplFilter, setTplFilterState] = useState<'all' | 'ACTIVE' | 'DEACTIVATED'>(() => {
+    const raw = getUrlParam('status');
+    return raw === 'ACTIVE' || raw === 'DEACTIVATED' ? raw : 'all';
+  });
 
   const [plans, setPlans] = useState<PlanRow[]>([]);
   const [tenants, setTenants] = useState<TenantRow[]>([]);
   const [stats, setStats] = useState<StatsDto | null>(null);
-  const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
+  const [selectedTenantId, setSelectedTenantIdState] = useState<string | null>(() => getUrlParam('site'));
+
+  const setAdminTab = (next: 'sites' | 'templates') => {
+    setAdminTabState(next);
+    setUrlParams({ tab: next === 'sites' ? null : next });
+  };
+  const setSelectedTenantId = (next: string | null) => {
+    setSelectedTenantIdState(next);
+    setUrlParams({ site: next });
+  };
+  const setTplSection = (next: TemplateSection) => {
+    setTplSectionState(next);
+    setUrlParams({ section: next === 'all' ? null : next });
+  };
+  const setTplFilter = (next: 'all' | 'ACTIVE' | 'DEACTIVATED') => {
+    setTplFilterState(next);
+    setUrlParams({ status: next === 'all' ? null : next });
+  };
   const [rsvpSummary, setRsvpSummary] = useState<any>(null);
   const [passes, setPasses] = useState<any[]>([]);
   const [accessRequests, setAccessRequests] = useState<any[]>([]);
@@ -148,8 +173,8 @@ export function AdminPortal({
       setStats(sRes);
       setTemplateStatuses(tplRes.statuses || {});
       setTemplateCategories(tplRes.categories || {});
-      if (!selectedTenantId && tRes.tenants.length > 0) {
-        setSelectedTenantId(tRes.tenants[0].id);
+      if (tRes.tenants.length > 0 && (!selectedTenantId || !tRes.tenants.some((t) => t.id === selectedTenantId))) {
+        setSelectedTenantIdState(tRes.tenants[0].id);
       }
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Failed to load admin data');

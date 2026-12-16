@@ -32,6 +32,13 @@ test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
 
     await expect(page.getByText(`Created wedding site ${slug}.wedding.com`)).toBeVisible();
 
+    // Verify Admin stays on same tab after refresh
+    await page.getByRole('button', { name: /Templates \(/i }).click();
+    await expect(page.getByText('Manage Wedding Templates')).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('Manage Wedding Templates')).toBeVisible();
+    await page.getByRole('button', { name: /Wedding Sites/i }).click();
+
     // 4. Verify subdomain routing resolves the new couple site
     const tenantCtx = await browser.newContext();
     const tenantPage = await tenantCtx.newPage();
@@ -303,9 +310,8 @@ test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
     await refPage.getByRole('button', { name: /Verify & Enter/i }).click();
     await expect(refPage.getByText('Welcome, Suresh Sharma')).toBeVisible();
 
-    // 4. Couple sees "Who Referred Whom" provenance and revokes the referred guest
+    // 4. Couple refreshes Studio -> stays on Guests & Requests tab and sees "Who Referred Whom"
     await groomPage.reload();
-    await groomPage.getByRole('button', { name: /Guests & Requests/i }).click();
     await expect(groomPage.getByText(/Referrer: Rohan Mehta/i)).toBeVisible();
     await expect(groomPage.getByText(/Referred by Rohan Mehta/i).first()).toBeVisible();
 

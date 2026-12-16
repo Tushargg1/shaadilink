@@ -7,6 +7,7 @@ import {
   Check,
   Search,
 } from 'lucide-react';
+import { getUrlParam, setUrlParams } from '../lib/api';
 import { THE_DIGITAL_YES_ITEMS } from '../lib/theDigitalYesCatalog';
 import { MISSING_PIECE_ITEMS } from '../lib/missingPieceCatalog';
 import { ZAREQIA_ITEMS } from '../lib/zareqiaCatalog';
@@ -672,7 +673,10 @@ export const SECTION_TABS: Array<{ id: TemplateSection; label: string }> = [
 ];
 
 export function TemplateShowcase() {
-  const [filter, setFilter] = useState<TemplateSection>('all');
+  const [filter, setFilter] = useState<TemplateSection>(() => {
+    const raw = getUrlParam('cat') as TemplateSection | null;
+    return raw && SECTION_TABS.some((s) => s.id === raw) ? raw : 'all';
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(12);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
@@ -723,6 +727,7 @@ export function TemplateShowcase() {
   const handleFilterChange = (next: TemplateSection) => {
     setFilter(next);
     setVisibleCount(24);
+    setUrlParams({ cat: next === 'all' ? null : next });
   };
 
   const handleCopyLink = (slug: string) => {
