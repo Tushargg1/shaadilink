@@ -50,8 +50,8 @@ const referralSchema = z.object({
 export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<any>>): Router {
   const router = Router();
   const upload = createSafeImageUpload();
-  const guestLoginLimiter = createRateLimiter({ keyPrefix: 'guest_login', windowMs: 5 * 60 * 1000, max: 35 });
-  const accessReqLimiter = createRateLimiter({ keyPrefix: 'guest_access_req', windowMs: 15 * 60 * 1000, max: 20 });
+  const guestLoginLimiter = createRateLimiter({ db, keyPrefix: 'guest_login', windowMs: 5 * 60 * 1000, max: 35 });
+  const accessReqLimiter = createRateLimiter({ db, keyPrefix: 'guest_access_req', windowMs: 15 * 60 * 1000, max: 20 });
 
   // ── Guest Login ──────────────────────────────────────────────────────────────
   router.post('/guest/login', guestLoginLimiter, (req, res) => {

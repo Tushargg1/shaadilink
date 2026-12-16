@@ -30,7 +30,7 @@ export interface TenantContext {
   plan: SubscriptionPlanDto;
   features: FeatureMap;
   gatingConfig: GatingConfig;
-  resolvedVia: 'SUBDOMAIN' | 'PATH' | 'HEADER';
+  resolvedVia: 'SUBDOMAIN' | 'PATH' | 'HEADER' | 'CUSTOM_DOMAIN';
 }
 
 export interface AuthContext {
@@ -82,6 +82,7 @@ interface TenantJoinRow {
   t_plan_price_inr?: number;
   t_plan_purchased_at?: string | null;
   t_requested_slug?: string | null;
+  t_custom_domain?: string | null;
   t_couple_paused?: number;
   t_admin_feature_overrides_json: string;
   t_couple_feature_toggles_json: string;
@@ -273,6 +274,7 @@ function mapTenantJoinRow(row: TenantJoinRow): {
     planPriceInr: row.t_plan_price_inr ?? 999,
     planPurchasedAt: row.t_plan_purchased_at ?? null,
     requestedSlug: row.t_requested_slug ?? null,
+    customDomain: row.t_custom_domain ?? null,
     couplePaused: row.t_couple_paused === 1,
     adminFeatureOverrides: adminOverrides,
     coupleFeatureToggles: coupleToggles,
@@ -318,6 +320,7 @@ export function toPublicTenantSummary(tenant: TenantDto): PublicTenantSummary {
     planPurchased: tenant.planPurchased ?? false,
     planPriceInr: tenant.planPriceInr ?? 999,
     requestedSlug: tenant.requestedSlug ?? null,
+    customDomain: tenant.customDomain ?? null,
     couplePaused: tenant.couplePaused ?? false,
     status: tenant.status,
   };
@@ -359,6 +362,7 @@ export function resolveTenant(db: DatabaseSync) {
       t.plan_price_inr AS t_plan_price_inr,
       t.plan_purchased_at AS t_plan_purchased_at,
       t.requested_slug AS t_requested_slug,
+      t.custom_domain AS t_custom_domain,
       t.couple_paused AS t_couple_paused,
       t.admin_feature_overrides_json AS t_admin_feature_overrides_json,
       t.couple_feature_toggles_json AS t_couple_feature_toggles_json,
@@ -379,6 +383,15 @@ export function resolveTenant(db: DatabaseSync) {
     FROM tenants t
     JOIN subscription_plans p ON p.id = t.plan_id
     WHERE t.slug = ?
+  `);
+
+  const customDomainLookupStmt = db.prepare(`
+    SELECT t.slug
+    FROM tenants t
+    WHERE LOWER(t.custom_domain) = LOWER(?)
+      AND t.custom_domain IS NOT NULL
+      AND t.custom_domain != ''
+    LIMIT 1
   `);
 
   return (req: Request, res: Response, next: NextFunction): void => {
@@ -483,6 +496,20 @@ export function resolveTenant(db: DatabaseSync) {
     } else if (headerSlug !== null) {
       resolvedSlug = headerSlug;
       resolvedVia = 'HEADER';
+    } else if (
+      host &&
+      host !== cfg.APP_BASE_DOMAIN &&
+      host !== `www.${cfg.APP_BASE_DOMAIN}` &&
+      host !== 'localhost' &&
+      host !== '127.0.0.1' &&
+      host !== '::1' &&
+      !host.endsWith('.vercel.app')
+    ) {
+      const cdRow = customDomainLookupStmt.get(host) as { slug: string } | undefined;
+      if (cdRow?.slug) {
+        resolvedSlug = cdRow.slug;
+        resolvedVia = 'CUSTOM_DOMAIN';
+      }
     }
 
     if (resolvedSlug === null) {

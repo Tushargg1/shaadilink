@@ -60,10 +60,23 @@ function resolveClientDistDir(): string {
   return fromCwd;
 }
 
+function resolveRequestOrigin(req: Request): string {
+  const protoRaw = req.headers['x-forwarded-proto'];
+  const proto =
+    (typeof protoRaw === 'string' ? protoRaw.split(',')[0]?.trim() : undefined) ||
+    req.protocol ||
+    'https';
+  const hostRaw = req.headers['x-forwarded-host'] || req.headers['host'] || 'shaadilink-iota.vercel.app';
+  const host = (Array.isArray(hostRaw) ? hostRaw[0] : hostRaw).split(',')[0]?.trim() || 'shaadilink-iota.vercel.app';
+  return `${proto}://${host}`;
+}
+
 function injectOgMetadata(
   htmlTemplate: string,
   tenantCtx: TenantContext | null,
+  req: Request,
 ): string {
+  const origin = resolveRequestOrigin(req);
   const titleText = tenantCtx
     ? `${tenantCtx.tenant.title} | ShaadiLink`
     : 'ShaadiLink — Digital Indian Wedding Invitations';
@@ -82,12 +95,25 @@ function injectOgMetadata(
     : 'Create and share customizable multi-tenant Indian digital wedding invitations, live updates, galleries, and QR entrance passes.';
   const ogSiteName = tenantCtx ? tenantCtx.tenant.title : 'ShaadiLink';
 
+  const rawHero = tenantCtx?.tenant.heroImageUrl?.trim() || '';
+  const rawImage = rawHero || '/theme-previews/tirupati-balaji-2.webp';
+  const ogImage = rawImage.startsWith('http://') || rawImage.startsWith('https://')
+    ? rawImage
+    : `${origin}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`;
+  const ogUrl = `${origin}${req.originalUrl || req.url || '/'}`;
+
   const safeTitle = escapeHtmlText(titleText);
   const metaBlock = [
     `<meta property="og:title" content="${escapeHtmlAttr(ogTitle)}" />`,
     `<meta property="og:description" content="${escapeHtmlAttr(ogDesc)}" />`,
+    `<meta property="og:image" content="${escapeHtmlAttr(ogImage)}" />`,
+    `<meta property="og:url" content="${escapeHtmlAttr(ogUrl)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${escapeHtmlAttr(ogSiteName)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escapeHtmlAttr(ogTitle)}" />`,
+    `<meta name="twitter:description" content="${escapeHtmlAttr(ogDesc)}" />`,
+    `<meta name="twitter:image" content="${escapeHtmlAttr(ogImage)}" />`,
   ].join('\n    ');
 
   let out = htmlTemplate;
@@ -97,7 +123,7 @@ function injectOgMetadata(
     out = out.replace(/<\/head>/i, () => `  <title>${safeTitle}</title>\n  </head>`);
   }
 
-  out = out.replace(/<meta\s+property=["']og:[^"']+["'][^>]*>\s*/gi, '');
+  out = out.replace(/<meta\s+(?:property|name)=["'](?:og|twitter):[^"']+["'][^>]*>\s*/gi, '');
   out = out.replace(/<\/head>/i, () => `    ${metaBlock}\n  </head>`);
   return out;
 }
@@ -171,7 +197,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
     const template = fs.existsSync(indexPath)
       ? fs.readFileSync(indexPath, 'utf8')
       : FALLBACK_HTML;
-    const html = injectOgMetadata(template, req.tenantCtx);
+    const html = injectOgMetadata(template, req.tenantCtx, req);
     res.status(200).type('html').send(html);
   });
 

@@ -193,6 +193,18 @@ export function CouplePortal({
   const [luTitle, setLuTitle] = useState('');
   const [luMessage, setLuMessage] = useState('');
   const [luPinned, setLuPinned] = useState(false);
+  const [teamMembers, setTeamMembers] = useState<Array<{ id: string; email: string; name: string; role: string; is_active: number; created_at: string }>>([]);
+  const [curPassword, setCurPassword] = useState('');
+  const [newAccountPassword, setNewAccountPassword] = useState('');
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [partnerName, setPartnerName] = useState('');
+  const [partnerEmail, setPartnerEmail] = useState('');
+  const [partnerPassword, setPartnerPassword] = useState('');
+  const [partnerRole, setPartnerRole] = useState<'BRIDE' | 'GROOM'>('BRIDE');
+  const [partnerBusy, setPartnerBusy] = useState(false);
+  const [scannerEmail, setScannerEmail] = useState('');
+  const [scannerPassword, setScannerPassword] = useState('');
+  const [scannerBusy, setScannerBusy] = useState(false);
 
   const loadAll = useCallback(async () => {
     if (!coupleUser) return;
@@ -216,6 +228,18 @@ export function CouplePortal({
       setAccessRequests(aRes.accessRequests);
       setLiveUpdates(lRes.liveUpdates);
       setRsvpData(rRes);
+      if (coupleUser.role !== 'SCANNER') {
+        try {
+          const tRes = await apiFetch<{ team: Array<{ id: string; email: string; name: string; role: string; is_active: number; created_at: string }> }>('/api/couple/team');
+          setTeamMembers(tRes.team || []);
+          const existingScanner = (tRes.team || []).find((m) => m.role === 'SCANNER');
+          if (existingScanner && !scannerEmail) {
+            setScannerEmail(existingScanner.email);
+          }
+        } catch {
+          // ignore if team endpoint is unavailable for this role
+        }
+      }
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Failed to load studio');
     }
@@ -436,6 +460,7 @@ export function CouplePortal({
         themePreset: details.theme_preset,
         musicEnabled: Boolean(details.music_enabled),
         musicUrl: details.music_url || null,
+        customDomain: details.custom_domain ? String(details.custom_domain).trim().toLowerCase() : null,
       }),
     });
     setMessage('Wedding details updated');
@@ -808,6 +833,84 @@ export function CouplePortal({
     });
     setMessage(`Updated gating for ${key}`);
     await onAuthChange();
+  }
+
+  async function handleChangePassword(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    setPasswordBusy(true);
+    try {
+      await apiFetch('/api/couple/account/password', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          currentPassword: curPassword,
+          newPassword: newAccountPassword,
+        }),
+      });
+      setCurPassword('');
+      setNewAccountPassword('');
+      setMessage('Your login password has been updated.');
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to update password');
+    } finally {
+      setPasswordBusy(false);
+    }
+  }
+
+  async function handleAddPartner(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    setPartnerBusy(true);
+    try {
+      await apiFetch('/api/couple/team/partner', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: partnerName,
+          email: partnerEmail,
+          password: partnerPassword,
+          role: partnerRole,
+        }),
+      });
+      setPartnerName('');
+      setPartnerEmail('');
+      setPartnerPassword('');
+      setMessage('Partner login created! They can now sign in to Couple Studio.');
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to create partner login');
+    } finally {
+      setPartnerBusy(false);
+    }
+  }
+
+  async function handleResetScanner(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    setScannerBusy(true);
+    try {
+      const res = await apiFetch<{ ok: boolean; email: string; created: boolean }>('/api/couple/team/scanner-reset', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: scannerEmail.trim() || undefined,
+          password: scannerPassword,
+        }),
+      });
+      setScannerEmail(res.email);
+      setScannerPassword('');
+      setMessage(
+        res.created
+          ? `Gatekeeper scanner account created (${res.email}).`
+          : `Gatekeeper scanner password updated for ${res.email}.`,
+      );
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to update scanner credentials');
+    } finally {
+      setScannerBusy(false);
+    }
   }
 
   if (!coupleUser || !tenant) {
@@ -1379,6 +1482,17 @@ export function CouplePortal({
                     onChange={(e) => setDetails({ ...details, music_url: e.target.value })}
                     placeholder="Optional custom audio MP3 URL"
                     className="flex-1 min-w-[220px] rounded-lg border border-stone-300 px-3 py-1.5 text-xs"
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-stone-600">
+                    Custom Domain (Optional — point your domain&apos;s CNAME here)
+                  </label>
+                  <input
+                    value={details.custom_domain || ''}
+                    onChange={(e) => setDetails({ ...details, custom_domain: e.target.value })}
+                    placeholder="e.g. bamanpriyanka.com"
+                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
                   />
                 </div>
               </div>
@@ -2474,6 +2588,161 @@ export function CouplePortal({
               ))}
             </div>
           </div>
+
+          {coupleUser.role !== 'SCANNER' && (
+            <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-6">
+              <div>
+                <h2 className="text-lg font-bold text-stone-900">Account &amp; Team (Partner &amp; Gatekeeper Scanner)</h2>
+                <p className="text-xs text-stone-500">
+                  Manage your own password, add a partner login (Bride / Groom), or set credentials for your venue gatekeeper scanner.
+                </p>
+              </div>
+
+              {teamMembers.length > 0 && (
+                <div className="rounded-xl border border-stone-200 bg-stone-50 p-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">
+                    Active Team Accounts
+                  </h3>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {teamMembers.map((m) => (
+                      <div key={m.id} className="flex items-center justify-between rounded-lg bg-white px-3 py-2 border border-stone-200 text-xs">
+                        <div>
+                          <div className="font-semibold text-stone-900">{m.name}</div>
+                          <div className="text-stone-500">{m.email}</div>
+                        </div>
+                        <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800">
+                          {m.role}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid gap-6 lg:grid-cols-3">
+                <form onSubmit={handleChangePassword} className="rounded-xl border border-stone-200 p-4 space-y-3">
+                  <h3 className="text-sm font-bold text-stone-900">Change My Password</h3>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-600">Current Password</label>
+                    <input
+                      type="password"
+                      required
+                      value={curPassword}
+                      onChange={(e) => setCurPassword(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-600">New Password (min 6 chars)</label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={newAccountPassword}
+                      onChange={(e) => setNewAccountPassword(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={passwordBusy}
+                    className="w-full rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50"
+                  >
+                    {passwordBusy ? 'Updating...' : 'Update Password'}
+                  </button>
+                </form>
+
+                <form onSubmit={handleAddPartner} className="rounded-xl border border-stone-200 p-4 space-y-3">
+                  <h3 className="text-sm font-bold text-stone-900">Add Partner Login</h3>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-600">Partner Name</label>
+                    <input
+                      required
+                      value={partnerName}
+                      onChange={(e) => setPartnerName(e.target.value)}
+                      placeholder="e.g. Priyanka Sharma"
+                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-600">Partner Email</label>
+                    <input
+                      type="email"
+                      required
+                      value={partnerEmail}
+                      onChange={(e) => setPartnerEmail(e.target.value)}
+                      placeholder="partner@example.com"
+                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-xs font-medium text-stone-600">Role</label>
+                      <select
+                        value={partnerRole}
+                        onChange={(e) => setPartnerRole(e.target.value as 'BRIDE' | 'GROOM')}
+                        className="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-sm"
+                      >
+                        <option value="BRIDE">BRIDE</option>
+                        <option value="GROOM">GROOM</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-stone-600">Password</label>
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={partnerPassword}
+                        onChange={(e) => setPartnerPassword(e.target.value)}
+                        className="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={partnerBusy}
+                    className="w-full rounded-lg bg-rose-800 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-900 disabled:opacity-50"
+                  >
+                    {partnerBusy ? 'Creating...' : 'Create Partner Account'}
+                  </button>
+                </form>
+
+                <form onSubmit={handleResetScanner} className="rounded-xl border border-stone-200 p-4 space-y-3">
+                  <h3 className="text-sm font-bold text-stone-900">Gatekeeper Scanner Login</h3>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-600">Scanner Email</label>
+                    <input
+                      type="email"
+                      value={scannerEmail}
+                      onChange={(e) => setScannerEmail(e.target.value)}
+                      placeholder={`scanner@${tenant.slug}.wedding.com`}
+                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-600">New Scanner Password</label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={scannerPassword}
+                      onChange={(e) => setScannerPassword(e.target.value)}
+                      placeholder="Set or reset scanner password"
+                      className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={scannerBusy}
+                    className="w-full rounded-lg border border-stone-300 bg-stone-100 px-4 py-2 text-xs font-semibold text-stone-900 hover:bg-stone-200 disabled:opacity-50"
+                  >
+                    {scannerBusy ? 'Saving...' : 'Save Scanner Credentials'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
           </div>
         )}
       </main>

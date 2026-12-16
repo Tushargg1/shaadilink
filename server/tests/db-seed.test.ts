@@ -10,6 +10,7 @@ const ALL_EXPECTED_TABLES = [
   'guests',
   'live_updates',
   'media_assets',
+  'rate_limits',
   'revoked_tokens',
   'rsvps',
   'sessions',

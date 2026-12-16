@@ -334,4 +334,20 @@ describe('tenant resolution middleware', () => {
       'annu-aman',
     );
   });
+
+  it('resolves tenant via custom_domain Host header', async () => {
+    env.db
+      .prepare(`UPDATE tenants SET custom_domain = 'wedding.custom.org' WHERE id = 'tenant_annu_aman'`)
+      .run();
+
+    const res = await rawHttpRequest(srv.port, {
+      path: '/api/tenant/bootstrap',
+      headers: { Host: 'wedding.custom.org' },
+    });
+    expect(res.status).toBe(200);
+    const body = res.json<TenantBootstrapResponse>();
+    expect(body.mode).toBe('TENANT');
+    expect(body.tenant?.slug).toBe('annu-aman');
+    expect(body.tenant?.customDomain).toBe('wedding.custom.org');
+  });
 });

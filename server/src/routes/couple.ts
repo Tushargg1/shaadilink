@@ -5,6 +5,7 @@ import { Router, type Response } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import { isValidTenantSlug, normalizeName, tryNormalizePhone } from '../../../shared/normalize.js';
+import { hashPassword, verifyPassword } from '../middleware/auth.js';
 import { parseFeatureToggles, parseGatingConfig } from '../services/featureResolver.js';
 import { createSafeImageUpload, getSafeUploadDir, isSafeHttpOrUploadUrl } from '../utils/upload.js';
 
@@ -60,6 +61,13 @@ const updateWeddingDetailsSchema = z.object({
   themePreset: z.string().min(1).max(120).optional(),
   musicEnabled: z.boolean().optional(),
   musicUrl: safeWebUrl.nullable().optional(),
+  customDomain: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/, 'Enter a valid domain like wedding.example.com')
+    .nullable()
+    .optional(),
 });
 
 const upsertEventSchema = z.object({
@@ -193,6 +201,17 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     if (d.themePreset !== undefined) { fields.push('theme_preset=?'); vals.push(d.themePreset); }
     if (d.musicEnabled !== undefined) { fields.push('music_enabled=?'); vals.push(d.musicEnabled ? 1 : 0); }
     if (d.musicUrl !== undefined) { fields.push('music_url=?'); vals.push(d.musicUrl); }
+    if (d.customDomain !== undefined) {
+      if (d.customDomain) {
+        const dup = db.prepare(`SELECT id FROM tenants WHERE LOWER(custom_domain)=LOWER(?) AND id!=?`).get(d.customDomain, tid);
+        if (dup) {
+          res.status(409).json({ error: 'DOMAIN_TAKEN', message: 'This custom domain is already linked to another wedding site.' });
+          return;
+        }
+      }
+      fields.push('custom_domain=?');
+      vals.push(d.customDomain || null);
+    }
     if (fields.length === 0) { res.json({ ok: true }); return; }
     fields.push('updated_at=?'); vals.push(new Date().toISOString()); vals.push(tid);
     db.prepare(`UPDATE tenants SET ${fields.join(',')} WHERE id=?`).run(...vals);
@@ -275,6 +294,108 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
       tid,
     );
     res.json({ ok: true, paused: parsed.data.paused });
+  });
+
+  // ── Couple Account, Partner & Scanner Team Management ───────────────────────
+  router.get('/team', requireGroomOrBride, (req, res) => {
+    const rows = db.prepare(`
+      SELECT id, email, name, role, is_active, created_at
+      FROM users
+      WHERE tenant_id=? AND role IN ('GROOM', 'BRIDE', 'SCANNER')
+      ORDER BY CASE role WHEN 'GROOM' THEN 0 WHEN 'BRIDE' THEN 1 ELSE 2 END, created_at ASC
+    `).all(req.tenantCtx!.tenant.id);
+    res.json({ team: rows });
+  });
+
+  const partnerSchema = z.object({
+    name: z.string().trim().min(1).max(100),
+    email: z.string().trim().email(),
+    password: z.string().min(6).max(100),
+    role: z.enum(['GROOM', 'BRIDE']),
+  });
+
+  router.post('/team/partner', requireGroomOrBride, (req, res) => {
+    const parsed = partnerSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', message: parsed.error.issues[0]?.message || 'Invalid partner details' });
+      return;
+    }
+    const d = parsed.data;
+    const tid = req.tenantCtx!.tenant.id;
+    const existing = db.prepare(`SELECT id FROM users WHERE LOWER(email)=LOWER(?)`).get(d.email);
+    if (existing) {
+      res.status(409).json({ error: 'EMAIL_TAKEN', message: 'An account with this email already exists.' });
+      return;
+    }
+    const id = `user_${crypto.randomUUID().replace(/-/g, '')}`;
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO users (id, tenant_id, email, name, role, password_hash, is_active, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+    `).run(id, tid, d.email, d.name, d.role, hashPassword(d.password), now);
+    const created = db.prepare(`SELECT id, email, name, role, is_active, created_at FROM users WHERE id=?`).get(id);
+    res.status(201).json({ member: created });
+  });
+
+  const scannerResetSchema = z.object({
+    email: z.string().trim().email().optional(),
+    password: z.string().min(6).max(100),
+  });
+
+  router.post('/team/scanner-reset', requireGroomOrBride, (req, res) => {
+    const parsed = scannerResetSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Password must be at least 6 characters.' });
+      return;
+    }
+    const tenant = req.tenantCtx!.tenant;
+    const tid = tenant.id;
+    const existingScanner = db.prepare(`
+      SELECT id, email FROM users WHERE tenant_id=? AND role='SCANNER' LIMIT 1
+    `).get(tid) as { id: string; email: string } | undefined;
+
+    if (existingScanner) {
+      db.prepare(`UPDATE users SET password_hash=?, is_active=1 WHERE id=?`).run(
+        hashPassword(parsed.data.password),
+        existingScanner.id,
+      );
+      res.json({ ok: true, email: existingScanner.email, created: false });
+      return;
+    }
+
+    const email = parsed.data.email || `scanner@${tenant.slug}.in`;
+    const dup = db.prepare(`SELECT id FROM users WHERE LOWER(email)=LOWER(?)`).get(email);
+    if (dup) {
+      res.status(409).json({ error: 'EMAIL_TAKEN', message: 'Scanner email is already in use.' });
+      return;
+    }
+    const id = `user_${crypto.randomUUID().replace(/-/g, '')}`;
+    db.prepare(`
+      INSERT INTO users (id, tenant_id, email, name, role, password_hash, is_active, created_at)
+      VALUES (?, ?, ?, 'Scanner', 'SCANNER', ?, 1, ?)
+    `).run(id, tid, email, hashPassword(parsed.data.password), new Date().toISOString());
+    res.status(201).json({ ok: true, email, created: true });
+  });
+
+  const changePasswordSchema = z.object({
+    currentPassword: z.string().min(1),
+    newPassword: z.string().min(6).max(100),
+  });
+
+  router.patch('/account/password', requireGroomOrBride, (req, res) => {
+    const parsed = changePasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', message: 'New password must be at least 6 characters.' });
+      return;
+    }
+    const userId = req.auth!.coupleUser!.id;
+    const row = db.prepare(`SELECT password_hash FROM users WHERE id=?`).get(userId) as { password_hash: string } | undefined;
+    if (!row || !verifyPassword(parsed.data.currentPassword, row.password_hash)) {
+      res.status(401).json({ error: 'INVALID_CURRENT_PASSWORD', message: 'Current password is incorrect.' });
+      return;
+    }
+    db.prepare(`UPDATE users SET password_hash=? WHERE id=?`).run(hashPassword(parsed.data.newPassword), userId);
+    res.json({ ok: true });
   });
 
   // ── Events ───────────────────────────────────────────────────────────────────

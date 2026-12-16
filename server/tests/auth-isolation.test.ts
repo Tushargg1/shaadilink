@@ -331,4 +331,76 @@ describe('auth & multi-tenant session isolation', () => {
     const svgJson = (await svgUploadRes.json()) as { error: string };
     expect(svgJson.error).toBe('INVALID_FILE_TYPE');
   });
+
+  it('supports couple team management, password updates, and SQLite rate limiting', async () => {
+    const groomLogin = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/couple/login',
+      headers: { Host: `annu-aman.localhost:${srv.port}` },
+      body: { email: 'groom@annu-aman.in', password: 'Couple@1234' },
+    });
+    expect(groomLogin.status).toBe(200);
+    const groomCookie = extractCookiePair(groomLogin.setCookies[0] ?? '');
+
+    // Add partner login
+    const partnerRes = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/couple/team/partner',
+      headers: { Host: `annu-aman.localhost:${srv.port}`, Cookie: groomCookie },
+      body: {
+        name: 'Annu Partner',
+        email: 'partner@annu-aman.in',
+        password: 'Partner@1234',
+        role: 'BRIDE',
+      },
+    });
+    expect(partnerRes.status).toBe(201);
+
+    // Reset scanner credentials
+    const scannerRes = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/couple/team/scanner-reset',
+      headers: { Host: `annu-aman.localhost:${srv.port}`, Cookie: groomCookie },
+      body: { password: 'NewScanner@1234' },
+    });
+    expect(scannerRes.status).toBe(200);
+
+    // Verify partner can log in
+    const partnerLogin = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/couple/login',
+      headers: { Host: `annu-aman.localhost:${srv.port}` },
+      body: { email: 'partner@annu-aman.in', password: 'Partner@1234' },
+    });
+    expect(partnerLogin.status).toBe(200);
+
+    // Update groom password
+    const pwRes = await rawHttpRequest(srv.port, {
+      method: 'PATCH',
+      path: '/api/couple/account/password',
+      headers: { Host: `annu-aman.localhost:${srv.port}`, Cookie: groomCookie },
+      body: { currentPassword: 'Couple@1234', newPassword: 'NewCouple@1234' },
+    });
+    expect(pwRes.status).toBe(200);
+
+    // Trigger SQLite-backed rate limit on repeated failed logins (max 30 per 5 min)
+    let hit429 = false;
+    for (let i = 0; i < 31; i++) {
+      const attempt = await rawHttpRequest(srv.port, {
+        method: 'POST',
+        path: '/api/auth/couple/login',
+        headers: { Host: `annu-aman.localhost:${srv.port}` },
+        body: { email: 'groom@annu-aman.in', password: 'WrongPassword' },
+      });
+      if (attempt.status === 429) {
+        hit429 = true;
+        break;
+      }
+    }
+    expect(hit429).toBe(true);
+    const rateRow = env.db
+      .prepare(`SELECT count FROM rate_limits WHERE bucket_key LIKE 'auth_login:%'`)
+      .get() as { count: number } | undefined;
+    expect(rateRow?.count).toBeGreaterThanOrEqual(30);
+  });
 });

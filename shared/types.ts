@@ -152,6 +152,7 @@ export interface TenantDto {
   planPriceInr?: number;
   planPurchasedAt?: string | null;
   requestedSlug?: string | null;
+  customDomain?: string | null;
   couplePaused?: boolean;
   adminFeatureOverrides: FeatureOverrideMap;
   coupleFeatureToggles: FeatureToggleMap;
@@ -193,6 +194,7 @@ export interface PublicTenantSummary {
   planPurchased?: boolean;
   planPriceInr?: number;
   requestedSlug?: string | null;
+  customDomain?: string | null;
   couplePaused?: boolean;
   status: TenantStatus;
 }

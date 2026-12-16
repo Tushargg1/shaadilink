@@ -58,8 +58,8 @@ interface UserAuthRow {
 
 export function createAuthRouter(db: DatabaseSync): Router {
   const router = Router();
-  const loginLimiter = createRateLimiter({ keyPrefix: 'auth_login', windowMs: 5 * 60 * 1000, max: 30 });
-  const registerLimiter = createRateLimiter({ keyPrefix: 'couple_register', windowMs: 15 * 60 * 1000, max: 15 });
+  const loginLimiter = createRateLimiter({ db, keyPrefix: 'auth_login', windowMs: 5 * 60 * 1000, max: 30 });
+  const registerLimiter = createRateLimiter({ db, keyPrefix: 'couple_register', windowMs: 15 * 60 * 1000, max: 15 });
 
   const findPlatformAdminStmt = db.prepare(`
     SELECT id, tenant_id, email, name, role, password_hash, is_active, created_at

@@ -53,6 +53,7 @@ export function applySchema(db: DatabaseSync): void {
       plan_price_inr INTEGER NOT NULL DEFAULT 999,
       plan_purchased_at TEXT,
       requested_slug TEXT,
+      custom_domain TEXT,
       couple_paused INTEGER NOT NULL DEFAULT 0 CHECK (couple_paused IN (0, 1)),
       admin_feature_overrides_json TEXT NOT NULL DEFAULT '{}',
       couple_feature_toggles_json TEXT NOT NULL DEFAULT '{}',
@@ -270,6 +271,12 @@ export function applySchema(db: DatabaseSync): void {
       jti TEXT PRIMARY KEY,
       expires_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS rate_limits (
+      bucket_key TEXT PRIMARY KEY,
+      count INTEGER NOT NULL,
+      window_start INTEGER NOT NULL
+    );
   `);
 
   const tplCols = db.prepare(`PRAGMA table_info(template_overrides)`).all() as Array<{ name: string }>;
@@ -294,6 +301,7 @@ export function applySchema(db: DatabaseSync): void {
     ['plan_price_inr', 'INTEGER NOT NULL DEFAULT 999'],
     ['plan_purchased_at', 'TEXT'],
     ['requested_slug', 'TEXT'],
+    ['custom_domain', 'TEXT'],
     ['couple_paused', 'INTEGER NOT NULL DEFAULT 0'],
   ];
   for (const [colName, colDef] of extraCols) {

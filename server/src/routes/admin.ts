@@ -275,6 +275,13 @@ export function createAdminRouter(db: DatabaseSync): Router {
     weddingDate: z.string().optional(),
     city: z.string().optional(),
     themePreset: z.string().min(1).max(120).optional(),
+    customDomain: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/)
+      .nullable()
+      .optional(),
   });
 
   router.patch('/tenants/:tenantId', (req, res) => {
@@ -289,6 +296,14 @@ export function createAdminRouter(db: DatabaseSync): Router {
     if (d.weddingDate !== undefined) { fields.push('wedding_date=?'); vals.push(d.weddingDate); }
     if (d.city !== undefined) { fields.push('city=?'); vals.push(d.city); }
     if (d.themePreset !== undefined) { fields.push('theme_preset=?'); vals.push(d.themePreset); }
+    if (d.customDomain !== undefined) {
+      if (d.customDomain) {
+        const dup = db.prepare(`SELECT id FROM tenants WHERE LOWER(custom_domain)=LOWER(?) AND id!=?`).get(d.customDomain, req.params.tenantId);
+        if (dup) { res.status(409).json({ error: 'DOMAIN_TAKEN', message: 'Custom domain is already assigned.' }); return; }
+      }
+      fields.push('custom_domain=?');
+      vals.push(d.customDomain || null);
+    }
     if (fields.length === 0) { res.json({ ok: true }); return; }
     fields.push('updated_at=?');
     vals.push(new Date().toISOString(), req.params.tenantId);
