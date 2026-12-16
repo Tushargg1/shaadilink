@@ -252,6 +252,7 @@ export function AdminPortal({
   const [newGroomPassword, setNewGroomPassword] = useState('Couple@1234');
   const [newBrideEmail, setNewBrideEmail] = useState('');
   const [newBridePassword, setNewBridePassword] = useState('Couple@1234');
+  const [clientSearch, setClientSearch] = useState('');
 
   const loadAdminData = useCallback(async () => {
     if (!platformUser) return;
@@ -1023,18 +1024,47 @@ export function AdminPortal({
               </h2>
             </div>
             {(() => {
+              const q = clientSearch.trim().toLowerCase();
+              const searchedTenants = q
+                ? tenants.filter((t) =>
+                    [
+                      t.title,
+                      t.slug,
+                      t.groom_name,
+                      t.bride_name,
+                      t.city,
+                      t.plan_name,
+                      t.storage_account_email || '',
+                      t.theme_preset || '',
+                    ]
+                      .join(' ')
+                      .toLowerCase()
+                      .includes(q),
+                  )
+                : tenants;
               const stageCounts = {
-                ALL: tenants.length,
-                ACTIVE: tenants.filter((t) => classifyClientStage(t) === 'ACTIVE').length,
-                FUTURE: tenants.filter((t) => classifyClientStage(t) === 'FUTURE').length,
-                PREVIOUS: tenants.filter((t) => classifyClientStage(t) === 'PREVIOUS').length,
+                ALL: searchedTenants.length,
+                ACTIVE: searchedTenants.filter((t) => classifyClientStage(t) === 'ACTIVE').length,
+                FUTURE: searchedTenants.filter((t) => classifyClientStage(t) === 'FUTURE').length,
+                PREVIOUS: searchedTenants.filter((t) => classifyClientStage(t) === 'PREVIOUS').length,
               };
               const filteredTenants =
                 clientStageFilter === 'ALL'
-                  ? tenants
-                  : tenants.filter((t) => classifyClientStage(t) === clientStageFilter);
+                  ? searchedTenants
+                  : searchedTenants.filter((t) => classifyClientStage(t) === clientStageFilter);
               return (
                 <>
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
+                    <input
+                      type="search"
+                      value={clientSearch}
+                      onChange={(e) => setClientSearch(e.target.value)}
+                      placeholder="Search clients by name, slug, city, plan, or storage email..."
+                      aria-label="Search clients"
+                      className="w-full rounded-xl border border-stone-200 bg-white py-2 pl-9 pr-3 text-xs text-stone-800 placeholder:text-stone-400 focus:border-rose-700 focus:outline-none"
+                    />
+                  </div>
                   <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-stone-200 bg-white p-1.5 text-xs">
                     {(
                       [
