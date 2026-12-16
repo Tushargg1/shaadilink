@@ -28,7 +28,10 @@ export function FallingPetals({ active = true, count = 12 }: { active?: boolean;
   if (!active) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden="true">
+    <div
+      className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 overflow-hidden"
+      aria-hidden="true"
+    >
       {petals.map((p) => (
         <div
           key={p.id}

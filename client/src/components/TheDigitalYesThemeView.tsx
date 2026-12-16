@@ -119,7 +119,7 @@ export function TheDigitalYesThemeView({
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-4xl font-bold tracking-wide sm:text-5xl">
+            <h1 className="text-3xl font-bold leading-tight tracking-wide break-words">
               {groomName}
               <span className="mx-2 italic font-normal" style={{ color: palette.accent }}>
                 &amp;

@@ -105,51 +105,61 @@ export function ZareqiaThemeView({
       <FallingPetals active={gateState === 'open'} count={20} />
 
       {/* HERO SECTION */}
-      <section className="relative flex min-h-screen flex-col items-center justify-center px-6 py-20 text-center">
+      <section className="relative flex min-h-screen w-full flex-col items-center justify-center px-4 py-16 text-center overflow-hidden">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-50"
-          style={{ backgroundImage: `url(${heroBg})` }}
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: `url(${heroBg})`,
+            opacity: item.welcomeBg ? 0.92 : 0.55,
+          }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/85" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: item.welcomeBg
+              ? 'linear-gradient(180deg, rgba(10,8,7,0.35) 0%, rgba(10,8,7,0.55) 55%, rgba(10,8,7,0.88) 100%)'
+              : 'linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.45) 50%, rgba(0,0,0,0.88) 100%)',
+          }}
+        />
 
-        <div className="relative z-10 mx-auto max-w-2xl space-y-6">
+        <div className="relative z-10 w-full max-w-full rounded-3xl border border-white/15 bg-black/45 px-4 py-7 backdrop-blur-sm space-y-5 shadow-2xl">
           <div
-            className="inline-block rounded-full border px-4 py-1 text-xs uppercase tracking-[0.28em]"
+            className="mx-auto inline-block max-w-full break-words rounded-2xl border px-3.5 py-1.5 text-[10px] uppercase tracking-[0.2em]"
             style={{ borderColor: item.accent, color: item.accent }}
           >
             {heroSubtitle || 'Wedding Invitation'}
           </div>
           {blessingText && (
-            <p className="text-sm tracking-wider opacity-90" style={{ color: item.accent }}>
+            <p className="text-xs leading-relaxed opacity-95 px-1" style={{ color: item.accent }}>
               {blessingText}
             </p>
           )}
-          <h1 className="text-4xl font-bold tracking-wide text-white sm:text-6xl">
+          <h1 className="text-3xl font-bold leading-tight tracking-wide text-white break-words">
             {groomName}
-            <span className="mx-3 block text-2xl font-normal italic sm:inline" style={{ color: item.accent }}>
+            <span className="mx-2 inline-block text-xl font-normal italic" style={{ color: item.accent }}>
               &amp;
             </span>
             {brideName}
           </h1>
-          <p className="text-sm sm:text-base text-stone-200 max-w-lg mx-auto leading-relaxed">
+          <p className="text-xs text-stone-200 max-w-xs mx-auto leading-relaxed">
             Together with our families, we joyfully invite you to celebrate the beginning of our forever.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs uppercase tracking-widest text-stone-200">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] uppercase tracking-wider text-stone-100">
             {weddingDate && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-4 py-2">
-                <Calendar className="h-3.5 w-3.5" style={{ color: item.accent }} />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/50 px-3 py-1.5">
+                <Calendar className="h-3.5 w-3.5 shrink-0" style={{ color: item.accent }} />
                 {weddingDate}
               </span>
             )}
             {city && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-4 py-2">
-                <MapPin className="h-3.5 w-3.5" style={{ color: item.accent }} />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/50 px-3 py-1.5">
+                <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: item.accent }} />
                 {city}
               </span>
             )}
           </div>
           {weddingDate && (
-            <div className="pt-4">
+            <div className="pt-2">
               <MuhuratCountdown weddingDate={weddingDate} />
             </div>
           )}
@@ -160,21 +170,21 @@ export function ZareqiaThemeView({
 
       {/* EVENTS SCHEDULE */}
       {events.length > 0 && (
-        <section className="relative px-6 py-20">
+        <section className="relative px-4 py-14">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-20"
             style={{ backgroundImage: `url(${bodyBg})` }}
           />
-          <div className="relative z-10 mx-auto max-w-4xl space-y-8">
+          <div className="relative z-10 w-full space-y-6">
             <div className="text-center">
-              <span className="text-xs uppercase tracking-[0.3em]" style={{ color: item.accent }}>
+              <span className="text-[11px] uppercase tracking-[0.28em]" style={{ color: item.accent }}>
                 The Celebrations
               </span>
-              <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">
+              <h2 className="mt-1.5 text-2xl font-bold text-white">
                 Wedding Schedule
               </h2>
             </div>
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4">
               {events.map((evt) => (
                 <div
                   key={evt.id}
