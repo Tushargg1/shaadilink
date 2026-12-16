@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import type { TenantBootstrapResponse } from '@shared/types';
 import { ApiClientError, apiFetch, getPathTenantSlug } from './lib/api';
+import { WeddingLoader } from './components/WeddingLoader';
 
 const PlatformLanding = lazy(() =>
   import('./pages/PlatformLanding').then((m) => ({ default: m.PlatformLanding })),
@@ -66,9 +67,10 @@ export default function App() {
 
   if (((!bootstrap && loading) || isSyncingTenantSwitch) && !errorState) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FBF8F3] text-sm text-stone-600">
-        Loading ShaadiLink...
-      </div>
+      <WeddingLoader
+        label={pathSlug ? pathSlug.replace(/-/g, ' ') : 'ShaadiLink'}
+        subtitle={pathSlug ? 'Unveiling your invitation' : 'Preparing your celebration'}
+      />
     );
   }
 
@@ -94,9 +96,10 @@ export default function App() {
 
   // Apex domain / Platform mode
   const routeFallback = (
-    <div className="flex min-h-screen items-center justify-center bg-[#FBF8F3] text-sm text-stone-600">
-      Loading...
-    </div>
+    <WeddingLoader
+      label={bootstrap.tenant?.title || 'ShaadiLink'}
+      subtitle="Opening experience"
+    />
   );
 
   if (bootstrap.mode === 'PLATFORM') {
