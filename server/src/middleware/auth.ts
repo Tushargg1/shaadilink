@@ -76,7 +76,7 @@ interface SignedSessionPayload {
 let warnedMissingSecret = false;
 let ephemeralProcessSecret: string | null = null;
 
-function getSessionSigningKey(): string {
+export function getSessionSigningKey(): string {
   const configured = process.env.SESSION_SECRET || process.env.ADMIN_SECRET;
   if (configured && configured.length >= 16) {
     return configured;

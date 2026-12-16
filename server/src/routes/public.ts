@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { requireSectionAccess } from '../middleware/gating.js';
+import { resolveMediaUrl } from '../utils/tenantStorage.js';
 
 export function createPublicRouter(db: DatabaseSync): Router {
   const router = Router();
@@ -52,13 +53,15 @@ export function createPublicRouter(db: DatabaseSync): Router {
     const familyEnabled = features.family_details?.effectiveEnabled ?? true;
     const familyMembers = familyEnabled
       ? db.prepare(`
-          SELECT fm.*, m.storage_key AS photo_storage_key
+          SELECT fm.*, m.storage_key AS photo_storage_key, m.storage_url AS photo_storage_url
           FROM family_members fm
-          LEFT JOIN media_assets m ON m.id = fm.photo_media_id
+          LEFT JOIN media_assets m ON m.id = fm.photo_media_id AND m.tenant_id = fm.tenant_id
           WHERE fm.tenant_id=? ORDER BY fm.side, fm.sort_order
         `).all(tid).map((r: any) => ({
           ...r,
-          photoUrl: r.photo_storage_key ? `/uploads/${r.photo_storage_key}` : null,
+          photoUrl: r.photo_storage_key
+            ? resolveMediaUrl({ storage_key: r.photo_storage_key, storage_url: r.photo_storage_url })
+            : null,
         }))
       : [];
 
@@ -69,7 +72,7 @@ export function createPublicRouter(db: DatabaseSync): Router {
       Boolean(req.auth?.guest || req.auth?.coupleUser || req.auth?.platformUser);
     const preweddingPhotos =
       preweddingEnabled && preweddingOpen
-        ? db.prepare(`SELECT id, storage_key, caption, sort_order, created_at FROM media_assets WHERE tenant_id=? AND bucket='PREWEDDING' AND approval_status='APPROVED' ORDER BY sort_order, created_at`).all(tid)
+        ? db.prepare(`SELECT id, storage_key, storage_url, caption, sort_order, created_at FROM media_assets WHERE tenant_id=? AND bucket='PREWEDDING' AND approval_status='APPROVED' ORDER BY sort_order, created_at`).all(tid)
         : [];
 
     res.json({
@@ -93,7 +96,7 @@ export function createPublicRouter(db: DatabaseSync): Router {
       },
       events,
       familyMembers,
-      preweddingPhotos: preweddingPhotos.map((p: any) => ({ ...p, url: `/uploads/${p.storage_key}` })),
+      preweddingPhotos: preweddingPhotos.map((p: any) => ({ ...p, url: resolveMediaUrl(p) })),
       features: {
         extraFestivals: extraFestivalsEnabled,
         familyDetails: familyEnabled,

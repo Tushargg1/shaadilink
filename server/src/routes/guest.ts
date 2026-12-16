@@ -7,7 +7,8 @@ import { normalizeName, tryNormalizePhone } from '../../../shared/normalize.js';
 import { guestCookieName, buildSessionCookieOptions, createSession } from '../middleware/auth.js';
 import { requireFeature, requireSectionAccess } from '../middleware/gating.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
-import { createSafeImageUpload } from '../utils/upload.js';
+import { createSafeMemoryImageUpload } from '../utils/upload.js';
+import { resolveMediaUrl, uploadTenantMedia } from '../utils/tenantStorage.js';
 
 function requireGuest(req: any, res: any, next: any) {
   if (!req.tenantCtx) { res.status(400).json({ error: 'TENANT_REQUIRED' }); return; }
@@ -49,7 +50,7 @@ const referralSchema = z.object({
 
 export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<any>>): Router {
   const router = Router();
-  const upload = createSafeImageUpload();
+  const upload = createSafeMemoryImageUpload();
   const guestLoginLimiter = createRateLimiter({ db, keyPrefix: 'guest_login', windowMs: 5 * 60 * 1000, max: 35 });
   const accessReqLimiter = createRateLimiter({ db, keyPrefix: 'guest_access_req', windowMs: 15 * 60 * 1000, max: 20 });
 
@@ -276,7 +277,7 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
   // ── Main Gallery (gated) ─────────────────────────────────────────────────────
   router.get('/gallery/main', requireFeature('main_gallery'), requireSectionAccess('mainGallery'), (req, res) => {
     const rows = db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket='MAIN_GALLERY' AND approval_status='APPROVED' ORDER BY sort_order, created_at DESC`).all(req.tenantCtx!.tenant.id) as any[];
-    res.json({ photos: rows.map((p) => ({ ...p, url: `/uploads/${p.storage_key}` })) });
+    res.json({ photos: rows.map((p) => ({ ...p, url: resolveMediaUrl(p) })) });
   });
 
   // ── Visitor Gallery (gated) ──────────────────────────────────────────────────
@@ -288,12 +289,12 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
       ? (db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket='VISITOR_GALLERY' AND uploaded_by_guest_id=? AND approval_status='PENDING' ORDER BY created_at DESC`).all(tid, guestId) as any[])
       : [];
     res.json({
-      photos: rows.map((p) => ({ ...p, url: `/uploads/${p.storage_key}` })),
-      myPendingPhotos: pendingRows.map((p) => ({ ...p, url: `/uploads/${p.storage_key}` })),
+      photos: rows.map((p) => ({ ...p, url: resolveMediaUrl(p) })),
+      myPendingPhotos: pendingRows.map((p) => ({ ...p, url: resolveMediaUrl(p) })),
     });
   });
 
-  router.post('/gallery/visitor/upload', requireFeature('visitor_gallery'), requireSectionAccess('visitorUpload'), upload.single('file'), (req: any, res) => {
+  router.post('/gallery/visitor/upload', requireFeature('visitor_gallery'), requireSectionAccess('visitorUpload'), upload.single('file'), async (req: any, res) => {
     if (!req.file) { res.status(400).json({ error: 'NO_FILE' }); return; }
     const tid = req.tenantCtx!.tenant.id;
     const guest = req.auth?.guest;
@@ -302,19 +303,24 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
     const uploaderRole = coupleUser ? coupleUser.role : 'GUEST';
     const id = `media_${crypto.randomUUID().replace(/-/g, '')}`;
     const now = new Date().toISOString();
-    db.prepare(`
-      INSERT INTO media_assets (id,tenant_id,bucket,storage_key,original_filename,mime_type,size_bytes,caption,event_tag,uploaded_by_role,uploaded_by_guest_id,uploaded_by_name,approval_status,sort_order,created_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-    `).run(id, tid, 'VISITOR_GALLERY', req.file.filename, req.file.originalname, req.file.mimetype, req.file.size, req.body?.caption || '', req.body?.eventTag || '', uploaderRole, guest?.id ?? null, uploaderName, 'PENDING', 0, now);
-    res.status(201).json({
-      id,
-      storageKey: req.file.filename,
-      url: `/uploads/${req.file.filename}`,
-      caption: req.body?.caption || '',
-      uploaded_by_name: uploaderName,
-      approvalStatus: 'PENDING',
-      message: 'Photo uploaded and sent for couple approval! It will appear in the gallery once approved.',
-    });
+    try {
+      const { storageKey, storageUrl } = await uploadTenantMedia({ db, tenantId: tid, file: req.file });
+      db.prepare(`
+        INSERT INTO media_assets (id,tenant_id,bucket,storage_key,storage_url,original_filename,mime_type,size_bytes,caption,event_tag,uploaded_by_role,uploaded_by_guest_id,uploaded_by_name,approval_status,sort_order,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      `).run(id, tid, 'VISITOR_GALLERY', storageKey, storageUrl, req.file.originalname, req.file.mimetype, req.file.size, req.body?.caption || '', req.body?.eventTag || '', uploaderRole, guest?.id ?? null, uploaderName, 'PENDING', 0, now);
+      res.status(201).json({
+        id,
+        storageKey,
+        url: storageUrl,
+        caption: req.body?.caption || '',
+        uploaded_by_name: uploaderName,
+        approvalStatus: 'PENDING',
+        message: 'Photo uploaded and sent for couple approval! It will appear in the gallery once approved.',
+      });
+    } catch (err: any) {
+      res.status(502).json({ error: 'STORAGE_UPLOAD_FAILED', message: err?.message || 'Failed to upload photo to storage' });
+    }
   });
 
   // ── RSVP ─────────────────────────────────────────────────────────────────────

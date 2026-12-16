@@ -154,6 +154,7 @@ export function applySchema(db: DatabaseSync): void {
       tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
       bucket TEXT NOT NULL CHECK (bucket IN ('PREWEDDING', 'MAIN_GALLERY', 'VISITOR_GALLERY', 'FAMILY', 'COUPLE_AVATAR')),
       storage_key TEXT NOT NULL UNIQUE,
+      storage_url TEXT NOT NULL DEFAULT '',
       original_filename TEXT NOT NULL,
       mime_type TEXT NOT NULL,
       size_bytes INTEGER NOT NULL CHECK (size_bytes >= 0),
@@ -277,6 +278,17 @@ export function applySchema(db: DatabaseSync): void {
       count INTEGER NOT NULL,
       window_start INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS tenant_storage_configs (
+      tenant_id TEXT PRIMARY KEY REFERENCES tenants(id) ON DELETE CASCADE,
+      provider TEXT NOT NULL DEFAULT 'PLATFORM_DEFAULT' CHECK (provider IN ('PLATFORM_DEFAULT', 'VERCEL_BLOB', 'CLOUDINARY', 'SUPABASE_STORAGE')),
+      account_email TEXT NOT NULL DEFAULT '',
+      storage_link TEXT NOT NULL DEFAULT '',
+      bucket_or_cloud TEXT NOT NULL DEFAULT '',
+      encrypted_token TEXT NOT NULL DEFAULT '',
+      notes TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL
+    );
   `);
 
   const tplCols = db.prepare(`PRAGMA table_info(template_overrides)`).all() as Array<{ name: string }>;
@@ -322,6 +334,9 @@ export function applySchema(db: DatabaseSync): void {
   }
   if (!mediaCols.has('reviewed_at')) {
     db.exec(`ALTER TABLE media_assets ADD COLUMN reviewed_at TEXT`);
+  }
+  if (!mediaCols.has('storage_url')) {
+    db.exec(`ALTER TABLE media_assets ADD COLUMN storage_url TEXT NOT NULL DEFAULT ''`);
   }
 
   // Ensure new referral/revocation columns & CHECK constraint exist on guests

@@ -16,6 +16,7 @@ const ALL_EXPECTED_TABLES = [
   'sessions',
   'subscription_plans',
   'template_overrides',
+  'tenant_storage_configs',
   'tenants',
   'users',
 ];

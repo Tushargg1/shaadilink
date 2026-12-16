@@ -157,6 +157,12 @@ export function createApp(options: CreateAppOptions = {}): Express {
     });
   });
 
+  if (fs.existsSync(clientDistDir)) {
+    app.use(express.static(clientDistDir, { index: false }));
+  }
+
+  app.use(resolveTenant(db));
+
   const cfg = getConfig();
   fs.mkdirSync(cfg.UPLOAD_DIR, { recursive: true });
   const uploadStaticOpts = {
@@ -165,14 +171,17 @@ export function createApp(options: CreateAppOptions = {}): Express {
       res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; sandbox");
     },
   };
-  app.use('/uploads', express.static(cfg.UPLOAD_DIR, uploadStaticOpts));
-  app.use('/api/uploads', express.static(cfg.UPLOAD_DIR, uploadStaticOpts));
+  const tenantUploadGuard: express.RequestHandler = (req, res, next) => {
+    const match = req.path.match(/^\/tenants\/([^/]+)\//);
+    if (match && req.tenantCtx && match[1] !== req.tenantCtx.tenant.id) {
+      res.status(403).json({ error: 'CROSS_TENANT_MEDIA_FORBIDDEN' });
+      return;
+    }
+    next();
+  };
+  app.use('/uploads', tenantUploadGuard, express.static(cfg.UPLOAD_DIR, uploadStaticOpts));
+  app.use('/api/uploads', tenantUploadGuard, express.static(cfg.UPLOAD_DIR, uploadStaticOpts));
 
-  if (fs.existsSync(clientDistDir)) {
-    app.use(express.static(clientDistDir, { index: false }));
-  }
-
-  app.use(resolveTenant(db));
   app.use(attachAuth(db));
 
   const sseClients = new Map<string, Set<Response>>();

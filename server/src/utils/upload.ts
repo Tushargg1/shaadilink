@@ -62,6 +62,31 @@ export function createSafeImageUpload() {
   });
 }
 
+export function createSafeMemoryImageUpload() {
+  return multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024 },
+    fileFilter: (_req, file, cb) => {
+      const mime = (file.mimetype || '').toLowerCase();
+      const ext = path.extname(file.originalname || '').toLowerCase();
+      if (!ALLOWED_IMAGE_MIME_TYPES.has(mime) || (ext && !ALLOWED_EXTENSIONS.has(ext))) {
+        const err = new Error('Only raster image files (JPG, PNG, WEBP, GIF, AVIF) are allowed.');
+        (err as any).code = 'INVALID_FILE_TYPE';
+        cb(err);
+        return;
+      }
+      cb(null, true);
+    },
+  });
+}
+
+export function getSafeImageExtension(originalname: string, mimetype: string): string {
+  const rawExt = path.extname(originalname || '').toLowerCase();
+  return ALLOWED_EXTENSIONS.has(rawExt)
+    ? rawExt
+    : MIME_TO_EXT[(mimetype || '').toLowerCase()] || '.jpg';
+}
+
 export function isSafeHttpOrUploadUrl(val: string | null | undefined, allowRelativeUpload = false): boolean {
   if (!val || !val.trim()) return true;
   const trimmed = val.trim();

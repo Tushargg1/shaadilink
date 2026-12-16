@@ -1,13 +1,19 @@
 import crypto from 'node:crypto';
-import path from 'node:path';
-import fs from 'node:fs';
 import { Router, type Response } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import { isValidTenantSlug, normalizeName, tryNormalizePhone } from '../../../shared/normalize.js';
 import { hashPassword, verifyPassword } from '../middleware/auth.js';
 import { parseFeatureToggles, parseGatingConfig } from '../services/featureResolver.js';
-import { createSafeImageUpload, getSafeUploadDir, isSafeHttpOrUploadUrl } from '../utils/upload.js';
+import { createSafeMemoryImageUpload, isSafeHttpOrUploadUrl } from '../utils/upload.js';
+import {
+  deleteTenantMedia,
+  getTenantStorageConfig,
+  isTenantScopedUploadUrl,
+  resolveMediaUrl,
+  uploadTenantMedia,
+  upsertTenantStorageConfig,
+} from '../utils/tenantStorage.js';
 
 function requireCouple(req: any, res: any, next: any) {
   if (!req.auth?.coupleUser || !['GROOM', 'BRIDE', 'SCANNER'].includes(req.auth.coupleUser.role)) {
@@ -149,7 +155,7 @@ const resolveAccessRequestSchema = z.object({
 
 export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set<Response>>): Router {
   const router = Router();
-  const upload = createSafeImageUpload();
+  const upload = createSafeMemoryImageUpload();
 
   router.use(requireCouple);
 
@@ -189,6 +195,17 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     if (d.mapUrl !== undefined) { fields.push('map_url=?'); vals.push(d.mapUrl); }
     if (d.latitude !== undefined) { fields.push('latitude=?'); vals.push(d.latitude); }
     if (d.longitude !== undefined) { fields.push('longitude=?'); vals.push(d.longitude); }
+    if (
+      !isTenantScopedUploadUrl(d.heroImageUrl, tid) ||
+      !isTenantScopedUploadUrl(d.groomImageUrl, tid) ||
+      !isTenantScopedUploadUrl(d.brideImageUrl, tid)
+    ) {
+      res.status(403).json({
+        error: 'CROSS_TENANT_MEDIA_FORBIDDEN',
+        message: 'Image URLs cannot reference another wedding site.',
+      });
+      return;
+    }
     if (d.heroImageUrl !== undefined) { fields.push('hero_image_url=?'); vals.push(d.heroImageUrl); }
     if (d.groomImageUrl !== undefined) { fields.push('groom_image_url=?'); vals.push(d.groomImageUrl); }
     if (d.brideImageUrl !== undefined) { fields.push('bride_image_url=?'); vals.push(d.brideImageUrl); }
@@ -203,6 +220,17 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     if (d.musicUrl !== undefined) { fields.push('music_url=?'); vals.push(d.musicUrl); }
     if (d.customDomain !== undefined) {
       if (d.customDomain) {
+        const lowerDom = d.customDomain.toLowerCase();
+        if (
+          lowerDom === 'localhost' ||
+          lowerDom === '127.0.0.1' ||
+          lowerDom === 'wedding.com' ||
+          lowerDom.endsWith('.wedding.com') ||
+          lowerDom.endsWith('.vercel.app')
+        ) {
+          res.status(400).json({ error: 'RESERVED_DOMAIN', message: 'Platform domains cannot be used as a custom domain.' });
+          return;
+        }
         const dup = db.prepare(`SELECT id FROM tenants WHERE LOWER(custom_domain)=LOWER(?) AND id!=?`).get(d.customDomain, tid);
         if (dup) {
           res.status(409).json({ error: 'DOMAIN_TAKEN', message: 'This custom domain is already linked to another wedding site.' });
@@ -267,7 +295,7 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
       return;
     }
     const conflict = db
-      .prepare(`SELECT id FROM tenants WHERE (slug=? OR requested_slug=?) AND id != ?`)
+      .prepare(`SELECT id FROM tenants WHERE (LOWER(slug)=LOWER(?) OR LOWER(requested_slug)=LOWER(?)) AND id != ?`)
       .get(newSlug, newSlug, tid);
     if (conflict) {
       res.status(409).json({ error: 'SLUG_TAKEN', message: 'This custom link is already taken or requested.' });
@@ -439,15 +467,17 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
   // ── Family Members ───────────────────────────────────────────────────────────
   router.get('/family', (req, res) => {
     const rows = db.prepare(`
-      SELECT fm.*, m.storage_key AS photo_storage_key
+      SELECT fm.*, m.storage_key AS photo_storage_key, m.storage_url AS photo_storage_url
       FROM family_members fm
-      LEFT JOIN media_assets m ON m.id = fm.photo_media_id
+      LEFT JOIN media_assets m ON m.id = fm.photo_media_id AND m.tenant_id = fm.tenant_id
       WHERE fm.tenant_id=? ORDER BY fm.side, fm.sort_order
     `).all(req.tenantCtx!.tenant.id);
     res.json({
       familyMembers: rows.map((r: any) => ({
         ...r,
-        photoUrl: r.photo_storage_key ? `/uploads/${r.photo_storage_key}` : null,
+        photoUrl: r.photo_storage_key
+          ? resolveMediaUrl({ storage_key: r.photo_storage_key, storage_url: r.photo_storage_url })
+          : null,
       })),
     });
   });
@@ -457,13 +487,36 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }); return; }
     const d = parsed.data;
     const tid = req.tenantCtx!.tenant.id;
-    const id = d.id || `fam_${crypto.randomUUID().replace(/-/g, '')}`;
+    if (d.photoMediaId) {
+      const ownMedia = db.prepare(`SELECT id FROM media_assets WHERE id=? AND tenant_id=?`).get(d.photoMediaId, tid);
+      if (!ownMedia) {
+        res.status(403).json({ error: 'CROSS_TENANT_MEDIA_FORBIDDEN', message: 'Photo does not belong to this wedding site.' });
+        return;
+      }
+    }
     const now = new Date().toISOString();
+    if (d.id) {
+      const existingFam = db.prepare(`SELECT id, tenant_id FROM family_members WHERE id=?`).get(d.id) as { id: string; tenant_id: string } | undefined;
+      if (existingFam && existingFam.tenant_id !== tid) {
+        res.status(403).json({ error: 'FORBIDDEN', message: 'Cannot modify another wedding site record.' });
+        return;
+      }
+      if (existingFam) {
+        db.prepare(`
+          UPDATE family_members
+          SET side=?, name=?, designation=?, relation_note=?, photo_media_id=?, sort_order=?
+          WHERE id=? AND tenant_id=?
+        `).run(d.side, d.name, d.designation, d.relationNote, d.photoMediaId ?? null, d.sortOrder, d.id, tid);
+        res.status(200).json({ id: d.id, familyMember: db.prepare(`SELECT * FROM family_members WHERE id=? AND tenant_id=?`).get(d.id, tid) });
+        return;
+      }
+    }
+    const id = d.id || `fam_${crypto.randomUUID().replace(/-/g, '')}`;
     db.prepare(`
-      INSERT OR REPLACE INTO family_members (id, tenant_id, side, name, designation, relation_note, photo_media_id, sort_order, created_at)
+      INSERT INTO family_members (id, tenant_id, side, name, designation, relation_note, photo_media_id, sort_order, created_at)
       VALUES (?,?,?,?,?,?,?,?,?)
     `).run(id, tid, d.side, d.name, d.designation, d.relationNote, d.photoMediaId ?? null, d.sortOrder, now);
-    res.status(201).json({ id, familyMember: db.prepare(`SELECT * FROM family_members WHERE id=?`).get(id) });
+    res.status(201).json({ id, familyMember: db.prepare(`SELECT * FROM family_members WHERE id=? AND tenant_id=?`).get(id, tid) });
   });
 
   router.delete('/family/:memberId', requireGroomOrBride, (req, res) => {
@@ -679,20 +732,62 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     res.json({ ok: true });
   });
 
-  // ── Media Upload ─────────────────────────────────────────────────────────────
-  router.post('/media/upload', requireGroomOrBride, upload.single('file'), (req: any, res) => {
+  // ── Media Upload & Dedicated Blob Storage ───────────────────────────────────
+  const storageConfigSchema = z.object({
+    provider: z.enum(['PLATFORM_DEFAULT', 'VERCEL_BLOB', 'CLOUDINARY', 'SUPABASE_STORAGE']),
+    accountEmail: z.string().max(160).optional().default(''),
+    storageLink: z.string().max(500).optional().default(''),
+    bucketOrCloud: z.string().max(160).optional().default(''),
+    token: z.string().max(500).optional(),
+    clearToken: z.boolean().optional(),
+    notes: z.string().max(500).optional().default(''),
+  });
+
+  router.get('/storage', requireGroomOrBride, (req, res) => {
+    const config = getTenantStorageConfig(db, req.tenantCtx!.tenant.id);
+    res.json({ storage: config });
+  });
+
+  router.put('/storage', requireGroomOrBride, (req, res) => {
+    const parsed = storageConfigSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() });
+      return;
+    }
+    const d = parsed.data;
+    if (d.storageLink && !isSafeHttpOrUploadUrl(d.storageLink, false)) {
+      res.status(400).json({ error: 'INVALID_STORAGE_LINK', message: 'Storage link must start with http:// or https://' });
+      return;
+    }
+    const config = upsertTenantStorageConfig(db, req.tenantCtx!.tenant.id, {
+      provider: d.provider,
+      accountEmail: d.accountEmail,
+      storageLink: d.storageLink,
+      bucketOrCloud: d.bucketOrCloud,
+      token: d.token,
+      clearToken: d.clearToken,
+      notes: d.notes,
+    });
+    res.json({ ok: true, storage: config });
+  });
+
+  router.post('/media/upload', requireGroomOrBride, upload.single('file'), async (req: any, res) => {
     if (!req.file) { res.status(400).json({ error: 'NO_FILE' }); return; }
     const bucket = (req.body.bucket as string) || 'MAIN_GALLERY';
     const tid = req.tenantCtx!.tenant.id;
     const user = req.auth!.coupleUser!;
     const id = `media_${crypto.randomUUID().replace(/-/g, '')}`;
     const now = new Date().toISOString();
-    const storageKey = req.file.filename;
-    db.prepare(`
-      INSERT INTO media_assets (id,tenant_id,bucket,storage_key,original_filename,mime_type,size_bytes,caption,event_tag,uploaded_by_role,uploaded_by_guest_id,uploaded_by_name,approval_status,sort_order,created_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-    `).run(id, tid, bucket, storageKey, req.file.originalname || storageKey, req.file.mimetype, req.file.size, req.body.caption || '', req.body.eventTag || '', user.role, null, user.name, 'APPROVED', 0, now);
-    res.status(201).json({ id, storageKey, url: `/uploads/${storageKey}` });
+    try {
+      const { storageKey, storageUrl } = await uploadTenantMedia({ db, tenantId: tid, file: req.file });
+      db.prepare(`
+        INSERT INTO media_assets (id,tenant_id,bucket,storage_key,storage_url,original_filename,mime_type,size_bytes,caption,event_tag,uploaded_by_role,uploaded_by_guest_id,uploaded_by_name,approval_status,sort_order,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      `).run(id, tid, bucket, storageKey, storageUrl, req.file.originalname || storageKey, req.file.mimetype, req.file.size, req.body.caption || '', req.body.eventTag || '', user.role, null, user.name, 'APPROVED', 0, now);
+      res.status(201).json({ id, storageKey, url: storageUrl });
+    } catch (err: any) {
+      res.status(502).json({ error: 'STORAGE_UPLOAD_FAILED', message: err?.message || 'Failed to upload photo to storage' });
+    }
   });
 
   router.get('/media', (req, res) => {
@@ -700,7 +795,7 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     const rows = bucket
       ? db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? AND bucket=? ORDER BY CASE approval_status WHEN 'PENDING' THEN 0 WHEN 'APPROVED' THEN 1 ELSE 2 END, sort_order, created_at DESC`).all(req.tenantCtx!.tenant.id, bucket)
       : db.prepare(`SELECT * FROM media_assets WHERE tenant_id=? ORDER BY CASE approval_status WHEN 'PENDING' THEN 0 WHEN 'APPROVED' THEN 1 ELSE 2 END, bucket, sort_order, created_at DESC`).all(req.tenantCtx!.tenant.id);
-    res.json({ media: rows.map((m: any) => ({ ...m, url: `/uploads/${m.storage_key}` })) });
+    res.json({ media: rows.map((m: any) => ({ ...m, url: resolveMediaUrl(m) })) });
   });
 
   const mediaApprovalSchema = z.object({
@@ -736,12 +831,11 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     res.json({ ok: true, approvedCount: result.changes });
   });
 
-  router.delete('/media/:mediaId', requireGroomOrBride, (req, res) => {
+  router.delete('/media/:mediaId', requireGroomOrBride, async (req, res) => {
     const tid = req.tenantCtx!.tenant.id;
-    const row = db.prepare(`SELECT storage_key FROM media_assets WHERE id=? AND tenant_id=?`).get(req.params.mediaId, tid) as any;
+    const row = db.prepare(`SELECT storage_key, storage_url FROM media_assets WHERE id=? AND tenant_id=?`).get(req.params.mediaId, tid) as any;
     if (!row) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
-    const filePath = path.join(getSafeUploadDir(), row.storage_key);
-    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    await deleteTenantMedia({ db, tenantId: tid, storageKey: row.storage_key, storageUrl: row.storage_url });
     db.prepare(`DELETE FROM media_assets WHERE id=? AND tenant_id=?`).run(req.params.mediaId, tid);
     res.json({ ok: true });
   });

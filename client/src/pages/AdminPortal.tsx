@@ -59,6 +59,9 @@ interface TenantRow {
   status: 'PENDING' | 'ACTIVE' | 'SUSPENDED';
   requested_slug?: string | null;
   couple_paused?: number;
+  storage_provider?: string;
+  storage_account_email?: string;
+  storage_link?: string;
   admin_feature_overrides_json: string;
   couple_feature_toggles_json: string;
   gating_config_json: string;
@@ -143,6 +146,14 @@ export function AdminPortal({
   const [rsvpSummary, setRsvpSummary] = useState<any>(null);
   const [passes, setPasses] = useState<any[]>([]);
   const [accessRequests, setAccessRequests] = useState<any[]>([]);
+  const [storageProvider, setStorageProvider] = useState<'PLATFORM_DEFAULT' | 'VERCEL_BLOB' | 'CLOUDINARY' | 'SUPABASE_STORAGE'>('PLATFORM_DEFAULT');
+  const [storageEmail, setStorageEmail] = useState('');
+  const [storageLink, setStorageLink] = useState('');
+  const [storageBucket, setStorageBucket] = useState('');
+  const [storageToken, setStorageToken] = useState('');
+  const [storageTokenPreview, setStorageTokenPreview] = useState('');
+  const [storageNotes, setStorageNotes] = useState('');
+  const [storageSaving, setStorageSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -188,14 +199,24 @@ export function AdminPortal({
   const loadTenantDetails = useCallback(async () => {
     if (!platformUser || !selectedTenantId) return;
     try {
-      const [rRes, pRes, aRes] = await Promise.all([
+      const [rRes, pRes, aRes, sRes] = await Promise.all([
         apiFetch<{ summary: any }>(`/api/admin/tenants/${selectedTenantId}/rsvp-summary`),
         apiFetch<{ passes: any[] }>(`/api/admin/tenants/${selectedTenantId}/passes`),
         apiFetch<{ accessRequests: any[] }>(`/api/admin/tenants/${selectedTenantId}/access-requests`),
+        apiFetch<{ storage: any }>(`/api/admin/tenants/${selectedTenantId}/storage`),
       ]);
       setRsvpSummary(rRes.summary);
       setPasses(pRes.passes);
       setAccessRequests(aRes.accessRequests);
+      if (sRes?.storage) {
+        setStorageProvider(sRes.storage.provider || 'PLATFORM_DEFAULT');
+        setStorageEmail(sRes.storage.accountEmail || '');
+        setStorageLink(sRes.storage.storageLink || '');
+        setStorageBucket(sRes.storage.bucketOrCloud || '');
+        setStorageTokenPreview(sRes.storage.tokenPreview || '');
+        setStorageNotes(sRes.storage.notes || '');
+        setStorageToken('');
+      }
     } catch {
       // ignore
     }
@@ -204,6 +225,35 @@ export function AdminPortal({
   useEffect(() => {
     void loadTenantDetails();
   }, [loadTenantDetails]);
+
+  async function handleSaveStorage(e: FormEvent) {
+    e.preventDefault();
+    if (!selectedTenantId) return;
+    setError(null);
+    setFeedback(null);
+    setStorageSaving(true);
+    try {
+      const res = await apiFetch<{ ok: boolean; storage: any }>(`/api/admin/tenants/${selectedTenantId}/storage`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          provider: storageProvider,
+          accountEmail: storageEmail,
+          storageLink,
+          bucketOrCloud: storageBucket,
+          token: storageToken.trim() || undefined,
+          notes: storageNotes,
+        }),
+      });
+      setStorageToken('');
+      setStorageTokenPreview(res.storage?.tokenPreview || '');
+      setFeedback('Couple blob storage & account info saved.');
+      await loadAdminData();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to save storage config');
+    } finally {
+      setStorageSaving(false);
+    }
+  }
 
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
@@ -862,6 +912,11 @@ export function AdminPortal({
                   <div>
                     <div className="font-semibold text-stone-900">{t.title}</div>
                     <div className="text-xs text-stone-500">{t.slug}.wedding.com • {t.city || 'India'}</div>
+                    {t.storage_account_email && (
+                      <div className="mt-0.5 text-[11px] text-indigo-700">
+                        Storage: {t.storage_provider} • {t.storage_account_email}
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {t.couple_paused === 1 && (
@@ -1149,6 +1204,99 @@ export function AdminPortal({
                     </div>
                   )}
                 </div>
+
+                {/* Per-Couple Dedicated Blob Storage & Account Tracking */}
+                <form onSubmit={handleSaveStorage} className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-base font-bold text-stone-900">Dedicated Blob Storage &amp; Account</h3>
+                      <p className="text-xs text-stone-500">
+                        Assign a separate free blob storage account per wedding site and record which login email owns it (isolated from other couples).
+                      </p>
+                    </div>
+                    {storageTokenPreview && (
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+                        Token Saved ({storageTokenPreview})
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-medium text-stone-600">Storage Service Provider</label>
+                      <select
+                        value={storageProvider}
+                        onChange={(e) => setStorageProvider(e.target.value as any)}
+                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      >
+                        <option value="PLATFORM_DEFAULT">Platform Default (Tenant-Isolated Folder)</option>
+                        <option value="VERCEL_BLOB">Vercel Blob (Free Account)</option>
+                        <option value="CLOUDINARY">Cloudinary (Free 25GB Account)</option>
+                        <option value="SUPABASE_STORAGE">Supabase Storage (Free Bucket)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-stone-600">Login Email Used for This Storage</label>
+                      <input
+                        type="email"
+                        value={storageEmail}
+                        onChange={(e) => setStorageEmail(e.target.value)}
+                        placeholder="e.g. couple.storage1@gmail.com"
+                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-stone-600">
+                        Storage Link / Project URL
+                      </label>
+                      <input
+                        type="url"
+                        value={storageLink}
+                        onChange={(e) => setStorageLink(e.target.value)}
+                        placeholder="https://... (Store, Dashboard, or Supabase Project URL)"
+                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-stone-600">
+                        Cloud Name / Bucket (Cloudinary or Supabase)
+                      </label>
+                      <input
+                        value={storageBucket}
+                        onChange={(e) => setStorageBucket(e.target.value)}
+                        placeholder="e.g. dxyz123 or wedding-photos"
+                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-stone-600">
+                        API Token / Upload Preset (Encrypted at Rest)
+                      </label>
+                      <input
+                        type="password"
+                        value={storageToken}
+                        onChange={(e) => setStorageToken(e.target.value)}
+                        placeholder={storageTokenPreview ? `Leave blank to keep ${storageTokenPreview}` : 'Paste token / preset / key:secret'}
+                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-stone-600">Notes</label>
+                      <input
+                        value={storageNotes}
+                        onChange={(e) => setStorageNotes(e.target.value)}
+                        placeholder="e.g. Free Vercel Hobby #2"
+                        className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={storageSaving}
+                    className="rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50"
+                  >
+                    {storageSaving ? 'Saving...' : 'Save Storage Configuration'}
+                  </button>
+                </form>
               </>
             ) : (
               <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-sm text-stone-500">

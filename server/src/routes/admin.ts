@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { isValidTenantSlug } from '../../../shared/normalize.js';
 import { hashPassword } from '../middleware/auth.js';
 import { parsePlanFeatures } from '../services/featureResolver.js';
+import { getTenantStorageConfig, upsertTenantStorageConfig } from '../utils/tenantStorage.js';
+import { isSafeHttpOrUploadUrl } from '../utils/upload.js';
 
 function requirePlatformAdmin(req: any, res: any, next: any) {
   if (!req.auth?.platformUser || req.auth.platformUser.role !== 'PLATFORM_ADMIN') {
@@ -66,9 +68,16 @@ export function createAdminRouter(db: DatabaseSync): Router {
   // ── Tenants ─────────────────────────────────────────────────────────────────
   router.get('/tenants', (_req, res) => {
     const rows = db.prepare(`
-      SELECT t.*, p.name AS plan_name, p.slug AS plan_slug
+      SELECT t.*, p.name AS plan_name, p.slug AS plan_slug,
+        COALESCE(s.provider, 'PLATFORM_DEFAULT') AS storage_provider,
+        COALESCE(s.account_email, '') AS storage_account_email,
+        COALESCE(s.storage_link, '') AS storage_link,
+        COALESCE(s.bucket_or_cloud, '') AS storage_bucket,
+        COALESCE(s.notes, '') AS storage_notes,
+        CASE WHEN COALESCE(s.encrypted_token, '') != '' THEN 1 ELSE 0 END AS storage_has_token
       FROM tenants t
       JOIN subscription_plans p ON p.id = t.plan_id
+      LEFT JOIN tenant_storage_configs s ON s.tenant_id = t.id
       ORDER BY t.created_at DESC
     `).all();
     res.json({ tenants: rows });
@@ -219,6 +228,48 @@ export function createAdminRouter(db: DatabaseSync): Router {
     const merged = { ...existing, ...parsed.data.gatingConfig };
     db.prepare(`UPDATE tenants SET gating_config_json=?, updated_at=? WHERE id=?`).run(JSON.stringify(merged), new Date().toISOString(), req.params.tenantId);
     res.json({ ok: true, gatingConfig: merged });
+  });
+
+  // ── Per-Tenant Blob Storage & Account Tracking ──────────────────────────────
+  const adminStorageSchema = z.object({
+    provider: z.enum(['PLATFORM_DEFAULT', 'VERCEL_BLOB', 'CLOUDINARY', 'SUPABASE_STORAGE']),
+    accountEmail: z.string().max(160).optional().default(''),
+    storageLink: z.string().max(500).optional().default(''),
+    bucketOrCloud: z.string().max(160).optional().default(''),
+    token: z.string().max(500).optional(),
+    clearToken: z.boolean().optional(),
+    notes: z.string().max(500).optional().default(''),
+  });
+
+  router.get('/tenants/:tenantId/storage', (req, res) => {
+    const tenant = db.prepare(`SELECT id FROM tenants WHERE id=?`).get(req.params.tenantId);
+    if (!tenant) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    res.json({ storage: getTenantStorageConfig(db, req.params.tenantId) });
+  });
+
+  router.put('/tenants/:tenantId/storage', (req, res) => {
+    const tenant = db.prepare(`SELECT id FROM tenants WHERE id=?`).get(req.params.tenantId);
+    if (!tenant) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    const parsed = adminStorageSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() });
+      return;
+    }
+    const d = parsed.data;
+    if (d.storageLink && !isSafeHttpOrUploadUrl(d.storageLink, false)) {
+      res.status(400).json({ error: 'INVALID_STORAGE_LINK', message: 'Storage link must start with http:// or https://' });
+      return;
+    }
+    const storage = upsertTenantStorageConfig(db, req.params.tenantId, {
+      provider: d.provider,
+      accountEmail: d.accountEmail,
+      storageLink: d.storageLink,
+      bucketOrCloud: d.bucketOrCloud,
+      token: d.token,
+      clearToken: d.clearToken,
+      notes: d.notes,
+    });
+    res.json({ ok: true, storage });
   });
 
   // ── Access Requests (admin view) ─────────────────────────────────────────────

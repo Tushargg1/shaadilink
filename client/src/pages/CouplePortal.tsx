@@ -205,6 +205,14 @@ export function CouplePortal({
   const [scannerEmail, setScannerEmail] = useState('');
   const [scannerPassword, setScannerPassword] = useState('');
   const [scannerBusy, setScannerBusy] = useState(false);
+  const [storageProvider, setStorageProvider] = useState<'PLATFORM_DEFAULT' | 'VERCEL_BLOB' | 'CLOUDINARY' | 'SUPABASE_STORAGE'>('PLATFORM_DEFAULT');
+  const [storageEmail, setStorageEmail] = useState('');
+  const [storageLink, setStorageLink] = useState('');
+  const [storageBucket, setStorageBucket] = useState('');
+  const [storageToken, setStorageToken] = useState('');
+  const [storageTokenPreview, setStorageTokenPreview] = useState('');
+  const [storageNotes, setStorageNotes] = useState('');
+  const [storageBusy, setStorageBusy] = useState(false);
 
   const loadAll = useCallback(async () => {
     if (!coupleUser) return;
@@ -235,6 +243,15 @@ export function CouplePortal({
           const existingScanner = (tRes.team || []).find((m) => m.role === 'SCANNER');
           if (existingScanner && !scannerEmail) {
             setScannerEmail(existingScanner.email);
+          }
+          const sRes = await apiFetch<{ storage: any }>('/api/couple/storage');
+          if (sRes?.storage) {
+            setStorageProvider(sRes.storage.provider || 'PLATFORM_DEFAULT');
+            setStorageEmail(sRes.storage.accountEmail || '');
+            setStorageLink(sRes.storage.storageLink || '');
+            setStorageBucket(sRes.storage.bucketOrCloud || '');
+            setStorageTokenPreview(sRes.storage.tokenPreview || '');
+            setStorageNotes(sRes.storage.notes || '');
           }
         } catch {
           // ignore if team endpoint is unavailable for this role
@@ -910,6 +927,34 @@ export function CouplePortal({
       setError(err instanceof ApiClientError ? err.message : 'Failed to update scanner credentials');
     } finally {
       setScannerBusy(false);
+    }
+  }
+
+  async function handleSaveStorage(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    setStorageBusy(true);
+    try {
+      const res = await apiFetch<{ ok: boolean; storage: any }>('/api/couple/storage', {
+        method: 'PUT',
+        body: JSON.stringify({
+          provider: storageProvider,
+          accountEmail: storageEmail,
+          storageLink,
+          bucketOrCloud: storageBucket,
+          token: storageToken.trim() || undefined,
+          notes: storageNotes,
+        }),
+      });
+      setStorageToken('');
+      setStorageTokenPreview(res.storage?.tokenPreview || '');
+      setMessage('Dedicated blob storage configuration saved.');
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to save storage configuration');
+    } finally {
+      setStorageBusy(false);
     }
   }
 
@@ -2742,6 +2787,94 @@ export function CouplePortal({
                 </form>
               </div>
             </div>
+          )}
+
+          {coupleUser.role !== 'SCANNER' && (
+            <form onSubmit={handleSaveStorage} className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-bold text-stone-900">Dedicated Photo Blob Storage</h2>
+                  <p className="text-xs text-stone-500">
+                    Use your own free blob storage account (Vercel Blob, Cloudinary, or Supabase Storage) so your photos stay isolated in your own account.
+                  </p>
+                </div>
+                {storageTokenPreview && (
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+                    Token Saved ({storageTokenPreview})
+                  </span>
+                )}
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-stone-600">Storage Service</label>
+                  <select
+                    value={storageProvider}
+                    onChange={(e) => setStorageProvider(e.target.value as any)}
+                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  >
+                    <option value="PLATFORM_DEFAULT">Platform Default (Tenant-Isolated Folder)</option>
+                    <option value="VERCEL_BLOB">Vercel Blob (Free Account)</option>
+                    <option value="CLOUDINARY">Cloudinary (Free 25GB Account)</option>
+                    <option value="SUPABASE_STORAGE">Supabase Storage (Free Bucket)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-600">Storage Account Login Email</label>
+                  <input
+                    type="email"
+                    value={storageEmail}
+                    onChange={(e) => setStorageEmail(e.target.value)}
+                    placeholder="e.g. your.storage@gmail.com"
+                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-600">Storage Link / Project URL</label>
+                  <input
+                    type="url"
+                    value={storageLink}
+                    onChange={(e) => setStorageLink(e.target.value)}
+                    placeholder="https://... (Store, Dashboard, or Supabase URL)"
+                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-600">Cloud Name / Bucket</label>
+                  <input
+                    value={storageBucket}
+                    onChange={(e) => setStorageBucket(e.target.value)}
+                    placeholder="e.g. dxyz123 or wedding-photos"
+                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-600">API Token / Upload Preset (Encrypted)</label>
+                  <input
+                    type="password"
+                    value={storageToken}
+                    onChange={(e) => setStorageToken(e.target.value)}
+                    placeholder={storageTokenPreview ? `Leave blank to keep ${storageTokenPreview}` : 'Paste token / preset / key:secret'}
+                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-600">Notes</label>
+                  <input
+                    value={storageNotes}
+                    onChange={(e) => setStorageNotes(e.target.value)}
+                    placeholder="Optional account reminder"
+                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={storageBusy}
+                className="rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50"
+              >
+                {storageBusy ? 'Saving...' : 'Save Blob Storage'}
+              </button>
+            </form>
           )}
           </div>
         )}

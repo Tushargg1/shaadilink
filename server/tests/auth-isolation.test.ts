@@ -403,4 +403,140 @@ describe('auth & multi-tenant session isolation', () => {
       .get() as { count: number } | undefined;
     expect(rateRow?.count).toBeGreaterThanOrEqual(30);
   });
+
+  it('prevents photo mixing, link mixing, and tracks per-couple blob storage accounts securely', async () => {
+    // 1. Admin configures per-couple storage account email & encrypted token for annu-aman
+    const adminLogin = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/platform/login',
+      headers: { Host: `localhost:${srv.port}` },
+      body: { email: 'admin@shaadilink.in', password: 'Admin@1234' },
+    });
+    const adminCookie = extractCookiePair(adminLogin.setCookies[0] ?? '');
+
+    const putStorage = await rawHttpRequest(srv.port, {
+      method: 'PUT',
+      path: '/api/admin/tenants/tenant_annu_aman/storage',
+      headers: { Host: `localhost:${srv.port}`, Cookie: adminCookie },
+      body: {
+        provider: 'CLOUDINARY',
+        accountEmail: 'annu.storage@gmail.com',
+        storageLink: 'https://cloudinary.com/console/c-annu',
+        bucketOrCloud: 'annu-cloud',
+        token: 'super-secret-preset-9999',
+        notes: 'Free Cloudinary account #1',
+      },
+    });
+    expect(putStorage.status).toBe(200);
+    const putBody = putStorage.json<{ storage: any }>();
+    expect(putBody.storage.accountEmail).toBe('annu.storage@gmail.com');
+    expect(putBody.storage.hasToken).toBe(true);
+    expect(putBody.storage.tokenPreview).toBe('••••9999');
+    expect(JSON.stringify(putBody)).not.toContain('super-secret-preset-9999');
+
+    const rawRow = env.db
+      .prepare(`SELECT encrypted_token FROM tenant_storage_configs WHERE tenant_id = 'tenant_annu_aman'`)
+      .get() as { encrypted_token: string };
+    expect(rawRow.encrypted_token).not.toContain('super-secret-preset-9999');
+
+    // Reset annu-aman to PLATFORM_DEFAULT so local upload test works without external network
+    await rawHttpRequest(srv.port, {
+      method: 'PUT',
+      path: '/api/admin/tenants/tenant_annu_aman/storage',
+      headers: { Host: `localhost:${srv.port}`, Cookie: adminCookie },
+      body: {
+        provider: 'PLATFORM_DEFAULT',
+        accountEmail: 'annu.storage@gmail.com',
+        storageLink: 'https://vercel.com/annu-storage',
+        clearToken: true,
+      },
+    });
+
+    // 2. Upload photo as annu-aman -> stored under /uploads/tenants/tenant_annu_aman/...
+    const annuLogin = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/couple/login',
+      headers: { Host: `annu-aman.localhost:${srv.port}` },
+      body: { email: 'groom@annu-aman.in', password: 'Couple@1234' },
+    });
+    const annuCookie = extractCookiePair(annuLogin.setCookies[0] ?? '');
+
+    const pngBytes = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    const fd = new FormData();
+    fd.append('file', new Blob([pngBytes], { type: 'image/png' }), 'test.png');
+    fd.append('bucket', 'MAIN_GALLERY');
+    const upRes = await fetch(`http://127.0.0.1:${srv.port}/api/t/annu-aman/couple/media/upload`, {
+      method: 'POST',
+      headers: { Cookie: annuCookie },
+      body: fd,
+    });
+    expect(upRes.status).toBe(201);
+    const upJson = (await upRes.json()) as { id: string; storageKey: string; url: string };
+    expect(upJson.storageKey.startsWith('tenants/tenant_annu_aman/')).toBe(true);
+    expect(upJson.url.startsWith('/uploads/tenants/tenant_annu_aman/')).toBe(true);
+
+    // 3. Tenant B (rohan-priya) cannot fetch annu-aman's /uploads/tenants/tenant_annu_aman/... URL
+    const crossFetch = await rawHttpRequest(srv.port, {
+      path: upJson.url,
+      headers: { Host: `rohan-priya.localhost:${srv.port}` },
+    });
+    expect(crossFetch.status).toBe(403);
+
+    // 4. Tenant B cannot link annu-aman's image URL or mediaId or family_members.id
+    const rohanLogin = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/couple/login',
+      headers: { Host: `rohan-priya.localhost:${srv.port}` },
+      body: { email: 'groom@rohan-priya.in', password: 'Couple@1234' },
+    });
+    const rohanCookie = extractCookiePair(rohanLogin.setCookies[0] ?? '');
+
+    const crossHero = await rawHttpRequest(srv.port, {
+      method: 'PATCH',
+      path: '/api/couple/details',
+      headers: { Host: `rohan-priya.localhost:${srv.port}`, Cookie: rohanCookie },
+      body: { heroImageUrl: upJson.url },
+    });
+    expect(crossHero.status).toBe(403);
+
+    const crossFamMedia = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/couple/family',
+      headers: { Host: `rohan-priya.localhost:${srv.port}`, Cookie: rohanCookie },
+      body: {
+        side: 'GROOM',
+        name: 'Spoof Member',
+        photoMediaId: upJson.id,
+      },
+    });
+    expect(crossFamMedia.status).toBe(403);
+
+    // 5. Link mixing prevention: Tenant B cannot claim annu-aman's pending requested_slug or reserved domain
+    const reqSlugA = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/couple/request-slug',
+      headers: { Host: `annu-aman.localhost:${srv.port}`, Cookie: annuCookie },
+      body: { slug: 'royal-baman-2027' },
+    });
+    expect(reqSlugA.status).toBe(200);
+
+    const reqSlugB = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/couple/request-slug',
+      headers: { Host: `rohan-priya.localhost:${srv.port}`, Cookie: rohanCookie },
+      body: { slug: 'ROYAL-BAMAN-2027' },
+    });
+    expect(reqSlugB.status).toBe(409);
+
+    const reservedDomain = await rawHttpRequest(srv.port, {
+      method: 'PATCH',
+      path: '/api/couple/details',
+      headers: { Host: `rohan-priya.localhost:${srv.port}`, Cookie: rohanCookie },
+      body: { customDomain: 'wedding.com' },
+    });
+    expect(reservedDomain.status).toBe(400);
+  });
 });
