@@ -777,19 +777,31 @@ export function WeddingSite({
           />
         </>
       ) : isTdyTheme ? (
-        <>
-          <TheDigitalYesThemeView
-            presetId={activePresetId}
-            groomName={displayGroom}
-            brideName={displayBride}
-            weddingDate={displayDate}
-            weddingTime={displayTime}
-            venueName={displayVenue}
-            city={displayCity}
-            heroImageUrl={displayHeroImg}
-          />
-          <ThemeFeaturesExtension sectionMode="full" theme={tdyTokens} {...sharedExtensionProps} />
-        </>
+        <TheDigitalYesThemeView
+          presetId={activePresetId}
+          groomName={displayGroom}
+          brideName={displayBride}
+          weddingDate={displayDate}
+          weddingTime={displayTime}
+          venueName={displayVenue}
+          city={displayCity}
+          heroImageUrl={displayHeroImg}
+          hashtag={displayHashtag}
+          blessingText={card?.tenant.blessingText}
+          heroSubtitle={card?.tenant.heroSubtitle}
+          storyText={card?.tenant.storyText}
+          events={card?.events}
+          makeGoogleCalendarUrl={makeGoogleCalendarUrl}
+          introSlot={
+            <ThemeFeaturesExtension
+              sectionMode="introOnly"
+              theme={tdyTokens}
+              {...sharedExtensionProps}
+            />
+          }
+        >
+          <ThemeFeaturesExtension sectionMode="endOnly" theme={tdyTokens} {...sharedExtensionProps} />
+        </TheDigitalYesThemeView>
       ) : isWebgencyTheme ? (
         <>
           <WebgencyThemeView

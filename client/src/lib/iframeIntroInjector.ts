@@ -44,7 +44,7 @@ function findHeroAnchor(doc: Document): Element | null {
       const fname = (el.getAttribute('data-framer-name') || '').toLowerCase();
       if (fname.includes('watermark') || fname.includes('logo')) return false;
       const style = doc.defaultView?.getComputedStyle(el);
-      if (style?.position === 'fixed') return false;
+      if (style?.position === 'fixed' || style?.position === 'sticky') return false;
       return el.getBoundingClientRect().height >= 260;
     });
     if (candidates.length > 0) return candidates[0];
@@ -310,6 +310,11 @@ export function injectIntroSectionsIntoIframe(
 
     famWrap.appendChild(stack);
     container.appendChild(famWrap);
+  }
+
+  const anchorOrder = doc.defaultView?.getComputedStyle(anchor).order;
+  if (anchorOrder && anchorOrder !== '0') {
+    container.style.order = anchorOrder;
   }
 
   if (anchor.nextSibling !== container) {
