@@ -257,11 +257,13 @@ test.describe('ShaadiLink Multi-Tenant Wedding Platform E2E', () => {
     await scannerPage.getByRole('button', { name: /Sign In to Scanner/i }).click();
     await expect(scannerPage.getByText('Active Gatekeeper:')).toBeVisible();
 
-    // First scan -> CHECKED_IN
+    // First scan -> CHECKED_IN + live stats update
+    await expect(scannerPage.getByText('Expected Plates')).toBeVisible();
     await scannerPage.getByPlaceholder('Paste QR token or pass code').fill(firstPassCode);
     await scannerPage.getByRole('button', { name: /Verify & Check In Guest/i }).click();
     await expect(scannerPage.getByText('CHECKED_IN')).toBeVisible();
     await expect(scannerPage.getByText('Welcome, Priya Nair!')).toBeVisible();
+    await expect(scannerPage.getByText('Recent Check-Ins')).toBeVisible();
 
     // Re-scan same pass -> ALREADY_CHECKED_IN
     await scannerPage.getByPlaceholder('Paste QR token or pass code').fill(firstPassCode);

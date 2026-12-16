@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { normalizeName, tryNormalizePhone } from '../../../shared/normalize.js';
 import { guestCookieName, buildSessionCookieOptions, createSession } from '../middleware/auth.js';
 import { requireFeature, requireSectionAccess } from '../middleware/gating.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
 import { createSafeImageUpload } from '../utils/upload.js';
 
 function requireGuest(req: any, res: any, next: any) {
@@ -49,9 +50,11 @@ const referralSchema = z.object({
 export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<any>>): Router {
   const router = Router();
   const upload = createSafeImageUpload();
+  const guestLoginLimiter = createRateLimiter({ keyPrefix: 'guest_login', windowMs: 5 * 60 * 1000, max: 35 });
+  const accessReqLimiter = createRateLimiter({ keyPrefix: 'guest_access_req', windowMs: 15 * 60 * 1000, max: 20 });
 
   // ── Guest Login ──────────────────────────────────────────────────────────────
-  router.post('/guest/login', (req, res) => {
+  router.post('/guest/login', guestLoginLimiter, (req, res) => {
     if (!req.tenantCtx) { res.status(400).json({ error: 'TENANT_REQUIRED' }); return; }
     const parsed = guestLoginSchema.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }); return; }
@@ -123,7 +126,7 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
   });
 
   // ── Access Request ───────────────────────────────────────────────────────────
-  router.post('/guest/access-request', (req, res) => {
+  router.post('/guest/access-request', accessReqLimiter, (req, res) => {
     if (!req.tenantCtx) { res.status(400).json({ error: 'TENANT_REQUIRED' }); return; }
     const parsed = accessRequestSchema.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() }); return; }
@@ -393,7 +396,46 @@ export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<
     res.json({ rsvp: actualRsvp, passes });
   });
 
-  // ── Pass Check-In (Scanner) ──────────────────────────────────────────────────
+  // ── Pass Stats & Check-In (Scanner) ──────────────────────────────────────────
+  router.get('/passes/stats', requireFeature('rsvp_passes'), (req, res) => {
+    if (!req.tenantCtx) { res.status(400).json({ error: 'TENANT_REQUIRED' }); return; }
+    const user = req.auth?.coupleUser;
+    if (!user || !['GROOM', 'BRIDE', 'SCANNER'].includes(user.role)) {
+      res.status(403).json({ error: 'SCANNER_REQUIRED', message: 'Couple or scanner login required' });
+      return;
+    }
+    const tid = req.tenantCtx.tenant.id;
+    const passCounts = db.prepare(`
+      SELECT
+        COUNT(*) AS total_passes,
+        SUM(CASE WHEN status='CHECKED_IN' THEN 1 ELSE 0 END) AS checked_in_passes
+      FROM entrance_passes
+      WHERE tenant_id=? AND status != 'VOID'
+    `).get(tid) as any;
+    const plateRow = db.prepare(`
+      SELECT COALESCE(SUM(party_size), 0) AS total_expected_plates
+      FROM rsvps
+      WHERE tenant_id=? AND attending_status='ATTENDING'
+    `).get(tid) as any;
+    const recentCheckIns = db.prepare(`
+      SELECT id, pass_code, holder_name, checked_in_at
+      FROM entrance_passes
+      WHERE tenant_id=? AND status='CHECKED_IN'
+      ORDER BY checked_in_at DESC
+      LIMIT 8
+    `).all(tid);
+
+    const totalPasses = Number(passCounts?.total_passes ?? 0);
+    const checkedInPasses = Number(passCounts?.checked_in_passes ?? 0);
+    res.json({
+      totalPasses,
+      checkedInPasses,
+      remainingPasses: Math.max(0, totalPasses - checkedInPasses),
+      totalExpectedPlates: Number(plateRow?.total_expected_plates ?? 0),
+      recentCheckIns,
+    });
+  });
+
   router.post('/passes/scan', requireFeature('rsvp_passes'), (req, res) => {
     if (!req.tenantCtx) { res.status(400).json({ error: 'TENANT_REQUIRED' }); return; }
     const user = req.auth?.coupleUser;

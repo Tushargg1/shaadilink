@@ -21,7 +21,14 @@ import {
   X,
 } from 'lucide-react';
 import type { TenantBootstrapResponse } from '@shared/types';
-import { ApiClientError, apiFetch, safeHref, toApiPath, toTenantHref } from '../lib/api';
+import {
+  ApiClientError,
+  apiFetch,
+  buildWhatsAppInviteUrl,
+  safeHref,
+  toApiPath,
+  toTenantHref,
+} from '../lib/api';
 import { RoyalEnvelope } from '../components/RoyalEnvelope';
 import { WeddingAudioPlayer } from '../components/WeddingAudioPlayer';
 import { FallingPetals } from '../components/FallingPetals';
@@ -1722,20 +1729,37 @@ export function WeddingSite({
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {referrals.map((r) => (
-                    <div key={r.id} className="flex items-center justify-between rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs">
+                    <div key={r.id} className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs">
                       <div>
                         <div className="font-semibold text-white">{r.full_name}</div>
                         <div className="font-mono text-[11px] text-stone-400">{r.phone_raw}</div>
                       </div>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          r.status === 'REVOKED'
-                            ? 'bg-red-950 text-red-300 border border-red-400/40'
-                            : 'bg-emerald-950 text-emerald-300 border border-emerald-400/40'
-                        }`}
-                      >
-                        {r.status}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {r.status === 'APPROVED' && (
+                          <a
+                            href={buildWhatsAppInviteUrl({
+                              phoneRaw: r.phone_raw,
+                              guestName: r.full_name,
+                              weddingTitle: tenant.title,
+                              siteUrl: window.location.origin + toTenantHref('/'),
+                            })}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded-lg border border-emerald-400/50 bg-emerald-950/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-900"
+                          >
+                            WhatsApp
+                          </a>
+                        )}
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            r.status === 'REVOKED'
+                              ? 'bg-red-950 text-red-300 border border-red-400/40'
+                              : 'bg-emerald-950 text-emerald-300 border border-emerald-400/40'
+                          }`}
+                        >
+                          {r.status}
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>

@@ -15,6 +15,7 @@ import {
   revokeSessionByToken,
   verifyPassword,
 } from '../middleware/auth.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
 
 const coupleRegisterSchema = z.object({
   groomName: z.string().trim().min(1).max(100),
@@ -57,6 +58,8 @@ interface UserAuthRow {
 
 export function createAuthRouter(db: DatabaseSync): Router {
   const router = Router();
+  const loginLimiter = createRateLimiter({ keyPrefix: 'auth_login', windowMs: 5 * 60 * 1000, max: 30 });
+  const registerLimiter = createRateLimiter({ keyPrefix: 'couple_register', windowMs: 15 * 60 * 1000, max: 15 });
 
   const findPlatformAdminStmt = db.prepare(`
     SELECT id, tenant_id, email, name, role, password_hash, is_active, created_at
@@ -74,7 +77,7 @@ export function createAuthRouter(db: DatabaseSync): Router {
       AND role IN ('GROOM', 'BRIDE', 'SCANNER')
   `);
 
-  router.post('/auth/platform/login', (req, res) => {
+  router.post('/auth/platform/login', loginLimiter, (req, res) => {
     const parsed = loginBodySchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -114,7 +117,7 @@ export function createAuthRouter(db: DatabaseSync): Router {
     res.json({ user: mapUserRowToDto(row) });
   });
 
-  router.post('/auth/couple/register', (req, res) => {
+  router.post('/auth/couple/register', registerLimiter, (req, res) => {
     const parsed = coupleRegisterSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -198,7 +201,7 @@ export function createAuthRouter(db: DatabaseSync): Router {
     });
   });
 
-  router.post('/auth/couple/login', (req, res) => {
+  router.post('/auth/couple/login', loginLimiter, (req, res) => {
     const parsed = loginBodySchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({

@@ -431,6 +431,34 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     res.json({ ok: true, status: nextStatus });
   });
 
+  const bulkGuestStatusSchema = z.object({
+    guestIds: z.array(z.string().min(1)).min(1).max(500),
+    status: z.enum(['APPROVED', 'REVOKED']),
+  });
+
+  router.patch('/guests/bulk-status', requireGroomOrBride, (req, res) => {
+    const parsed = bulkGuestStatusSchema.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'VALIDATION_ERROR' }); return; }
+    const tid = req.tenantCtx!.tenant.id;
+    const nextStatus = parsed.data.status;
+    const now = new Date().toISOString();
+    const updateStmt = db.prepare(`UPDATE guests SET status=?, revoked_at=? WHERE id=? AND tenant_id=?`);
+    const delSessionsStmt = db.prepare(`DELETE FROM sessions WHERE guest_id=? AND tenant_id=?`);
+    const voidPassesStmt = db.prepare(`UPDATE entrance_passes SET status='VOID' WHERE guest_id=? AND tenant_id=? AND status='VALID'`);
+    let updated = 0;
+    for (const gid of parsed.data.guestIds) {
+      const r = updateStmt.run(nextStatus, nextStatus === 'REVOKED' ? now : null, gid, tid);
+      if (r.changes > 0) {
+        updated++;
+        if (nextStatus === 'REVOKED') {
+          delSessionsStmt.run(gid, tid);
+          voidPassesStmt.run(gid, tid);
+        }
+      }
+    }
+    res.json({ ok: true, updated, status: nextStatus });
+  });
+
   router.delete('/guests/:guestId', requireGroomOrBride, (req, res) => {
     db.prepare(`DELETE FROM guests WHERE id=? AND tenant_id=?`).run(req.params.guestId, req.tenantCtx!.tenant.id);
     res.json({ ok: true });
@@ -574,6 +602,17 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
       return;
     }
     res.json({ ok: true, approvalStatus: nextStatus });
+  });
+
+  router.post('/media/approve-all', requireGroomOrBride, (req, res) => {
+    const tid = req.tenantCtx!.tenant.id;
+    const userId = req.auth!.coupleUser!.id;
+    const result = db.prepare(`
+      UPDATE media_assets
+      SET approval_status='APPROVED', reviewed_by_user_id=?, reviewed_at=?
+      WHERE tenant_id=? AND approval_status='PENDING'
+    `).run(userId, new Date().toISOString(), tid);
+    res.json({ ok: true, approvedCount: result.changes });
   });
 
   router.delete('/media/:mediaId', requireGroomOrBride, (req, res) => {

@@ -26,7 +26,15 @@ import {
   type GatingConfig,
   type TenantBootstrapResponse,
 } from '@shared/types';
-import { ApiClientError, apiFetch, getUrlParam, setUrlParams, toTenantHref } from '../lib/api';
+import {
+  ApiClientError,
+  apiFetch,
+  buildWhatsAppInviteUrl,
+  downloadCsvFile,
+  getUrlParam,
+  setUrlParams,
+  toTenantHref,
+} from '../lib/api';
 import { TEMPLATES_DATA } from '../components/TemplateShowcase';
 
 function extractCoordsFromMapUrl(url: string): { lat: number; lng: number } | null {
@@ -179,6 +187,7 @@ export function CouplePortal({
   const [bulkText, setBulkText] = useState('');
   const [guestFilter, setGuestFilter] = useState<'ALL' | 'COUPLE_LIST' | 'GUEST_REFERRAL' | 'ACCESS_REQUEST' | 'REVOKED'>('ALL');
   const [guestSearch, setGuestSearch] = useState('');
+  const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([]);
 
   const [luCategory, setLuCategory] = useState<'BARAAT' | 'FOOD_DINNER' | 'EVENT' | 'GENERAL'>('BARAAT');
   const [luTitle, setLuTitle] = useState('');
@@ -577,6 +586,14 @@ export function CouplePortal({
     await loadAll();
   }
 
+  async function handleApproveAllPhotos() {
+    const res = await apiFetch<{ approvedCount: number }>('/api/couple/media/approve-all', {
+      method: 'POST',
+    });
+    setMessage(`Approved ${res.approvedCount} pending photo(s)!`);
+    await loadAll();
+  }
+
   async function handleAddGuest(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -670,6 +687,72 @@ export function CouplePortal({
         : `Restored access for ${guest.full_name}`,
     );
     await loadAll();
+  }
+
+  async function handleBulkGuestStatus(nextStatus: 'APPROVED' | 'REVOKED') {
+    if (selectedGuestIds.length === 0) return;
+    const res = await apiFetch<{ updated: number }>('/api/couple/guests/bulk-status', {
+      method: 'PATCH',
+      body: JSON.stringify({ guestIds: selectedGuestIds, status: nextStatus }),
+    });
+    setSelectedGuestIds([]);
+    setMessage(
+      nextStatus === 'REVOKED'
+        ? `Revoked access for ${res.updated} selected guest(s)`
+        : `Restored access for ${res.updated} selected guest(s)`,
+    );
+    await loadAll();
+  }
+
+  function handleExportGuestsCsv() {
+    if (!tenant) return;
+    downloadCsvFile(
+      `${tenant.slug}-guests.csv`,
+      ['Full Name', 'Phone', 'Side', 'Max Party Size', 'Origin', 'Referred By', 'Referrer Phone', 'Status'],
+      guests.map((g) => [
+        g.full_name,
+        g.phone_raw,
+        g.side,
+        g.max_party_size,
+        g.source,
+        g.referred_by_name || '',
+        g.referred_by_phone || '',
+        g.status,
+      ]),
+    );
+  }
+
+  function handleExportRsvpCateringCsv() {
+    if (!tenant || !rsvpData) return;
+    const mealTotals: Record<string, number> = { VEG: 0, JAIN: 0, NON_VEG: 0, MIXED: 0 };
+    for (const r of rsvpData.rsvps) {
+      if (r.attending_status === 'ATTENDING') {
+        mealTotals[r.meal_preference] = (mealTotals[r.meal_preference] || 0) + Number(r.party_size || 0);
+      }
+    }
+    const rows: Array<Array<string | number>> = [
+      ['--- CATERING PLATE TOTALS ---', '', '', '', '', '', ''],
+      ['Pure Veg Plates', mealTotals.VEG, '', '', '', '', ''],
+      ['Jain Plates', mealTotals.JAIN, '', '', '', '', ''],
+      ['Non-Veg Plates', mealTotals.NON_VEG, '', '', '', '', ''],
+      ['Mixed Plates', mealTotals.MIXED, '', '', '', '', ''],
+      ['Total Confirmed Plates', Number(rsvpData.summary?.total_plates ?? 0), '', '', '', '', ''],
+      ['--- GUEST RSVP DETAILS ---', '', '', '', '', '', ''],
+      ...rsvpData.rsvps.map((r) => [
+        r.full_name,
+        r.phone_raw || '',
+        r.side || '',
+        r.attending_status,
+        r.party_size,
+        r.meal_preference,
+        r.dietary_notes || '',
+      ]),
+    ];
+    downloadCsvFile(
+      `${tenant.slug}-catering-rsvps.csv`,
+      ['Guest Name', 'Phone', 'Side', 'RSVP Status', 'Plates / Party Size', 'Meal Preference', 'Dietary Notes'],
+      rows,
+    );
   }
 
   async function handleDeleteGuest(id: string) {
@@ -1655,6 +1738,15 @@ export function CouplePortal({
                       Photos uploaded by guests appear here first and are only shown on the wedding gallery after you approve them.
                     </p>
                   </div>
+                  {pendingMedia.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleApproveAllPhotos}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+                    >
+                      <Check className="h-3.5 w-3.5" /> Approve All Pending ({pendingMedia.length})
+                    </button>
+                  )}
                 </div>
                 {pendingMedia.length === 0 ? (
                   <p className="text-xs text-stone-500">No guest photos waiting for approval.</p>
@@ -1949,16 +2041,56 @@ export function CouplePortal({
                   <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <h2 className="text-base font-bold text-stone-900">Guest Directory &amp; Login Access ({guests.length})</h2>
-                      <div className="relative">
-                        <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-stone-400" />
-                        <input
-                          value={guestSearch}
-                          onChange={(e) => setGuestSearch(e.target.value)}
-                          placeholder="Search name, phone, or referrer..."
-                          className="rounded-lg border border-stone-300 pl-8 pr-3 py-1.5 text-xs"
-                        />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="relative">
+                          <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-stone-400" />
+                          <input
+                            value={guestSearch}
+                            onChange={(e) => setGuestSearch(e.target.value)}
+                            placeholder="Search name, phone, or referrer..."
+                            className="rounded-lg border border-stone-300 pl-8 pr-3 py-1.5 text-xs"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleExportGuestsCsv}
+                          className="rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                        >
+                          Export Guest CSV
+                        </button>
                       </div>
                     </div>
+
+                    {selectedGuestIds.length > 0 && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2 text-xs">
+                        <span className="font-semibold text-amber-950">
+                          {selectedGuestIds.length} guest(s) selected
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleBulkGuestStatus('APPROVED')}
+                            className="rounded-lg bg-emerald-700 px-3 py-1 font-semibold text-white hover:bg-emerald-800"
+                          >
+                            Bulk Restore Selected
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleBulkGuestStatus('REVOKED')}
+                            className="rounded-lg bg-red-700 px-3 py-1 font-semibold text-white hover:bg-red-800"
+                          >
+                            Bulk Revoke Selected
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedGuestIds([])}
+                            className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 font-medium text-stone-700"
+                          >
+                            Clear
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="flex flex-wrap gap-2 text-xs">
                       {(
@@ -1989,6 +2121,23 @@ export function CouplePortal({
                       <table className="w-full text-left text-xs">
                         <thead>
                           <tr className="border-b text-stone-500">
+                            <th className="py-2 pr-2">
+                              <input
+                                type="checkbox"
+                                aria-label="Select all visible guests"
+                                checked={
+                                  filteredGuests.length > 0 &&
+                                  filteredGuests.every((g) => selectedGuestIds.includes(g.id))
+                                }
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedGuestIds(filteredGuests.map((g) => g.id));
+                                  } else {
+                                    setSelectedGuestIds([]);
+                                  }
+                                }}
+                              />
+                            </th>
                             <th className="py-2 pr-3">Name</th>
                             <th className="py-2 pr-3">Phone</th>
                             <th className="py-2 pr-3">Side / Party</th>
@@ -1998,8 +2147,27 @@ export function CouplePortal({
                           </tr>
                         </thead>
                         <tbody>
-                          {filteredGuests.map((g) => (
+                          {filteredGuests.map((g) => {
+                            const waHref = buildWhatsAppInviteUrl({
+                              phoneRaw: g.phone_raw,
+                              guestName: g.full_name,
+                              weddingTitle: tenant.title,
+                              siteUrl: `${window.location.origin}${toTenantHref('/')}`,
+                            });
+                            return (
                             <tr key={g.id} className="border-b border-stone-100">
+                              <td className="py-2.5 pr-2">
+                                <input
+                                  type="checkbox"
+                                  aria-label={`Select ${g.full_name}`}
+                                  checked={selectedGuestIds.includes(g.id)}
+                                  onChange={(e) => {
+                                    setSelectedGuestIds((prev) =>
+                                      e.target.checked ? [...prev, g.id] : prev.filter((id) => id !== g.id),
+                                    );
+                                  }}
+                                />
+                              </td>
                               <td className="py-2.5 pr-3 font-medium text-stone-900">{g.full_name}</td>
                               <td className="py-2.5 pr-3 font-mono">{g.phone_raw}</td>
                               <td className="py-2.5 pr-3">{g.side} • {g.max_party_size}</td>
@@ -2035,7 +2203,17 @@ export function CouplePortal({
                                 </span>
                               </td>
                               <td className="py-2.5">
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {g.status === 'APPROVED' && (
+                                    <a
+                                      href={waHref}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800 hover:bg-emerald-100"
+                                    >
+                                      WhatsApp
+                                    </a>
+                                  )}
                                   <button
                                     type="button"
                                     onClick={() => handleGuestStatusToggle(g)}
@@ -2058,10 +2236,11 @@ export function CouplePortal({
                                 </div>
                               </td>
                             </tr>
-                          ))}
+                            );
+                          })}
                           {filteredGuests.length === 0 && (
                             <tr>
-                              <td colSpan={6} className="py-6 text-center text-stone-500">
+                              <td colSpan={7} className="py-6 text-center text-stone-500">
                                 No matching guests in this filter.
                               </td>
                             </tr>
@@ -2143,9 +2322,30 @@ export function CouplePortal({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-stone-200 bg-white p-6">
-              <h2 className="text-base font-bold text-stone-900">Guest RSVPs</h2>
-              <div className="mt-3 overflow-x-auto">
+            <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-base font-bold text-stone-900">Guest RSVPs &amp; Catering Plate Breakdown</h2>
+                <button
+                  type="button"
+                  onClick={handleExportRsvpCateringCsv}
+                  className="rounded-lg bg-rose-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-800"
+                >
+                  Export Catering &amp; RSVP CSV
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2 text-xs">
+                {(['VEG', 'JAIN', 'NON_VEG', 'MIXED'] as const).map((meal) => {
+                  const plates = rsvpData.rsvps
+                    .filter((r) => r.attending_status === 'ATTENDING' && r.meal_preference === meal)
+                    .reduce((acc, r) => acc + Number(r.party_size || 0), 0);
+                  return (
+                    <span key={meal} className="rounded-full border border-stone-200 bg-stone-50 px-3 py-1 font-semibold text-stone-700">
+                      {meal}: {plates} plates
+                    </span>
+                  );
+                })}
+              </div>
+              <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b text-stone-500">

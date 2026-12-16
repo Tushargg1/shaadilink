@@ -60,6 +60,46 @@ export function safeHref(url: string | null | undefined): string | undefined {
   return undefined;
 }
 
+export function buildWhatsAppInviteUrl(opts: {
+  phoneRaw: string;
+  guestName: string;
+  weddingTitle: string;
+  siteUrl: string;
+}): string {
+  const digits = opts.phoneRaw.replace(/\D/g, '');
+  const waPhone = digits.length === 10 ? `91${digits}` : digits;
+  const text = `Namaste ${opts.guestName}! You are warmly invited to *${opts.weddingTitle}*.\n\nOpen your invitation & RSVP here:\n${opts.siteUrl}\n\nLog in using:\nName: ${opts.guestName}\nPhone: ${opts.phoneRaw}`;
+  return waPhone
+    ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+}
+
+export function downloadCsvFile(
+  filename: string,
+  headers: string[],
+  rows: Array<Array<string | number | null | undefined>>,
+): void {
+  const escapeCell = (v: string | number | null | undefined) => {
+    const s = String(v ?? '');
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [
+    headers.map(escapeCell).join(','),
+    ...rows.map((r) => r.map(escapeCell).join(',')),
+  ];
+  const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], {
+    type: 'text/csv;charset=utf-8;',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export function getUrlParam(key: string): string | null {
   if (typeof window === 'undefined') return null;
   return new URLSearchParams(window.location.search).get(key);

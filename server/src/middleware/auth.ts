@@ -73,12 +73,31 @@ interface SignedSessionPayload {
   jti: string;
 }
 
+let warnedMissingSecret = false;
+let ephemeralProcessSecret: string | null = null;
+
 function getSessionSigningKey(): string {
-  return (
-    process.env.SESSION_SECRET ||
-    process.env.ADMIN_SECRET ||
-    'shaadilink-serverless-session-signing-key-v1'
-  );
+  const configured = process.env.SESSION_SECRET || process.env.ADMIN_SECRET;
+  if (configured && configured.length >= 16) {
+    return configured;
+  }
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    return crypto
+      .createHmac('sha256', 'shaadilink-vercel-session-key')
+      .update(process.env.BLOB_READ_WRITE_TOKEN)
+      .digest('hex');
+  }
+  if (process.env.NODE_ENV === 'production' && process.env.REQUIRE_SESSION_SECRET === 'true') {
+    throw new Error('SESSION_SECRET environment variable must be set in production.');
+  }
+  if (!ephemeralProcessSecret) {
+    ephemeralProcessSecret = crypto.randomBytes(32).toString('hex');
+  }
+  if (process.env.NODE_ENV === 'production' && !warnedMissingSecret) {
+    warnedMissingSecret = true;
+    console.warn('[auth] SESSION_SECRET is not set; using random per-process signing key.');
+  }
+  return ephemeralProcessSecret;
 }
 
 function signSessionPayload(payload: SignedSessionPayload): string {

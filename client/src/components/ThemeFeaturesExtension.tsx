@@ -16,7 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { PublicCardResponse, TenantBootstrapResponse } from '@shared/types';
-import { safeHref } from '../lib/api';
+import { buildWhatsAppInviteUrl, safeHref } from '../lib/api';
 
 export interface ThemeExtensionTokens {
   bg: string;
@@ -1244,22 +1244,40 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
                 {referrals.map((r) => (
                   <div
                     key={r.id}
-                    className="flex items-center justify-between rounded-xl border px-3 py-2 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs"
                     style={{ borderColor: theme.border }}
                   >
                     <div>
                       <div className="font-semibold">{r.full_name}</div>
                       <div className="font-mono text-[11px]" style={{ color: theme.muted }}>{r.phone_raw}</div>
                     </div>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        r.status === 'REVOKED'
-                          ? 'bg-red-500/15 text-red-500'
-                          : 'bg-emerald-500/15 text-emerald-600'
-                      }`}
-                    >
-                      {r.status}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {r.status === 'APPROVED' && (
+                        <a
+                          href={buildWhatsAppInviteUrl({
+                            phoneRaw: r.phone_raw,
+                            guestName: r.full_name,
+                            weddingTitle: displayTitle,
+                            siteUrl: `${window.location.origin}${window.location.pathname}`,
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-lg border px-2 py-0.5 text-[10px] font-semibold hover:opacity-80"
+                          style={{ borderColor: theme.border, color: theme.accent }}
+                        >
+                          WhatsApp
+                        </a>
+                      )}
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          r.status === 'REVOKED'
+                            ? 'bg-red-500/15 text-red-500'
+                            : 'bg-emerald-500/15 text-emerald-600'
+                        }`}
+                      >
+                        {r.status}
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>
