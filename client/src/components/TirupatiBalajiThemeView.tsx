@@ -81,6 +81,7 @@ interface TirupatiBalajiThemeViewProps {
   events?: any[];
   familyMembers?: any[];
   onOpenGate?: () => void;
+  introSlot?: ReactNode;
   children?: ReactNode;
 }
 
@@ -96,6 +97,7 @@ export function TirupatiBalajiThemeView({
   events = [],
   familyMembers = [],
   onOpenGate,
+  introSlot,
   children,
 }: TirupatiBalajiThemeViewProps) {
   const cfg = TEMPLE_THEME_CONFIGS[presetId] || TEMPLE_THEME_CONFIGS['balaji-temple'];
@@ -189,6 +191,8 @@ export function TirupatiBalajiThemeView({
             <span className="cue__arrow"></span>
           </div>
         </section>
+
+        {introSlot}
 
         {/* SECTION 2: DETAIL INVITE & BLESSINGS */}
         <section className="invite" id="invite">
@@ -314,8 +318,6 @@ export function TirupatiBalajiThemeView({
           </section>
         </div>
 
-        {children}
-
         {/* SECTION 7: CLOSING BLESSINGS & MEDALLION */}
         <section className="end" id="end">
           <div className="end__bg" aria-hidden="true">
@@ -346,6 +348,8 @@ export function TirupatiBalajiThemeView({
             <span className="fit end__soft" data-w="305" data-bind="together">Together with our families</span>
           </p>
         </section>
+
+        {children}
       </div>
 
       {/* FULLSCREEN PETALS & GOLD DUST EFFECTS CANVAS */}

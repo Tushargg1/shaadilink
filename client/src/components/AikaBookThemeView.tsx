@@ -13,6 +13,7 @@ interface AikaBookThemeViewProps {
   blessingText?: string;
   events?: any[];
   familyMembers?: any[];
+  introSlot?: ReactNode;
   children?: ReactNode;
 }
 
@@ -25,6 +26,7 @@ export function AikaBookThemeView({
   blessingText = '॥ श्री गणेशाय नमः ॥',
   events = [],
   familyMembers = [],
+  introSlot,
   children,
 }: AikaBookThemeViewProps) {
   const preset = AIKA_BOOK_MAP[presetId];
@@ -167,6 +169,8 @@ export function AikaBookThemeView({
         </div>
       </section>
 
+      {introSlot}
+
       {/* 3. SAVE THE DATE — PULL TASSEL TO UNROLL SCROLL */}
       <section className="px-6 py-16 text-center">
         <div className="mx-auto max-w-md">
@@ -288,8 +292,6 @@ export function AikaBookThemeView({
         </div>
       </section>
 
-      {children}
-
       {/* 5. LOCATION & CLOSING */}
       <footer className="px-6 py-16 text-center">
         <div
@@ -323,6 +325,8 @@ export function AikaBookThemeView({
           </div>
         </div>
       </footer>
+
+      {children}
     </div>
   );
 }

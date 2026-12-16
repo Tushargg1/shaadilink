@@ -14,6 +14,7 @@ interface ZareqiaThemeViewProps {
   heroSubtitle?: string;
   events?: any[];
   familyMembers?: any[];
+  introSlot?: ReactNode;
   children?: ReactNode;
 }
 
@@ -27,6 +28,7 @@ export function ZareqiaThemeView({
   heroSubtitle,
   events = [],
   familyMembers = [],
+  introSlot,
   children,
 }: ZareqiaThemeViewProps) {
   const item = ZAREQIA_MAP[presetId];
@@ -217,6 +219,8 @@ export function ZareqiaThemeView({
         </div>
       </section>
 
+      {introSlot}
+
       {/* EVENTS SCHEDULE */}
       {events.length > 0 && (
         <section className="relative px-6 py-20">
@@ -267,8 +271,6 @@ export function ZareqiaThemeView({
         </section>
       )}
 
-      {children}
-
       {/* FAMILY & CLOSING */}
       <footer className="relative px-6 py-20 text-center">
         <div
@@ -290,6 +292,8 @@ export function ZareqiaThemeView({
           </p>
         </div>
       </footer>
+
+      {children}
     </div>
   );
 }

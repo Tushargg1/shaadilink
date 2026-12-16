@@ -135,10 +135,28 @@ export function WeddingSite({
   const [audioTriggered, setAudioTriggered] = useState(false);
   const [lightboxImg, setLightboxImg] = useState<{ url: string; caption?: string } | null>(null);
   const [detectedIframeTheme, setDetectedIframeTheme] = useState<ThemeExtensionTokens | null>(null);
+  const [iframeIntroInjected, setIframeIntroInjected] = useState(false);
 
   useEffect(() => {
     setDetectedIframeTheme(null);
+    setIframeIntroInjected(false);
   }, [activePresetId]);
+
+  useEffect(() => {
+    const onMsg = (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
+      const msg = ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'shaadi:lightbox' && msg.url) {
+        setLightboxImg({ url: String(msg.url), caption: msg.caption ? String(msg.caption) : undefined });
+      } else if (msg.type === 'shaadi:scroll-to' && msg.target) {
+        const el = document.getElementById(String(msg.target));
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
 
   // Guest Login & Access Request
   const [loginName, setLoginName] = useState('');
@@ -575,6 +593,16 @@ export function WeddingSite({
       !coupleUser,
   );
 
+  const iframeIntroData = {
+    groomName: displayGroom,
+    brideName: displayBride,
+    preweddingEnabled: Boolean(card?.features.preweddingGallery),
+    preweddingLocked,
+    preweddingPhotos: card?.preweddingPhotos ?? [],
+    familyEnabled: Boolean(card?.features.familyDetails),
+    familyMembers: card?.familyMembers ?? [],
+  };
+
   const sharedExtensionProps = {
     data,
     card: card as any,
@@ -707,8 +735,19 @@ export function WeddingSite({
             setEnvelopeOpened(true);
             setAudioTriggered(true);
           }}
+          introSlot={
+            <ThemeFeaturesExtension
+              sectionMode="introOnly"
+              theme={TEMPLE_EXTENSION_THEME}
+              {...sharedExtensionProps}
+            />
+          }
         >
-          <ThemeFeaturesExtension theme={TEMPLE_EXTENSION_THEME} {...sharedExtensionProps} />
+          <ThemeFeaturesExtension
+            sectionMode="endOnly"
+            theme={TEMPLE_EXTENSION_THEME}
+            {...sharedExtensionProps}
+          />
         </TirupatiBalajiThemeView>
       ) : isOnTheListTheme ? (
         <>
@@ -727,9 +766,12 @@ export function WeddingSite({
             heroImageUrl={displayHeroImg}
             groomImageUrl={displayGroomImg}
             brideImageUrl={displayBrideImg}
+            introData={iframeIntroData}
+            onIntroInjected={setIframeIntroInjected}
             onThemeDetected={setDetectedIframeTheme}
           />
           <ThemeFeaturesExtension
+            sectionMode={iframeIntroInjected ? 'endOnly' : 'full'}
             theme={detectedIframeTheme || LIGHT_EDITORIAL_THEME}
             {...sharedExtensionProps}
           />
@@ -746,7 +788,7 @@ export function WeddingSite({
             city={displayCity}
             heroImageUrl={displayHeroImg}
           />
-          <ThemeFeaturesExtension theme={tdyTokens} {...sharedExtensionProps} />
+          <ThemeFeaturesExtension sectionMode="full" theme={tdyTokens} {...sharedExtensionProps} />
         </>
       ) : isWebgencyTheme ? (
         <>
@@ -759,9 +801,12 @@ export function WeddingSite({
             venueName={displayVenue}
             city={displayCity}
             heroImageUrl={displayHeroImg}
+            introData={iframeIntroData}
+            onIntroInjected={setIframeIntroInjected}
             onThemeDetected={setDetectedIframeTheme}
           />
           <ThemeFeaturesExtension
+            sectionMode={iframeIntroInjected ? 'endOnly' : 'full'}
             theme={detectedIframeTheme || LIGHT_EDITORIAL_THEME}
             {...sharedExtensionProps}
           />
@@ -778,9 +823,12 @@ export function WeddingSite({
             city={displayCity}
             mapUrl={displayMapUrl}
             heroImageUrl={displayHeroImg}
+            introData={iframeIntroData}
+            onIntroInjected={setIframeIntroInjected}
             onThemeDetected={setDetectedIframeTheme}
           />
           <ThemeFeaturesExtension
+            sectionMode={iframeIntroInjected ? 'endOnly' : 'full'}
             theme={detectedIframeTheme || LIGHT_EDITORIAL_THEME}
             {...sharedExtensionProps}
           />
@@ -796,9 +844,14 @@ export function WeddingSite({
           heroSubtitle={card?.tenant.heroSubtitle}
           events={card?.events}
           familyMembers={card?.familyMembers}
+          introSlot={
+            zareqiaTokens ? (
+              <ThemeFeaturesExtension sectionMode="introOnly" theme={zareqiaTokens} {...sharedExtensionProps} />
+            ) : null
+          }
         >
           {zareqiaTokens && (
-            <ThemeFeaturesExtension theme={zareqiaTokens} {...sharedExtensionProps} />
+            <ThemeFeaturesExtension sectionMode="endOnly" theme={zareqiaTokens} {...sharedExtensionProps} />
           )}
         </ZareqiaThemeView>
       ) : isAikaBookTheme ? (
@@ -811,9 +864,14 @@ export function WeddingSite({
           blessingText={card?.tenant.blessingText}
           events={card?.events}
           familyMembers={card?.familyMembers}
+          introSlot={
+            aikaTokens ? (
+              <ThemeFeaturesExtension sectionMode="introOnly" theme={aikaTokens} {...sharedExtensionProps} />
+            ) : null
+          }
         >
           {aikaTokens && (
-            <ThemeFeaturesExtension theme={aikaTokens} {...sharedExtensionProps} />
+            <ThemeFeaturesExtension sectionMode="endOnly" theme={aikaTokens} {...sharedExtensionProps} />
           )}
         </AikaBookThemeView>
       ) : (
@@ -986,6 +1044,103 @@ export function WeddingSite({
                   )}
                 </div>
 
+                {/* 1. PRE-WEDDING PHOTOS RIGHT AFTER FIRST HOME PAGE */}
+                {card?.features.preweddingGallery && (preweddingLocked || card.preweddingPhotos.length > 0) && (
+                  <section id="prewedding" className="space-y-5">
+                    <div className="text-center">
+                      <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
+                        ॥ प्री-वेडिंग यादें ॥
+                      </div>
+                      <h2 className="mt-1 text-2xl font-bold text-white font-serif">
+                        Pre-Wedding Shoot
+                      </h2>
+                    </div>
+                    {preweddingLocked ? (
+                      <div className="rounded-2xl border border-amber-400/30 bg-black/75 p-6 text-center text-sm text-stone-300">
+                        <Lock className="mx-auto mb-2 h-5 w-5 text-amber-300" />
+                        Log in with your name &amp; phone number below to view the Pre-Wedding Shoot photos.
+                      </div>
+                    ) : (
+                      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+                        {card.preweddingPhotos.map((p) => (
+                          <div
+                            key={p.id}
+                            onClick={() => setLightboxImg({ url: p.url, caption: p.caption })}
+                            className="group cursor-pointer overflow-hidden rounded-2xl border border-amber-400/30 bg-black/60 backdrop-blur-md shadow-2xl transition-transform hover:scale-[1.02]"
+                          >
+                            <img
+                              src={p.url}
+                              alt={p.caption || 'Pre-wedding'}
+                              className="h-56 w-full object-cover transition-transform group-hover:scale-105 duration-300"
+                            />
+                            {p.caption && (
+                              <div className="p-3 text-xs text-amber-200 font-medium">{p.caption}</div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                {/* 2. GROOM & BRIDE FAMILY DETAILS BELOW PRE-WEDDING */}
+                {card?.features.familyDetails && card.familyMembers.length > 0 && (
+                  <section id="family" className="space-y-5">
+                    <div className="text-center">
+                      <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
+                        ॥ परिवार एवं आशीर्वाद ॥
+                      </div>
+                      <h2 className="mt-1 text-2xl font-bold text-white font-serif">
+                        With Blessings From Both Families
+                      </h2>
+                    </div>
+                    <div className="grid grid-cols-1 gap-6">
+                      {[
+                        { title: `Groom's Family (${tenant.groomName})`, list: groomFamily },
+                        { title: `Bride's Family (${tenant.brideName})`, list: brideFamily },
+                      ].map((group) => (
+                        <div
+                          key={group.title}
+                          className="rounded-2xl border border-amber-400/40 bg-black/75 p-6 space-y-4 shadow-2xl"
+                        >
+                          <h3 className="flex items-center gap-2 text-base font-bold text-amber-200 font-serif">
+                            <Heart className="h-4 w-4 text-rose-400 fill-rose-400" /> {group.title}
+                          </h3>
+                          <div className="space-y-3">
+                            {group.list.map((fm) => (
+                              <div
+                                key={fm.id}
+                                className="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 p-3"
+                              >
+                                {fm.photoUrl ? (
+                                  <img
+                                    src={fm.photoUrl}
+                                    alt={fm.name}
+                                    className="h-12 w-12 rounded-full object-cover border border-amber-400"
+                                  />
+                                ) : (
+                                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-400/20 border border-amber-400/50 font-bold text-amber-200">
+                                    {fm.name[0]}
+                                  </div>
+                                )}
+                                <div>
+                                  <div className="font-semibold text-white">{fm.name}</div>
+                                  <div className="text-xs font-medium text-amber-300">
+                                    {fm.designation}
+                                  </div>
+                                  {fm.relation_note && (
+                                    <div className="text-xs text-stone-300">{fm.relation_note}</div>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
                 {/* SHUBH MUHURAT LIVE COUNTDOWN CLOCK */}
                 <MuhuratCountdown weddingDate={tenant.weddingDate} />
 
@@ -1130,103 +1285,6 @@ export function WeddingSite({
                     </div>
                   </section>
                 )}
-
-            {/* BOTH FAMILIES */}
-            {card?.features.familyDetails && card.familyMembers.length > 0 && (
-              <section id="family" className="space-y-5">
-                <div className="text-center">
-                  <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
-                    ॥ परिवार एवं आशीर्वाद ॥
-                  </div>
-                  <h2 className="mt-1 text-2xl font-bold text-white font-serif">
-                    With Blessings From Both Families
-                  </h2>
-                </div>
-                <div className="grid grid-cols-1 gap-6">
-                  {[
-                    { title: `Groom's Family (${tenant.groomName})`, list: groomFamily },
-                    { title: `Bride's Family (${tenant.brideName})`, list: brideFamily },
-                  ].map((group) => (
-                    <div
-                      key={group.title}
-                      className="rounded-2xl border border-amber-400/40 bg-black/75 p-6 space-y-4 shadow-2xl"
-                    >
-                      <h3 className="flex items-center gap-2 text-base font-bold text-amber-200 font-serif">
-                        <Heart className="h-4 w-4 text-rose-400 fill-rose-400" /> {group.title}
-                      </h3>
-                      <div className="space-y-3">
-                        {group.list.map((fm) => (
-                          <div
-                            key={fm.id}
-                            className="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 p-3"
-                          >
-                            {fm.photoUrl ? (
-                              <img
-                                src={fm.photoUrl}
-                                alt={fm.name}
-                                className="h-12 w-12 rounded-full object-cover border border-amber-400"
-                              />
-                            ) : (
-                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-400/20 border border-amber-400/50 font-bold text-amber-200">
-                                {fm.name[0]}
-                              </div>
-                            )}
-                            <div>
-                              <div className="font-semibold text-white">{fm.name}</div>
-                              <div className="text-xs font-medium text-amber-300">
-                                {fm.designation}
-                              </div>
-                              {fm.relation_note && (
-                                <div className="text-xs text-stone-300">{fm.relation_note}</div>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* PRE-WEDDING PHOTOS WITH LIGHTBOX */}
-            {card?.features.preweddingGallery && (preweddingLocked || card.preweddingPhotos.length > 0) && (
-              <section id="prewedding" className="space-y-5">
-                <div className="text-center">
-                  <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
-                    ॥ प्री-वेडिंग यादें ॥
-                  </div>
-                  <h2 className="mt-1 text-2xl font-bold text-white font-serif">
-                    Pre-Wedding Moments
-                  </h2>
-                </div>
-                {preweddingLocked ? (
-                  <div className="rounded-2xl border border-amber-400/30 bg-black/75 p-6 text-center text-sm text-stone-300">
-                    <Lock className="mx-auto mb-2 h-5 w-5 text-amber-300" />
-                    Log in with your name &amp; phone number below to view the Pre-Wedding Shoot photos.
-                  </div>
-                ) : (
-                  <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-                    {card.preweddingPhotos.map((p) => (
-                      <div
-                        key={p.id}
-                        onClick={() => setLightboxImg({ url: p.url, caption: p.caption })}
-                        className="group cursor-pointer overflow-hidden rounded-2xl border border-amber-400/30 bg-black/60 backdrop-blur-md shadow-2xl transition-transform hover:scale-[1.02]"
-                      >
-                        <img
-                          src={p.url}
-                          alt={p.caption || 'Pre-wedding'}
-                          className="h-56 w-full object-cover transition-transform group-hover:scale-105 duration-300"
-                        />
-                        {p.caption && (
-                          <div className="p-3 text-xs text-amber-200 font-medium">{p.caption}</div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-            )}
           </>
         )}
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { extractThemeFromIframeDoc, type ThemeExtensionTokens } from './ThemeFeaturesExtension';
 import { injectHideScrollbarStyle } from '../lib/iframeScrollbar';
+import { injectIntroSectionsIntoIframe, type IframeIntroData } from '../lib/iframeIntroInjector';
 
 export const WEBGENCY_SLUGS = [
   'wg-thesacredgarden',
@@ -42,6 +43,8 @@ export function WebgencyThemeView({
   venueName,
   city,
   heroImageUrl,
+  introData,
+  onIntroInjected,
   onThemeDetected,
 }: {
   presetId: string;
@@ -52,6 +55,8 @@ export function WebgencyThemeView({
   venueName?: string;
   city?: string;
   heroImageUrl?: string;
+  introData?: IframeIntroData;
+  onIntroInjected?: (ok: boolean) => void;
   onThemeDetected?: (theme: ThemeExtensionTokens) => void;
 }) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -113,6 +118,10 @@ export function WebgencyThemeView({
       doc.title = `${first} & ${second}`;
       const detected = extractThemeFromIframeDoc(doc);
       if (detected) onThemeDetected?.(detected);
+      if (introData) {
+        const injected = injectIntroSectionsIntoIframe(doc, introData);
+        onIntroInjected?.(injected);
+      }
     } catch {
       // ignore
     }
@@ -121,11 +130,13 @@ export function WebgencyThemeView({
   useEffect(() => {
     const t0 = setTimeout(hydrateIframe, 120);
     const t1 = setTimeout(hydrateIframe, 600);
+    const t2 = setTimeout(hydrateIframe, 1400);
     return () => {
       clearTimeout(t0);
       clearTimeout(t1);
+      clearTimeout(t2);
     };
-  }, [presetId, groomName, brideName]);
+  }, [presetId, groomName, brideName, introData]);
 
   return (
     <iframe

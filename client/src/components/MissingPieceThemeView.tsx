@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { MISSING_PIECE_MAP } from '../lib/missingPieceCatalog';
 import { extractThemeFromIframeDoc, type ThemeExtensionTokens } from './ThemeFeaturesExtension';
 import { injectHideScrollbarStyle } from '../lib/iframeScrollbar';
+import { injectIntroSectionsIntoIframe, type IframeIntroData } from '../lib/iframeIntroInjector';
 
 const MP_DEMO_PAIRS: Array<[string, string]> = [
   ['Abhishek', 'Kanika'],
@@ -35,6 +36,8 @@ export function MissingPieceThemeView({
   city,
   mapUrl,
   heroImageUrl,
+  introData,
+  onIntroInjected,
   onThemeDetected,
 }: {
   presetId: string;
@@ -46,6 +49,8 @@ export function MissingPieceThemeView({
   city?: string;
   mapUrl?: string;
   heroImageUrl?: string;
+  introData?: IframeIntroData;
+  onIntroInjected?: (ok: boolean) => void;
   onThemeDetected?: (theme: ThemeExtensionTokens) => void;
 }) {
   const item = MISSING_PIECE_MAP[presetId];
@@ -107,6 +112,10 @@ export function MissingPieceThemeView({
       doc.title = `${groomName} & ${brideName}`;
       const detected = extractThemeFromIframeDoc(doc);
       if (detected) onThemeDetected?.(detected);
+      if (introData) {
+        const injected = injectIntroSectionsIntoIframe(doc, introData);
+        onIntroInjected?.(injected);
+      }
     } catch {
       // ignore
     }
@@ -121,7 +130,7 @@ export function MissingPieceThemeView({
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [presetId, groomName, brideName]);
+  }, [presetId, groomName, brideName, introData]);
 
   if (!item) return null;
   const rawSlug = presetId.replace(/^mp-/, '');

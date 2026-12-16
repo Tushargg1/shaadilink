@@ -240,6 +240,7 @@ export function extractThemeFromIframeDoc(doc: Document): ThemeExtensionTokens |
 
 interface ThemeFeaturesExtensionProps {
   theme: ThemeExtensionTokens;
+  sectionMode?: 'full' | 'introOnly' | 'endOnly';
   showEvents?: boolean;
   data: TenantBootstrapResponse;
   card: PublicCardResponse | null;
@@ -310,6 +311,7 @@ interface ThemeFeaturesExtensionProps {
 export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
   const {
     theme,
+    sectionMode = 'full',
     showEvents = false,
     data,
     card,
@@ -410,6 +412,152 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
     backgroundColor: theme.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.7)',
   };
 
+  const preweddingSectionEl =
+    card?.features.preweddingGallery && (preweddingLocked || card.preweddingPhotos.length > 0) ? (
+      <section id="prewedding" className="space-y-4">
+        <div className="text-center space-y-1">
+          {theme.ornamental && (
+            <div className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: theme.accent }}>
+              ॥ प्री-वेडिंग यादें ॥
+            </div>
+          )}
+          <h2
+            className="text-2xl font-bold"
+            style={{ fontFamily: theme.fontHeading, color: theme.accent }}
+          >
+            Pre-Wedding Shoot
+          </h2>
+        </div>
+        {preweddingLocked ? (
+          <div className="rounded-2xl border p-6 text-center text-xs shadow-sm" style={cardBoxStyle}>
+            <Lock className="mx-auto mb-2 h-4 w-4" style={{ color: theme.accent }} />
+            <p style={{ color: theme.muted }}>
+              Please log in with your ShaadiLink guest pass below to view the Pre-Wedding Shoot photos.
+            </p>
+            <a
+              href="#guest-login"
+              className="mt-3 inline-block rounded-full px-4 py-1.5 text-[11px] font-semibold"
+              style={primaryBtnStyle}
+            >
+              Log In to View Photos
+            </a>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {card.preweddingPhotos.map((p: any) => (
+              <div
+                key={p.id}
+                onClick={() => setLightboxImg({ url: p.url, caption: p.caption })}
+                className="group cursor-pointer overflow-hidden rounded-xl border shadow-sm"
+                style={cardBoxStyle}
+              >
+                <img
+                  src={p.url}
+                  alt={p.caption || 'Pre-wedding'}
+                  className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                {p.caption && (
+                  <div className="p-2 text-[11px] font-medium">{p.caption}</div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    ) : null;
+
+  const familySectionEl =
+    card?.features.familyDetails && card.familyMembers.length > 0 ? (
+      <section id="family" className="space-y-4">
+        <div className="text-center space-y-1">
+          {theme.ornamental && (
+            <div className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: theme.accent }}>
+              ॥ परिवार एवं आशीर्वाद ॥
+            </div>
+          )}
+          <h2
+            className="text-2xl font-bold"
+            style={{ fontFamily: theme.fontHeading, color: theme.accent }}
+          >
+            With Blessings From Both Families
+          </h2>
+        </div>
+        <div className="space-y-4">
+          {[
+            { title: `Groom's Family (${groomName})`, list: groomFamily },
+            { title: `Bride's Family (${brideName})`, list: brideFamily },
+          ].map((group) => (
+            <div
+              key={group.title}
+              className="rounded-2xl border p-5 space-y-3 shadow-sm"
+              style={cardBoxStyle}
+            >
+              <h3
+                className="flex items-center gap-2 text-base font-bold"
+                style={{ fontFamily: theme.fontHeading, color: theme.accent }}
+              >
+                <Heart className="h-4 w-4" style={{ color: theme.accent }} /> {group.title}
+              </h3>
+              <div className="space-y-2.5">
+                {group.list.map((fm: any) => (
+                  <div
+                    key={fm.id}
+                    className="flex items-center gap-3 rounded-xl border p-3"
+                    style={{ borderColor: theme.border }}
+                  >
+                    {fm.photoUrl ? (
+                      <img
+                        src={fm.photoUrl}
+                        alt={fm.name}
+                        className="h-11 w-11 rounded-full object-cover border"
+                        style={{ borderColor: theme.accent }}
+                      />
+                    ) : (
+                      <div
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border font-bold text-sm"
+                        style={{ borderColor: theme.border, color: theme.accent }}
+                      >
+                        {fm.name[0]}
+                      </div>
+                    )}
+                    <div>
+                      <div className="text-sm font-semibold">{fm.name}</div>
+                      <div className="text-xs font-medium" style={{ color: theme.accent }}>
+                        {fm.designation}
+                      </div>
+                      {fm.relation_note && (
+                        <div className="text-xs" style={{ color: theme.muted }}>
+                          {fm.relation_note}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ) : null;
+
+  if (sectionMode === 'introOnly') {
+    if (cardLocked && !guest && !coupleUser) return null;
+    if (!preweddingSectionEl && !familySectionEl) return null;
+    return (
+      <div
+        className="relative w-full px-4 py-8 space-y-8"
+        style={{
+          backgroundColor: theme.bg,
+          color: theme.text,
+          fontFamily: theme.fontBody,
+        }}
+      >
+        {preweddingSectionEl}
+        {familySectionEl}
+      </div>
+    );
+  }
+
   return (
     <div
       className="relative w-full px-4 py-8 space-y-8"
@@ -471,6 +619,14 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
         </section>
       ) : (
         <>
+          {/* 1. Pre-Wedding Shoot & 2. Both Families (when rendered in full mode) */}
+          {sectionMode === 'full' && (
+            <>
+              {preweddingSectionEl}
+              {familySectionEl}
+            </>
+          )}
+
           {/* Ceremonies & Schedule (only when template doesn't already render events) */}
           {showEvents && card && card.events.length > 0 && (
             <section id="events" className="space-y-4">
@@ -561,134 +717,6 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
                   </div>
                 ))}
               </div>
-            </section>
-          )}
-
-          {/* Both Families */}
-          {card?.features.familyDetails && card.familyMembers.length > 0 && (
-            <section id="family" className="space-y-4">
-              <div className="text-center space-y-1">
-                {theme.ornamental && (
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: theme.accent }}>
-                    ॥ परिवार एवं आशीर्वाद ॥
-                  </div>
-                )}
-                <h2
-                  className="text-2xl font-bold"
-                  style={{ fontFamily: theme.fontHeading, color: theme.accent }}
-                >
-                  With Blessings From Both Families
-                </h2>
-              </div>
-              <div className="space-y-4">
-                {[
-                  { title: `Groom's Family (${groomName})`, list: groomFamily },
-                  { title: `Bride's Family (${brideName})`, list: brideFamily },
-                ].map((group) => (
-                  <div
-                    key={group.title}
-                    className="rounded-2xl border p-5 space-y-3 shadow-sm"
-                    style={cardBoxStyle}
-                  >
-                    <h3
-                      className="flex items-center gap-2 text-base font-bold"
-                      style={{ fontFamily: theme.fontHeading, color: theme.accent }}
-                    >
-                      <Heart className="h-4 w-4" style={{ color: theme.accent }} /> {group.title}
-                    </h3>
-                    <div className="space-y-2.5">
-                      {group.list.map((fm: any) => (
-                        <div
-                          key={fm.id}
-                          className="flex items-center gap-3 rounded-xl border p-3"
-                          style={{ borderColor: theme.border }}
-                        >
-                          {fm.photoUrl ? (
-                            <img
-                              src={fm.photoUrl}
-                              alt={fm.name}
-                              className="h-11 w-11 rounded-full object-cover border"
-                              style={{ borderColor: theme.accent }}
-                            />
-                          ) : (
-                            <div
-                              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border font-bold text-sm"
-                              style={{ borderColor: theme.border, color: theme.accent }}
-                            >
-                              {fm.name[0]}
-                            </div>
-                          )}
-                          <div>
-                            <div className="text-sm font-semibold">{fm.name}</div>
-                            <div className="text-xs font-medium" style={{ color: theme.accent }}>
-                              {fm.designation}
-                            </div>
-                            {fm.relation_note && (
-                              <div className="text-xs" style={{ color: theme.muted }}>
-                                {fm.relation_note}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Pre-Wedding Photos (respects couple's login gating choice) */}
-          {card?.features.preweddingGallery && (preweddingLocked || card.preweddingPhotos.length > 0) && (
-            <section id="prewedding" className="space-y-4">
-              <div className="text-center space-y-1">
-                {theme.ornamental && (
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: theme.accent }}>
-                    ॥ प्री-वेडिंग यादें ॥
-                  </div>
-                )}
-                <h2
-                  className="text-2xl font-bold"
-                  style={{ fontFamily: theme.fontHeading, color: theme.accent }}
-                >
-                  Pre-Wedding Moments
-                </h2>
-              </div>
-              {preweddingLocked ? (
-                <div className="rounded-2xl border p-6 text-center text-xs shadow-sm" style={cardBoxStyle}>
-                  <Lock className="mx-auto mb-2 h-4 w-4" style={{ color: theme.accent }} />
-                  <p style={{ color: theme.muted }}>
-                    Please log in with your ShaadiLink guest pass below to view the Pre-Wedding Shoot photos.
-                  </p>
-                  <a
-                    href="#guest-login"
-                    className="mt-3 inline-block rounded-full px-4 py-1.5 text-[11px] font-semibold"
-                    style={primaryBtnStyle}
-                  >
-                    Log In to View Photos
-                  </a>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-3">
-                  {card.preweddingPhotos.map((p: any) => (
-                    <div
-                      key={p.id}
-                      onClick={() => setLightboxImg({ url: p.url, caption: p.caption })}
-                      className="group cursor-pointer overflow-hidden rounded-xl border shadow-sm"
-                      style={cardBoxStyle}
-                    >
-                      <img
-                        src={p.url}
-                        alt={p.caption || 'Pre-wedding'}
-                        className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                      {p.caption && (
-                        <div className="p-2 text-[11px] font-medium">{p.caption}</div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
             </section>
           )}
         </>

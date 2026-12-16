@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { extractThemeFromIframeDoc, type ThemeExtensionTokens } from './ThemeFeaturesExtension';
 import { injectHideScrollbarStyle } from '../lib/iframeScrollbar';
+import { injectIntroSectionsIntoIframe, type IframeIntroData } from '../lib/iframeIntroInjector';
 
 export const ONTHELIST_SLUGS = [
   'lilac-veil',
@@ -70,6 +71,8 @@ interface OnTheListThemeViewProps {
   heroImageUrl?: string;
   groomImageUrl?: string;
   brideImageUrl?: string;
+  introData?: IframeIntroData;
+  onIntroInjected?: (ok: boolean) => void;
   onThemeDetected?: (theme: ThemeExtensionTokens) => void;
 }
 
@@ -98,6 +101,8 @@ export function OnTheListThemeView({
   latitude,
   longitude,
   heroImageUrl,
+  introData,
+  onIntroInjected,
   onThemeDetected,
 }: OnTheListThemeViewProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -217,6 +222,10 @@ export function OnTheListThemeView({
 
       const detected = extractThemeFromIframeDoc(doc);
       if (detected) onThemeDetected?.(detected);
+      if (introData) {
+        const injected = injectIntroSectionsIntoIframe(doc, introData);
+        onIntroInjected?.(injected);
+      }
     } catch {
       // ignore cross-frame edge cases
     }
@@ -229,7 +238,7 @@ export function OnTheListThemeView({
       clearTimeout(t0);
       clearTimeout(t1);
     };
-  }, [presetId, groomName, brideName, weddingDate, weddingTime, city, venueName, venueAddress, mapUrl, latitude, longitude, heroImageUrl]);
+  }, [presetId, groomName, brideName, weddingDate, weddingTime, city, venueName, venueAddress, mapUrl, latitude, longitude, heroImageUrl, introData]);
 
   return (
     <iframe
