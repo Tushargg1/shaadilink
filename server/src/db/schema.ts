@@ -315,6 +315,8 @@ export function applySchema(db: DatabaseSync): void {
     ['requested_slug', 'TEXT'],
     ['custom_domain', 'TEXT'],
     ['couple_paused', 'INTEGER NOT NULL DEFAULT 0'],
+    ['go_live_at', 'TEXT'],
+    ['expires_at', 'TEXT'],
   ];
   for (const [colName, colDef] of extraCols) {
     if (!colSet.has(colName)) {

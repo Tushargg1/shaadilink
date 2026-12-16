@@ -74,6 +74,7 @@ const updateWeddingDetailsSchema = z.object({
     .regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/, 'Enter a valid domain like wedding.example.com')
     .nullable()
     .optional(),
+  goLiveAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 });
 
 const upsertEventSchema = z.object({
@@ -239,6 +240,10 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
       }
       fields.push('custom_domain=?');
       vals.push(d.customDomain || null);
+    }
+    if (d.goLiveAt !== undefined) {
+      fields.push('go_live_at=?');
+      vals.push(d.goLiveAt || null);
     }
     if (fields.length === 0) { res.json({ ok: true }); return; }
     fields.push('updated_at=?'); vals.push(new Date().toISOString()); vals.push(tid);

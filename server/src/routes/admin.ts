@@ -29,6 +29,8 @@ const createTenantSchema = z.object({
   brideEmail: z.string().email(),
   bridePassword: z.string().min(6),
   themePreset: z.string().min(1).max(120).optional().default('ROYAL_MAROON'),
+  goLiveAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  expiresAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 });
 
 const updateTenantStatusSchema = z.object({
@@ -68,7 +70,7 @@ export function createAdminRouter(db: DatabaseSync): Router {
   // ── Tenants ─────────────────────────────────────────────────────────────────
   router.get('/tenants', (_req, res) => {
     const rows = db.prepare(`
-      SELECT t.*, p.name AS plan_name, p.slug AS plan_slug,
+      SELECT t.*, p.name AS plan_name, p.slug AS plan_slug, p.price_inr AS plan_base_price_inr,
         COALESCE(s.provider, 'PLATFORM_DEFAULT') AS storage_provider,
         COALESCE(s.account_email, '') AS storage_account_email,
         COALESCE(s.storage_link, '') AS storage_link,
@@ -123,15 +125,15 @@ export function createAdminRouter(db: DatabaseSync): Router {
         hashtag, blessing_text, hero_subtitle, story_text,
         groom_bio, groom_photo_media_id, bride_bio, bride_photo_media_id,
         plan_id, admin_feature_overrides_json, couple_feature_toggles_json,
-        gating_config_json, status, created_at, updated_at
-      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        gating_config_json, go_live_at, expires_at, status, created_at, updated_at
+      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     `).run(
       tenantId, d.slug, d.title, d.groomName, d.brideName,
       d.weddingDate, d.city, d.themePreset, 'NONE', 0, null,
       `#${d.groomName.split(' ')[0]}Ki${d.brideName.split(' ')[0]}`, '', '', '',
       '', null, '', null,
       d.planId, '{}', JSON.stringify(planFeatures),
-      JSON.stringify(defaultGating), 'ACTIVE', now, now,
+      JSON.stringify(defaultGating), d.goLiveAt || null, d.expiresAt || null, 'ACTIVE', now, now,
     );
 
     db.prepare(`INSERT INTO users (id,tenant_id,email,name,role,password_hash,is_active,created_at) VALUES (?,?,?,?,?,?,?,?)`).run(
@@ -206,6 +208,30 @@ export function createAdminRouter(db: DatabaseSync): Router {
     if (!plan) { res.status(400).json({ error: 'PLAN_NOT_FOUND' }); return; }
     db.prepare(`UPDATE tenants SET plan_id=?, updated_at=? WHERE id=?`).run(parsed.data.planId, new Date().toISOString(), req.params.tenantId);
     res.json({ ok: true });
+  });
+
+  const scheduleSchema = z.object({
+    goLiveAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+    expiresAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  });
+
+  router.patch('/tenants/:tenantId/schedule', (req, res) => {
+    const parsed = scheduleSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'VALIDATION_ERROR', details: parsed.error.flatten() });
+      return;
+    }
+    const existing = db.prepare(`SELECT id, go_live_at, expires_at FROM tenants WHERE id=?`).get(req.params.tenantId) as any;
+    if (!existing) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
+    const nextGoLive = parsed.data.goLiveAt !== undefined ? parsed.data.goLiveAt : existing.go_live_at;
+    const nextExpires = parsed.data.expiresAt !== undefined ? parsed.data.expiresAt : existing.expires_at;
+    db.prepare(`UPDATE tenants SET go_live_at=?, expires_at=?, updated_at=? WHERE id=?`).run(
+      nextGoLive || null,
+      nextExpires || null,
+      new Date().toISOString(),
+      req.params.tenantId,
+    );
+    res.json({ ok: true, goLiveAt: nextGoLive || null, expiresAt: nextExpires || null });
   });
 
   router.patch('/tenants/:tenantId/feature-overrides', (req, res) => {

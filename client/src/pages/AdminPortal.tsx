@@ -59,6 +59,11 @@ interface TenantRow {
   status: 'PENDING' | 'ACTIVE' | 'SUSPENDED';
   requested_slug?: string | null;
   couple_paused?: number;
+  go_live_at?: string | null;
+  expires_at?: string | null;
+  created_at?: string;
+  plan_purchased_at?: string | null;
+  plan_base_price_inr?: number;
   storage_provider?: string;
   storage_account_email?: string;
   storage_link?: string;
@@ -94,6 +99,61 @@ const GATING_LABELS: Record<keyof GatingConfig, string> = {
   visitorUpload: 'Gate Visitor Photo Uploads',
   rsvpPasses: 'Gate RSVP & Entrance Passes',
 };
+
+type ClientStage = 'ALL' | 'ACTIVE' | 'FUTURE' | 'PREVIOUS';
+
+function todayIsoDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function diffDays(fromIso: string, toIso: string): number {
+  const a = new Date(fromIso.slice(0, 10) + 'T00:00:00Z').getTime();
+  const b = new Date(toIso.slice(0, 10) + 'T00:00:00Z').getTime();
+  return Math.round((b - a) / 86400000);
+}
+
+function classifyClientStage(t: TenantRow): Exclude<ClientStage, 'ALL'> {
+  const today = todayIsoDate();
+  if (t.status === 'PENDING') return 'FUTURE';
+  if (t.status === 'SUSPENDED') return 'PREVIOUS';
+  if (t.go_live_at && t.go_live_at > today) return 'FUTURE';
+  if (t.expires_at && t.expires_at < today) return 'PREVIOUS';
+  if (!t.expires_at && t.wedding_date && diffDays(t.wedding_date, today) > 14) return 'PREVIOUS';
+  return 'ACTIVE';
+}
+
+function formatClientTiming(t: TenantRow): { badge: string; detail: string } {
+  const today = todayIsoDate();
+  const stage = classifyClientStage(t);
+  const startRef = t.go_live_at || (t.created_at ? t.created_at.slice(0, 10) : today);
+  if (stage === 'FUTURE') {
+    if (t.go_live_at && t.go_live_at > today) {
+      const daysUntil = diffDays(today, t.go_live_at);
+      return {
+        badge: `Go-Live in ${daysUntil}d`,
+        detail: `Wants live on ${t.go_live_at}${t.wedding_date ? ` • Wedding ${t.wedding_date}` : ''}`,
+      };
+    }
+    return {
+      badge: 'Pending Approval',
+      detail: t.go_live_at ? `Requested live: ${t.go_live_at}` : 'Awaiting admin go-live approval',
+    };
+  }
+  if (stage === 'PREVIOUS') {
+    const endRef = t.expires_at || t.wedding_date || today;
+    const endedDays = Math.max(0, diffDays(endRef, today));
+    return {
+      badge: t.status === 'SUSPENDED' ? 'Suspended' : `Ended ${endedDays}d ago`,
+      detail: `Ended ${endRef}${t.wedding_date ? ` • Wedding ${t.wedding_date}` : ''}`,
+    };
+  }
+  const liveDays = Math.max(0, diffDays(startRef, today));
+  const remaining = t.expires_at ? ` • ${Math.max(0, diffDays(today, t.expires_at))}d left` : '';
+  return {
+    badge: liveDays === 0 ? 'Live Today' : `Live ${liveDays}d`,
+    detail: `Live since ${startRef}${remaining}`,
+  };
+}
 
 export function AdminPortal({
   platformUser,
@@ -154,6 +214,10 @@ export function AdminPortal({
   const [storageTokenPreview, setStorageTokenPreview] = useState('');
   const [storageNotes, setStorageNotes] = useState('');
   const [storageSaving, setStorageSaving] = useState(false);
+  const [clientStageFilter, setClientStageFilter] = useState<ClientStage>('ALL');
+  const [schedGoLive, setSchedGoLive] = useState('');
+  const [schedExpires, setSchedExpires] = useState('');
+  const [schedSaving, setSchedSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -226,6 +290,14 @@ export function AdminPortal({
     void loadTenantDetails();
   }, [loadTenantDetails]);
 
+  useEffect(() => {
+    const sel = tenants.find((t) => t.id === selectedTenantId);
+    if (sel) {
+      setSchedGoLive(sel.go_live_at || '');
+      setSchedExpires(sel.expires_at || '');
+    }
+  }, [selectedTenantId, tenants]);
+
   async function handleSaveStorage(e: FormEvent) {
     e.preventDefault();
     if (!selectedTenantId) return;
@@ -253,6 +325,37 @@ export function AdminPortal({
     } finally {
       setStorageSaving(false);
     }
+  }
+
+  async function handleSaveSchedule(e: FormEvent) {
+    e.preventDefault();
+    if (!selectedTenantId) return;
+    setError(null);
+    setFeedback(null);
+    setSchedSaving(true);
+    try {
+      await apiFetch(`/api/admin/tenants/${selectedTenantId}/schedule`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          goLiveAt: schedGoLive.trim() || null,
+          expiresAt: schedExpires.trim() || null,
+        }),
+      });
+      setFeedback('Client go-live schedule & duration updated.');
+      await loadAdminData();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Failed to update schedule');
+    } finally {
+      setSchedSaving(false);
+    }
+  }
+
+  function applyPlanDurationPreset(days: number) {
+    const base = schedGoLive.trim() || todayIsoDate();
+    if (!schedGoLive.trim()) setSchedGoLive(base);
+    const dt = new Date(base + 'T00:00:00Z');
+    dt.setUTCDate(dt.getUTCDate() + days);
+    setSchedExpires(dt.toISOString().slice(0, 10));
   }
 
   async function handleLogin(e: FormEvent) {
@@ -895,10 +998,57 @@ export function AdminPortal({
         })() : (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500">
-              Couple Wedding Sites ({tenants.length})
-            </h2>
-            {tenants.map((t) => (
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-500">
+                Couple Wedding Sites ({tenants.length})
+              </h2>
+            </div>
+            {(() => {
+              const stageCounts = {
+                ALL: tenants.length,
+                ACTIVE: tenants.filter((t) => classifyClientStage(t) === 'ACTIVE').length,
+                FUTURE: tenants.filter((t) => classifyClientStage(t) === 'FUTURE').length,
+                PREVIOUS: tenants.filter((t) => classifyClientStage(t) === 'PREVIOUS').length,
+              };
+              const filteredTenants =
+                clientStageFilter === 'ALL'
+                  ? tenants
+                  : tenants.filter((t) => classifyClientStage(t) === clientStageFilter);
+              return (
+                <>
+                  <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-stone-200 bg-white p-1.5 text-xs">
+                    {(
+                      [
+                        { id: 'ALL', label: 'All Clients' },
+                        { id: 'ACTIVE', label: 'Currently Active' },
+                        { id: 'FUTURE', label: 'Future Schedules' },
+                        { id: 'PREVIOUS', label: 'Previous Clients' },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setClientStageFilter(tab.id)}
+                        className={`rounded-lg px-2.5 py-1.5 text-left font-medium transition ${
+                          clientStageFilter === tab.id
+                            ? 'bg-rose-900 text-white'
+                            : 'text-stone-600 hover:bg-stone-100'
+                        }`}
+                      >
+                        {tab.label} ({stageCounts[tab.id]})
+                      </button>
+                    ))}
+                  </div>
+                  {filteredTenants.length === 0 && (
+                    <div className="rounded-xl border border-dashed border-stone-300 bg-white p-5 text-center text-xs text-stone-500">
+                      No clients in this category.
+                    </div>
+                  )}
+                  {filteredTenants.map((t) => {
+                    const stage = classifyClientStage(t);
+                    const timing = formatClientTiming(t);
+                    const priceInr = t.plan_price_inr || t.plan_base_price_inr || 999;
+                    return (
               <div
                 key={t.id}
                 onClick={() => setSelectedTenantId(t.id)}
@@ -908,37 +1058,42 @@ export function AdminPortal({
                     : 'border-stone-200 bg-white hover:border-stone-300'
                 }`}
               >
-                <div className="flex items-start justify-between">
+                <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="font-semibold text-stone-900">{t.title}</div>
                     <div className="text-xs text-stone-500">{t.slug}.wedding.com • {t.city || 'India'}</div>
+                    <div className="mt-1 text-[11px] font-medium text-stone-600">
+                      {timing.detail}
+                    </div>
                     {t.storage_account_email && (
                       <div className="mt-0.5 text-[11px] text-indigo-700">
                         Storage: {t.storage_provider} • {t.storage_account_email}
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {t.couple_paused === 1 && (
-                      <span className="rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-semibold text-stone-700">
-                        PAUSED
+                  <div className="flex flex-col items-end gap-1">
+                    <div className="flex flex-wrap items-center gap-1">
+                      {t.couple_paused === 1 && (
+                        <span className="rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-semibold text-stone-700">
+                          PAUSED
+                        </span>
+                      )}
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        stage === 'ACTIVE'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : stage === 'FUTURE'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-stone-200 text-stone-700'
+                      }`}>
+                        {timing.badge}
                       </span>
-                    )}
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                      t.status === 'ACTIVE'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : t.status === 'PENDING'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-red-100 text-red-800'
-                    }`}>
-                      {t.status}
-                    </span>
+                    </div>
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="rounded bg-amber-100 px-2 py-0.5 font-medium text-amber-900">
-                      {t.plan_name}
+                      {t.plan_name} • ₹{priceInr.toLocaleString('en-IN')}
                     </span>
                     <span className="rounded bg-stone-100 px-2 py-0.5 font-medium text-stone-700">
                       {TEMPLATES_DATA.find((tpl) => tpl.slug === t.theme_preset)?.name ||
@@ -957,7 +1112,11 @@ export function AdminPortal({
                   </a>
                 </div>
               </div>
-            ))}
+                    );
+                  })}
+                </>
+              );
+            })()}
           </div>
 
           <div className="lg:col-span-2 space-y-6">
@@ -1091,6 +1250,70 @@ export function AdminPortal({
                       </div>
                     );
                   })()}
+
+                  {/* Go-Live Schedule & Plan Duration */}
+                  <form onSubmit={handleSaveSchedule} className="rounded-xl border border-stone-200 bg-stone-50/70 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-xs font-bold uppercase tracking-wider text-stone-700">
+                          Go-Live Schedule &amp; Plan Duration ({selectedTenant.plan_name})
+                        </div>
+                        <div className="text-xs text-stone-500">
+                          {formatClientTiming(selectedTenant).detail}
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => applyPlanDurationPreset(30)}
+                          className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
+                        >
+                          +30d Essential
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => applyPlanDurationPreset(90)}
+                          className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
+                        >
+                          +90d Premium
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => applyPlanDurationPreset(365)}
+                          className="rounded border border-stone-300 bg-white px-2 py-1 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
+                        >
+                          +365d Bespoke
+                        </button>
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-3 items-end">
+                      <div>
+                        <label className="block text-xs font-medium text-stone-600">Client Wants Live On</label>
+                        <input
+                          type="date"
+                          value={schedGoLive}
+                          onChange={(e) => setSchedGoLive(e.target.value)}
+                          className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-stone-600">Active Until / Expiry</label>
+                        <input
+                          type="date"
+                          value={schedExpires}
+                          onChange={(e) => setSchedExpires(e.target.value)}
+                          className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={schedSaving}
+                        className="rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50"
+                      >
+                        {schedSaving ? 'Saving...' : 'Save Schedule'}
+                      </button>
+                    </div>
+                  </form>
 
                   <div>
                     <h3 className="flex items-center gap-2 text-sm font-semibold text-stone-800">

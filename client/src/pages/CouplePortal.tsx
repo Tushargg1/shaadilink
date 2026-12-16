@@ -478,6 +478,7 @@ export function CouplePortal({
         musicEnabled: Boolean(details.music_enabled),
         musicUrl: details.music_url || null,
         customDomain: details.custom_domain ? String(details.custom_domain).trim().toLowerCase() : null,
+        goLiveAt: details.go_live_at ? String(details.go_live_at).trim() : null,
       }),
     });
     setMessage('Wedding details updated');
@@ -1529,14 +1530,25 @@ export function CouplePortal({
                     className="flex-1 min-w-[220px] rounded-lg border border-stone-300 px-3 py-1.5 text-xs"
                   />
                 </div>
-                <div className="md:col-span-2">
+                <div className="md:col-span-1">
                   <label className="block text-xs font-medium text-stone-600">
-                    Custom Domain (Optional — point your domain&apos;s CNAME here)
+                    Custom Domain (Optional)
                   </label>
                   <input
                     value={details.custom_domain || ''}
                     onChange={(e) => setDetails({ ...details, custom_domain: e.target.value })}
                     placeholder="e.g. bamanpriyanka.com"
+                    className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div className="md:col-span-1">
+                  <label className="block text-xs font-medium text-stone-600">
+                    Desired Go-Live Date (When you want the site live)
+                  </label>
+                  <input
+                    type="date"
+                    value={details.go_live_at || ''}
+                    onChange={(e) => setDetails({ ...details, go_live_at: e.target.value })}
                     className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
                   />
                 </div>

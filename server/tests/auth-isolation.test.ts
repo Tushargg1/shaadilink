@@ -538,5 +538,23 @@ describe('auth & multi-tenant session isolation', () => {
       body: { customDomain: 'wedding.com' },
     });
     expect(reservedDomain.status).toBe(400);
+
+    // 6. Schedule & go-live window updates by couple and admin
+    const coupleGoLive = await rawHttpRequest(srv.port, {
+      method: 'PATCH',
+      path: '/api/couple/details',
+      headers: { Host: `annu-aman.localhost:${srv.port}`, Cookie: annuCookie },
+      body: { goLiveAt: '2027-01-10' },
+    });
+    expect(coupleGoLive.status).toBe(200);
+
+    const adminSched = await rawHttpRequest(srv.port, {
+      method: 'PATCH',
+      path: '/api/admin/tenants/tenant_annu_aman/schedule',
+      headers: { Host: `localhost:${srv.port}`, Cookie: adminCookie },
+      body: { goLiveAt: '2027-01-10', expiresAt: '2027-04-10' },
+    });
+    expect(adminSched.status).toBe(200);
+    expect(adminSched.json<{ goLiveAt: string; expiresAt: string }>().expiresAt).toBe('2027-04-10');
   });
 });
