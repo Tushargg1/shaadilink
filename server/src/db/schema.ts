@@ -265,6 +265,11 @@ export function applySchema(db: DatabaseSync): void {
       category_override TEXT,
       updated_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS revoked_tokens (
+      jti TEXT PRIMARY KEY,
+      expires_at TEXT NOT NULL
+    );
   `);
 
   const tplCols = db.prepare(`PRAGMA table_info(template_overrides)`).all() as Array<{ name: string }>;

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { Router } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
+import { isValidTenantSlug } from '../../../shared/normalize.js';
 import type { UserRole } from '../../../shared/types.js';
 import {
   buildSessionCookieOptions,
@@ -125,7 +126,11 @@ export function createAuthRouter(db: DatabaseSync): Router {
     }
 
     const d = parsed.data;
-    const existingSlug = db.prepare(`SELECT id FROM tenants WHERE slug = ?`).get(d.slug);
+    if (!isValidTenantSlug(d.slug)) {
+      res.status(400).json({ error: 'INVALID_SLUG', message: 'This wedding URL slug is reserved or invalid.' });
+      return;
+    }
+    const existingSlug = db.prepare(`SELECT id FROM tenants WHERE slug = ? OR requested_slug = ?`).get(d.slug, d.slug);
     if (existingSlug) {
       res.status(409).json({ error: 'SLUG_TAKEN', message: 'This wedding URL slug is already taken. Please choose another.' });
       return;

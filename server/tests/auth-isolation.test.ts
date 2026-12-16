@@ -273,4 +273,62 @@ describe('auth & multi-tenant session isolation', () => {
       await probeSrv.close();
     }
   });
+
+  it('blocks scanner from couple PII/delete, rejects unsafe URLs, reserved slugs, and SVG uploads', async () => {
+    const scannerLogin = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/couple/login',
+      headers: { Host: `annu-aman.localhost:${srv.port}` },
+      body: { email: 'scanner@annu-aman.in', password: 'Scanner@1234' },
+    });
+    const scannerCookie = extractCookiePair(scannerLogin.setCookies[0] ?? '');
+
+    const scannerGuests = await rawHttpRequest(srv.port, {
+      path: '/api/couple/guests',
+      headers: { Host: `annu-aman.localhost:${srv.port}`, Cookie: scannerCookie },
+    });
+    expect(scannerGuests.status).toBe(403);
+
+    const scannerDelete = await rawHttpRequest(srv.port, {
+      method: 'DELETE',
+      path: '/api/couple/media/nonexistent',
+      headers: { Host: `annu-aman.localhost:${srv.port}`, Cookie: scannerCookie },
+    });
+    expect(scannerDelete.status).toBe(403);
+
+    const groomLogin = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/auth/couple/login',
+      headers: { Host: `annu-aman.localhost:${srv.port}` },
+      body: { email: 'groom@annu-aman.in', password: 'Couple@1234' },
+    });
+    const groomCookie = extractCookiePair(groomLogin.setCookies[0] ?? '');
+
+    const xssUrlRes = await rawHttpRequest(srv.port, {
+      method: 'PATCH',
+      path: '/api/couple/details',
+      headers: { Host: `annu-aman.localhost:${srv.port}`, Cookie: groomCookie },
+      body: { mapUrl: 'javascript:alert(1)' },
+    });
+    expect(xssUrlRes.status).toBe(400);
+
+    const reservedSlugRes = await rawHttpRequest(srv.port, {
+      method: 'POST',
+      path: '/api/couple/request-slug',
+      headers: { Host: `annu-aman.localhost:${srv.port}`, Cookie: groomCookie },
+      body: { slug: 'admin' },
+    });
+    expect(reservedSlugRes.status).toBe(400);
+
+    const fd = new FormData();
+    fd.append('file', new Blob(['<svg onload="alert(1)"></svg>'], { type: 'image/svg+xml' }), 'evil.svg');
+    const svgUploadRes = await fetch(`http://127.0.0.1:${srv.port}/api/t/annu-aman/couple/media/upload`, {
+      method: 'POST',
+      headers: { Cookie: groomCookie },
+      body: fd,
+    });
+    expect(svgUploadRes.status).toBe(400);
+    const svgJson = (await svgUploadRes.json()) as { error: string };
+    expect(svgJson.error).toBe('INVALID_FILE_TYPE');
+  });
 });

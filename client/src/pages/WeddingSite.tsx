@@ -21,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import type { TenantBootstrapResponse } from '@shared/types';
-import { ApiClientError, apiFetch, toApiPath, toTenantHref } from '../lib/api';
+import { ApiClientError, apiFetch, safeHref, toApiPath, toTenantHref } from '../lib/api';
 import { RoyalEnvelope } from '../components/RoyalEnvelope';
 import { WeddingAudioPlayer } from '../components/WeddingAudioPlayer';
 import { FallingPetals } from '../components/FallingPetals';
@@ -156,6 +156,7 @@ export function WeddingSite({
   const [visitorFile, setVisitorFile] = useState<File | null>(null);
   const [visitorCaption, setVisitorCaption] = useState('');
   const [uploadMsg, setUploadMsg] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   // RSVP & Passes
   const [attendingStatus, setAttendingStatus] = useState<'ATTENDING' | 'NOT_ATTENDING'>('ATTENDING');
@@ -382,17 +383,22 @@ export function WeddingSite({
     e.preventDefault();
     if (!visitorFile) return;
     setUploadMsg(null);
+    setUploadError(null);
     const fd = new FormData();
     fd.append('file', visitorFile);
     fd.append('caption', visitorCaption);
-    const res = await apiFetch<{ message?: string }>('/api/gallery/visitor/upload', {
-      method: 'POST',
-      body: fd,
-    });
-    setVisitorFile(null);
-    setVisitorCaption('');
-    setUploadMsg(res.message || 'Photo uploaded and sent for couple approval!');
-    await loadGatedSections();
+    try {
+      const res = await apiFetch<{ message?: string }>('/api/gallery/visitor/upload', {
+        method: 'POST',
+        body: fd,
+      });
+      setVisitorFile(null);
+      setVisitorCaption('');
+      setUploadMsg(res.message || 'Photo uploaded and sent for couple approval!');
+      await loadGatedSections();
+    } catch (err) {
+      setUploadError(err instanceof ApiClientError ? err.message : 'Photo upload failed');
+    }
   }
 
   async function handlePartySizeChange(size: number) {
@@ -597,6 +603,7 @@ export function WeddingSite({
     visitorCaption,
     setVisitorCaption,
     uploadMsg,
+    uploadError,
     handleVisitorUpload,
     attendingStatus,
     setAttendingStatus,
@@ -627,7 +634,7 @@ export function WeddingSite({
   const zareqiaTokens: ThemeExtensionTokens | null = zareqiaItem
     ? {
         bg: zareqiaItem.bg,
-        surface: zareqiaItem.cardBg,
+        surface: 'rgba(255, 255, 255, 0.06)',
         text: zareqiaItem.text,
         muted: 'rgba(255, 255, 255, 0.72)',
         accent: zareqiaItem.accent,
@@ -1091,11 +1098,11 @@ export function WeddingSite({
                             </div>
 
                             <div className="mt-5 pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
-                              {evt.map_url && (
+                              {safeHref(evt.map_url) && (
                                 <a
-                                  href={evt.map_url}
+                                  href={safeHref(evt.map_url)}
                                   target="_blank"
-                                  rel="noreferrer"
+                                  rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400/20 border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-400/30 transition-colors"
                                 >
                                   <MapPin className="h-3.5 w-3.5 text-amber-300" /> Open Map Location
@@ -1418,6 +1425,11 @@ export function WeddingSite({
                         {uploadMsg && (
                           <div className="text-xs font-medium text-emerald-300">
                             {uploadMsg}
+                          </div>
+                        )}
+                        {uploadError && (
+                          <div className="text-xs font-medium text-rose-300">
+                            {uploadError}
                           </div>
                         )}
                         <div className="grid gap-3 sm:grid-cols-2">

@@ -1,32 +1,12 @@
 import crypto from 'node:crypto';
-import path from 'node:path';
-import fs from 'node:fs';
 import { Router } from 'express';
-import multer from 'multer';
 import QRCode from 'qrcode';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import { normalizeName, tryNormalizePhone } from '../../../shared/normalize.js';
-import { getConfig } from '../config.js';
 import { guestCookieName, buildSessionCookieOptions, createSession } from '../middleware/auth.js';
 import { requireFeature, requireSectionAccess } from '../middleware/gating.js';
-
-function getUploadDir() {
-  const cfg = getConfig();
-  fs.mkdirSync(cfg.UPLOAD_DIR, { recursive: true });
-  return cfg.UPLOAD_DIR;
-}
-
-function createMulter() {
-  const storage = multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, getUploadDir()),
-    filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname) || '.jpg';
-      cb(null, `${crypto.randomUUID()}${ext}`);
-    },
-  });
-  return multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
-}
+import { createSafeImageUpload } from '../utils/upload.js';
 
 function requireGuest(req: any, res: any, next: any) {
   if (!req.tenantCtx) { res.status(400).json({ error: 'TENANT_REQUIRED' }); return; }
@@ -68,7 +48,7 @@ const referralSchema = z.object({
 
 export function createGuestRouter(db: DatabaseSync, sseClients: Map<string, Set<any>>): Router {
   const router = Router();
-  const upload = createMulter();
+  const upload = createSafeImageUpload();
 
   // ── Guest Login ──────────────────────────────────────────────────────────────
   router.post('/guest/login', (req, res) => {

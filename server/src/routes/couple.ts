@@ -2,12 +2,11 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs';
 import { Router, type Response } from 'express';
-import multer from 'multer';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
-import { normalizeName, tryNormalizePhone } from '../../../shared/normalize.js';
-import { getConfig } from '../config.js';
+import { isValidTenantSlug, normalizeName, tryNormalizePhone } from '../../../shared/normalize.js';
 import { parseFeatureToggles, parseGatingConfig } from '../services/featureResolver.js';
+import { createSafeImageUpload, getSafeUploadDir, isSafeHttpOrUploadUrl } from '../utils/upload.js';
 
 function requireCouple(req: any, res: any, next: any) {
   if (!req.auth?.coupleUser || !['GROOM', 'BRIDE', 'SCANNER'].includes(req.auth.coupleUser.role)) {
@@ -29,22 +28,13 @@ function requireGroomOrBride(req: any, res: any, next: any) {
   next();
 }
 
-function getUploadDir() {
-  const cfg = getConfig();
-  fs.mkdirSync(cfg.UPLOAD_DIR, { recursive: true });
-  return cfg.UPLOAD_DIR;
-}
+const safeWebUrl = z
+  .string()
+  .refine((v) => isSafeHttpOrUploadUrl(v, false), 'URL must start with http:// or https://');
 
-function createMulter() {
-  const storage = multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, getUploadDir()),
-    filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname) || '.jpg';
-      cb(null, `${crypto.randomUUID()}${ext}`);
-    },
-  });
-  return multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
-}
+const safeMediaUrl = z
+  .string()
+  .refine((v) => isSafeHttpOrUploadUrl(v, true), 'Image URL must be an https://, http://, or /uploads/ path');
 
 const updateWeddingDetailsSchema = z.object({
   title: z.string().min(1).max(200).optional(),
@@ -55,12 +45,12 @@ const updateWeddingDetailsSchema = z.object({
   city: z.string().optional(),
   venueName: z.string().optional(),
   venueAddress: z.string().optional(),
-  mapUrl: z.string().optional(),
+  mapUrl: safeWebUrl.optional(),
   latitude: z.number().nullable().optional(),
   longitude: z.number().nullable().optional(),
-  heroImageUrl: z.string().optional(),
-  groomImageUrl: z.string().optional(),
-  brideImageUrl: z.string().optional(),
+  heroImageUrl: safeMediaUrl.optional(),
+  groomImageUrl: safeMediaUrl.optional(),
+  brideImageUrl: safeMediaUrl.optional(),
   hashtag: z.string().optional(),
   blessingText: z.string().optional(),
   heroSubtitle: z.string().optional(),
@@ -69,7 +59,7 @@ const updateWeddingDetailsSchema = z.object({
   brideBio: z.string().optional(),
   themePreset: z.string().min(1).max(120).optional(),
   musicEnabled: z.boolean().optional(),
-  musicUrl: z.string().url().nullable().optional(),
+  musicUrl: safeWebUrl.nullable().optional(),
 });
 
 const upsertEventSchema = z.object({
@@ -83,7 +73,7 @@ const upsertEventSchema = z.object({
   endTime: z.string().optional().default(''),
   venueName: z.string().optional().default(''),
   venueAddress: z.string().optional().default(''),
-  mapUrl: z.string().optional().default(''),
+  mapUrl: safeWebUrl.optional().default(''),
   latitude: z.number().nullable().optional(),
   longitude: z.number().nullable().optional(),
   dressCode: z.string().optional().default(''),
@@ -151,7 +141,7 @@ const resolveAccessRequestSchema = z.object({
 
 export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set<Response>>): Router {
   const router = Router();
-  const upload = createMulter();
+  const upload = createSafeImageUpload();
 
   router.use(requireCouple);
 
@@ -253,6 +243,10 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     }
     const tid = req.tenantCtx!.tenant.id;
     const newSlug = parsed.data.slug;
+    if (!isValidTenantSlug(newSlug)) {
+      res.status(400).json({ error: 'INVALID_SLUG', message: 'This custom link slug is reserved or invalid.' });
+      return;
+    }
     const conflict = db
       .prepare(`SELECT id FROM tenants WHERE (slug=? OR requested_slug=?) AND id != ?`)
       .get(newSlug, newSlug, tid);
@@ -357,7 +351,7 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
   });
 
   // ── Guests ───────────────────────────────────────────────────────────────────
-  router.get('/guests', (req, res) => {
+  router.get('/guests', requireGroomOrBride, (req, res) => {
     const rows = db.prepare(`SELECT * FROM guests WHERE tenant_id=? ORDER BY created_at DESC`).all(req.tenantCtx!.tenant.id);
     res.json({ guests: rows });
   });
@@ -443,7 +437,7 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
   });
 
   // ── Access Requests ──────────────────────────────────────────────────────────
-  router.get('/access-requests', (req, res) => {
+  router.get('/access-requests', requireGroomOrBride, (req, res) => {
     const rows = db.prepare(`SELECT * FROM access_requests WHERE tenant_id=? ORDER BY created_at DESC`).all(req.tenantCtx!.tenant.id);
     res.json({ accessRequests: rows });
   });
@@ -582,18 +576,18 @@ export function createCoupleRouter(db: DatabaseSync, sseClients: Map<string, Set
     res.json({ ok: true, approvalStatus: nextStatus });
   });
 
-  router.delete('/media/:mediaId', (req, res) => {
+  router.delete('/media/:mediaId', requireGroomOrBride, (req, res) => {
     const tid = req.tenantCtx!.tenant.id;
     const row = db.prepare(`SELECT storage_key FROM media_assets WHERE id=? AND tenant_id=?`).get(req.params.mediaId, tid) as any;
     if (!row) { res.status(404).json({ error: 'NOT_FOUND' }); return; }
-    const filePath = path.join(getUploadDir(), row.storage_key);
+    const filePath = path.join(getSafeUploadDir(), row.storage_key);
     if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
     db.prepare(`DELETE FROM media_assets WHERE id=? AND tenant_id=?`).run(req.params.mediaId, tid);
     res.json({ ok: true });
   });
 
   // ── RSVP Summary ─────────────────────────────────────────────────────────────
-  router.get('/rsvp-summary', (req, res) => {
+  router.get('/rsvp-summary', requireGroomOrBride, (req, res) => {
     const tid = req.tenantCtx!.tenant.id;
     const summary = db.prepare(`
       SELECT 

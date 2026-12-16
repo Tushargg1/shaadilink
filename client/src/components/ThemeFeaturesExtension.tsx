@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { PublicCardResponse, TenantBootstrapResponse } from '@shared/types';
+import { safeHref } from '../lib/api';
 
 export interface ThemeExtensionTokens {
   bg: string;
@@ -276,6 +277,7 @@ interface ThemeFeaturesExtensionProps {
   visitorCaption: string;
   setVisitorCaption: (v: string) => void;
   uploadMsg: string | null;
+  uploadError?: string | null;
   handleVisitorUpload: (e: FormEvent) => void;
   // RSVP
   attendingStatus: 'ATTENDING' | 'NOT_ATTENDING';
@@ -343,6 +345,7 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
     visitorCaption,
     setVisitorCaption,
     uploadMsg,
+    uploadError,
     handleVisitorUpload,
     attendingStatus,
     setAttendingStatus,
@@ -371,10 +374,18 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
 
   const guest = data.auth.guest;
   const coupleUser = data.auth.coupleUser;
-  const gating = data.gatingConfig;
+  const gating = data.gatingConfig ?? {
+    invitationCard: false,
+    liveUpdates: true,
+    preweddingGallery: true,
+    mainGallery: true,
+    visitorGallery: true,
+    visitorUpload: true,
+    rsvpPasses: true,
+  };
 
-  const groomFamily = card?.familyMembers.filter((f) => f.side === 'GROOM') ?? [];
-  const brideFamily = card?.familyMembers.filter((f) => f.side === 'BRIDE') ?? [];
+  const groomFamily: any[] = card?.familyMembers.filter((f: any) => f.side === 'GROOM') ?? [];
+  const brideFamily: any[] = card?.familyMembers.filter((f: any) => f.side === 'BRIDE') ?? [];
 
   const cardBoxStyle = {
     backgroundColor: theme.surface,
@@ -481,7 +492,7 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
               </div>
 
               <div className="space-y-4">
-                {card.events.map((evt) => (
+                {card.events.map((evt: any) => (
                   <div
                     key={evt.id}
                     className="rounded-2xl border p-5 shadow-sm space-y-2.5"
@@ -526,11 +537,11 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
                       </p>
                     )}
                     <div className="pt-2.5 border-t flex flex-wrap items-center gap-2" style={{ borderColor: theme.border }}>
-                      {evt.map_url && (
+                      {safeHref(evt.map_url) && (
                         <a
-                          href={evt.map_url}
+                          href={safeHref(evt.map_url)}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90"
                           style={primaryBtnStyle}
                         >
@@ -586,7 +597,7 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
                       <Heart className="h-4 w-4" style={{ color: theme.accent }} /> {group.title}
                     </h3>
                     <div className="space-y-2.5">
-                      {group.list.map((fm) => (
+                      {group.list.map((fm: any) => (
                         <div
                           key={fm.id}
                           className="flex items-center gap-3 rounded-xl border p-3"
@@ -659,7 +670,7 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
-                  {card.preweddingPhotos.map((p) => (
+                  {card.preweddingPhotos.map((p: any) => (
                     <div
                       key={p.id}
                       onClick={() => setLightboxImg({ url: p.url, caption: p.caption })}
@@ -914,6 +925,9 @@ export function ThemeFeaturesExtension(props: ThemeFeaturesExtensionProps) {
                       <div className="text-xs font-semibold">Share a Photo You Captured!</div>
                       {uploadMsg && (
                         <div className="text-xs font-medium text-emerald-600">{uploadMsg}</div>
+                      )}
+                      {uploadError && (
+                        <div className="text-xs font-medium text-red-500">{uploadError}</div>
                       )}
                       <div className="grid gap-2.5 sm:grid-cols-2">
                         <input

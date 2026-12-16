@@ -25,7 +25,7 @@ async function getSyncedApp() {
   return appInstance;
 }
 
-const STATELESS_AUTH_RE = /\/api\/(?:t\/[^/]+\/)?auth\/(?:platform\/login|couple\/login|guest\/login|logout)$/;
+const STATELESS_AUTH_RE = /\/api\/(?:t\/[^/]+\/)?auth\/(?:platform\/login|couple\/login|guest\/login)$/;
 
 export default async function handler(req, res) {
   const app = await getSyncedApp();

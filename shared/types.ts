@@ -349,6 +349,23 @@ export interface EntrancePassDto {
   createdAt: string;
 }
 
+export interface PublicCardResponse {
+  tenant: PublicTenantSummary;
+  events: any[];
+  familyMembers: any[];
+  preweddingPhotos: any[];
+  features: {
+    extraFestivals: boolean;
+    familyDetails: boolean;
+    preweddingGallery: boolean;
+    liveUpdates: boolean;
+    mainGallery: boolean;
+    visitorGallery: boolean;
+    rsvpPasses: boolean;
+  };
+  gatingConfig?: GatingConfig;
+}
+
 export interface TenantBootstrapResponse {
   mode: 'PLATFORM' | 'TENANT';
   tenant: PublicTenantSummary | null;

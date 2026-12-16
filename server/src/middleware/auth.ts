@@ -192,6 +192,13 @@ export function revokeSessionByToken(
   if (!rawToken) return;
   const tokenHash = hashSessionToken(rawToken);
   db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
+  const signed = verifySignedSessionToken(rawToken);
+  if (signed?.jti && signed.exp > Date.now()) {
+    db.prepare('INSERT OR IGNORE INTO revoked_tokens (jti, expires_at) VALUES (?, ?)').run(
+      signed.jti,
+      new Date(signed.exp).toISOString(),
+    );
+  }
 }
 
 interface PlatformSessionRow {
@@ -240,6 +247,14 @@ interface GuestSessionRow {
 
 export function attachAuth(db: DatabaseSync) {
   const deleteExpiredStmt = db.prepare('DELETE FROM sessions WHERE id = ?');
+  const isTokenRevokedStmt = db.prepare('SELECT 1 AS revoked FROM revoked_tokens WHERE jti = ?');
+
+  const verifyUnrevokedSignedToken = (rawToken: string): SignedSessionPayload | null => {
+    const signed = verifySignedSessionToken(rawToken);
+    if (!signed) return null;
+    if (isTokenRevokedStmt.get(signed.jti)) return null;
+    return signed;
+  };
 
   const platformStmt = db.prepare(`
     SELECT
@@ -361,7 +376,7 @@ export function attachAuth(db: DatabaseSync) {
           };
         }
       } else {
-        const signed = verifySignedSessionToken(platformRaw);
+        const signed = verifyUnrevokedSignedToken(platformRaw);
         if (signed && signed.scope === 'PLATFORM' && signed.userId) {
           const u = platformUserFallbackStmt.get(signed.userId) as any;
           if (u) {
@@ -403,7 +418,7 @@ export function attachAuth(db: DatabaseSync) {
             };
           }
         } else {
-          const signed = verifySignedSessionToken(coupleRaw);
+          const signed = verifyUnrevokedSignedToken(coupleRaw);
           if (signed && signed.scope === 'COUPLE' && signed.userId && signed.tenantId === tenantId) {
             const u = coupleUserFallbackStmt.get(signed.userId, tenantId) as any;
             if (u) {
@@ -452,7 +467,7 @@ export function attachAuth(db: DatabaseSync) {
             };
           }
         } else {
-          const signed = verifySignedSessionToken(guestRaw);
+          const signed = verifyUnrevokedSignedToken(guestRaw);
           if (signed && signed.scope === 'GUEST' && signed.guestId && signed.tenantId === tenantId) {
             const g = guestFallbackStmt.get(signed.guestId, tenantId) as any;
             if (g) {

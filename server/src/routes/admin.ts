@@ -167,6 +167,17 @@ export function createAdminRouter(db: DatabaseSync): Router {
     if (!tenant.requested_slug) { res.status(400).json({ error: 'NO_PENDING_SLUG' }); return; }
     const now = new Date().toISOString();
     if (parsed.data.action === 'APPROVE') {
+      if (!isValidTenantSlug(tenant.requested_slug)) {
+        res.status(400).json({ error: 'INVALID_SLUG', message: 'Requested link slug is reserved or invalid.' });
+        return;
+      }
+      const conflict = db
+        .prepare(`SELECT id FROM tenants WHERE slug=? AND id != ?`)
+        .get(tenant.requested_slug, tenant.id);
+      if (conflict) {
+        res.status(409).json({ error: 'SLUG_TAKEN', message: 'Another wedding site already claimed this slug.' });
+        return;
+      }
       db.prepare(`UPDATE tenants SET slug=?, requested_slug=NULL, status='ACTIVE', updated_at=? WHERE id=?`).run(
         tenant.requested_slug,
         now,

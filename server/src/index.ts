@@ -113,6 +113,12 @@ export function createApp(options: CreateAppOptions = {}): Express {
   const app = express();
 
   app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
@@ -127,8 +133,14 @@ export function createApp(options: CreateAppOptions = {}): Express {
 
   const cfg = getConfig();
   fs.mkdirSync(cfg.UPLOAD_DIR, { recursive: true });
-  app.use('/uploads', express.static(cfg.UPLOAD_DIR));
-  app.use('/api/uploads', express.static(cfg.UPLOAD_DIR));
+  const uploadStaticOpts = {
+    setHeaders: (res: Response) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; sandbox");
+    },
+  };
+  app.use('/uploads', express.static(cfg.UPLOAD_DIR, uploadStaticOpts));
+  app.use('/api/uploads', express.static(cfg.UPLOAD_DIR, uploadStaticOpts));
 
   if (fs.existsSync(clientDistDir)) {
     app.use(express.static(clientDistDir, { index: false }));
@@ -164,8 +176,16 @@ export function createApp(options: CreateAppOptions = {}): Express {
   });
 
   app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
-    const maybeSyntax = err as { type?: string; status?: number };
-    if (maybeSyntax?.type === 'entity.parse.failed' || maybeSyntax?.status === 400) {
+    const maybeErr = err as { type?: string; status?: number; code?: string; message?: string };
+    if (maybeErr?.code === 'INVALID_FILE_TYPE') {
+      res.status(400).json({ error: 'INVALID_FILE_TYPE', message: maybeErr.message });
+      return;
+    }
+    if (maybeErr?.code === 'LIMIT_FILE_SIZE') {
+      res.status(413).json({ error: 'FILE_TOO_LARGE', message: 'Image must be 10 MB or smaller.' });
+      return;
+    }
+    if (maybeErr?.type === 'entity.parse.failed' || maybeErr?.status === 400) {
       res.status(400).json({ error: 'INVALID_JSON' });
       return;
     }

@@ -10,9 +10,11 @@ const ALL_EXPECTED_TABLES = [
   'guests',
   'live_updates',
   'media_assets',
+  'revoked_tokens',
   'rsvps',
   'sessions',
   'subscription_plans',
+  'template_overrides',
   'tenants',
   'users',
 ];
@@ -63,7 +65,7 @@ describe('database schema & seed', () => {
     };
 
     expect(count('subscription_plans')).toBe(3);
-    expect(count('users')).toBe(4);
+    expect(count('users')).toBe(5);
     expect(count('tenants')).toBe(1);
     expect(count('events')).toBe(4);
     expect(count('family_members')).toBe(4);
