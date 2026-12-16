@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Calendar, Clock, MapPin, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Calendar, Clock, MapPin } from 'lucide-react';
 import { ZAREQIA_MAP } from '../lib/zareqiaCatalog';
 import { MuhuratCountdown } from './MuhuratCountdown';
 import { FallingPetals } from './FallingPetals';
@@ -33,8 +33,6 @@ export function ZareqiaThemeView({
 }: ZareqiaThemeViewProps) {
   const item = ZAREQIA_MAP[presetId];
   const [gateState, setGateState] = useState<'closed' | 'playing' | 'open'>('closed');
-  const [muted, setMuted] = useState(false);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     setGateState('closed');
@@ -43,30 +41,11 @@ export function ZareqiaThemeView({
   if (!item) return null;
 
   const handleOpen = () => {
-    if (item.video && videoRef.current) {
-      setGateState('playing');
-      videoRef.current.currentTime = 0;
-      videoRef.current.muted = muted;
-      videoRef.current.play().catch(() => {
-        if (videoRef.current) {
-          videoRef.current.muted = true;
-          videoRef.current.play().catch(() => setGateState('open'));
-        }
-      });
-    } else {
-      setGateState('playing');
-      setTimeout(() => setGateState('open'), 1100);
-    }
+    if (gateState !== 'closed') return;
+    setGateState('playing');
+    setTimeout(() => setGateState('open'), 1000);
   };
 
-  const toggleMute = () => {
-    const next = !muted;
-    setMuted(next);
-    if (videoRef.current) videoRef.current.muted = next;
-  };
-
-  const gInitial = (groomName || 'G').trim().charAt(0).toUpperCase();
-  const bInitial = (brideName || 'B').trim().charAt(0).toUpperCase();
   const heroBg = item.welcomeBg || item.poster;
   const bodyBg = item.generalBg || item.poster;
   const endBg = item.endBg || item.poster;
@@ -76,43 +55,41 @@ export function ZareqiaThemeView({
       className="relative min-h-screen overflow-x-hidden font-serif"
       style={{ backgroundColor: item.bg, color: item.text }}
     >
-      {/* OPENING GATE / CINEMATIC VIDEO REVEAL */}
+      {/* OPENING GATE — CLEAN SPLIT-DOOR REVEAL (NO WATERMARKED DEMO VIDEO) */}
       {gateState !== 'open' && (
         <div
-          className="fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 flex items-center justify-center overflow-hidden transition-opacity duration-700"
-          style={{ backgroundColor: item.bg }}
+          className={`fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 overflow-hidden transition-opacity duration-500 ${
+            gateState === 'playing' ? 'pointer-events-none' : ''
+          }`}
+          style={{ perspective: '1400px' }}
         >
-          {item.video ? (
-            <>
-              <video
-                ref={videoRef}
-                src={item.video}
-                poster={item.poster}
-                playsInline
-                preload="auto"
-                onEnded={() => setGateState('open')}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-              {gateState === 'playing' && (
-                <div className="pointer-events-none absolute inset-0 bg-black/15" />
-              )}
-            </>
-          ) : (
-            <>
-              <div
-                className={`absolute inset-y-0 left-0 w-1/2 border-r transition-transform duration-1000 ease-in-out ${
-                  gateState === 'playing' ? '-translate-x-full' : 'translate-x-0'
-                }`}
-                style={{ backgroundColor: item.bg, borderColor: item.accent }}
-              />
-              <div
-                className={`absolute inset-y-0 right-0 w-1/2 border-l transition-transform duration-1000 ease-in-out ${
-                  gateState === 'playing' ? 'translate-x-full' : 'translate-x-0'
-                }`}
-                style={{ backgroundColor: item.bg, borderColor: item.accent }}
-              />
-            </>
-          )}
+          {/* Left half of illustrated doors */}
+          <div
+            className={`absolute inset-y-0 left-0 w-1/2 overflow-hidden transition-all duration-1000 ease-in-out origin-left ${
+              gateState === 'playing' ? '-translate-x-full opacity-0' : 'translate-x-0 opacity-100'
+            }`}
+          >
+            <img
+              src={item.poster}
+              alt=""
+              draggable={false}
+              className="h-full w-[200%] max-w-none object-cover object-center"
+            />
+          </div>
+
+          {/* Right half of illustrated doors */}
+          <div
+            className={`absolute inset-y-0 right-0 w-1/2 overflow-hidden transition-all duration-1000 ease-in-out origin-right ${
+              gateState === 'playing' ? 'translate-x-full opacity-0' : 'translate-x-0 opacity-100'
+            }`}
+          >
+            <img
+              src={item.poster}
+              alt=""
+              draggable={false}
+              className="h-full w-[200%] max-w-none -translate-x-1/2 object-cover object-center"
+            />
+          </div>
 
           {gateState === 'closed' && (
             <button
@@ -121,26 +98,6 @@ export function ZareqiaThemeView({
               aria-label={`Tap to open ${groomName} & ${brideName} invitation`}
               className="absolute inset-0 z-10 cursor-pointer bg-transparent focus:outline-none"
             />
-          )}
-
-          {gateState === 'playing' && item.video && (
-            <div className="fixed bottom-6 right-6 z-20 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={toggleMute}
-                className="rounded-full border border-white/30 bg-black/60 p-2.5 text-white backdrop-blur-md hover:bg-black/80"
-                aria-label="Toggle sound"
-              >
-                {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setGateState('open')}
-                className="rounded-full border border-white/30 bg-black/60 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/80"
-              >
-                Skip Opening →
-              </button>
-            </div>
           )}
         </div>
       )}
