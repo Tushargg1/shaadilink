@@ -138,6 +138,7 @@ export function ModernVivaahThemeView({
   children,
 }: ModernVivaahThemeViewProps) {
   const cfg = CONFIGS[presetId];
+  const [opening, setOpening] = useState(false);
   const [opened, setOpened] = useState(false);
   const [muted, setMuted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -152,12 +153,18 @@ export function ModernVivaahThemeView({
       : venueName || city || 'Rambagh Palace, Jaipur';
 
   const handleOpen = () => {
-    setOpened(true);
+    if (opening || opened) return;
     if (audioRef.current) {
       audioRef.current.play().catch(() => {});
     }
-    if (introVideoRef.current) {
-      introVideoRef.current.play().catch(() => {});
+    if (cfg.introVideo && introVideoRef.current) {
+      setOpening(true);
+      introVideoRef.current.currentTime = 0;
+      introVideoRef.current.play().catch(() => setOpened(true));
+      // Safety fallback in case video metadata/ended never fires
+      setTimeout(() => setOpened(true), 5000);
+    } else {
+      setOpened(true);
     }
   };
 
@@ -192,10 +199,10 @@ export function ModernVivaahThemeView({
               ref={introVideoRef}
               src={cfg.introVideo}
               poster={cfg.poster}
-              autoPlay
               muted
-              loop
               playsInline
+              preload="auto"
+              onEnded={() => setOpened(true)}
               className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
@@ -206,12 +213,12 @@ export function ModernVivaahThemeView({
             />
           )}
           <div
-            className="absolute inset-0"
+            className={`absolute inset-0 transition-opacity duration-500 ${opening ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
             style={{
               background: `linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.22) 60%, ${cfg.overlayBottom} 100%)`,
             }}
           />
-          <div className="relative z-10 px-6">
+          <div className={`relative z-10 px-6 transition-opacity duration-500 ${opening ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
             <p
               className="text-[10px] font-semibold uppercase tracking-[0.34em]"
               style={{ color: theme.accent, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
