@@ -35,6 +35,11 @@ import { FallingPetals } from '../components/FallingPetals';
 import { MuhuratCountdown } from '../components/MuhuratCountdown';
 import { CinematicVideoBackground, VIDEO_PRESETS } from '../components/CinematicVideoBackground';
 import { TirupatiBalajiThemeView } from '../components/TirupatiBalajiThemeView';
+import {
+  ModernVivaahThemeView,
+  MODERN_VIVAAH_SLUGS,
+  getModernVivaahThemeTokens,
+} from '../components/ModernVivaahThemeView';
 import { OnTheListThemeView, ONTHELIST_SLUGS } from '../components/OnTheListThemeView';
 import { TheDigitalYesThemeView } from '../components/TheDigitalYesThemeView';
 import { THE_DIGITAL_YES_MAP } from '../lib/theDigitalYesCatalog';
@@ -571,6 +576,8 @@ export function WeddingSite({
   const displayHashtag = hasThemeOverride ? '#BamanWedsPriyanka' : card?.tenant.hashtag;
 
   const isTempleTheme = ['balaji-temple', 'kedarnath', 'ram-mandir', 'dagdusheth', 'south-indian'].includes(activePresetId);
+  const isModernVivaahTheme = MODERN_VIVAAH_SLUGS.has(activePresetId);
+  const modernVivaahTokens = isModernVivaahTheme ? getModernVivaahThemeTokens(activePresetId) : null;
   const isOnTheListTheme = (ONTHELIST_SLUGS as readonly string[]).includes(activePresetId);
   const isTdyTheme = Boolean(THE_DIGITAL_YES_MAP[activePresetId]);
   const isWebgencyTheme = (WEBGENCY_SLUGS as readonly string[]).includes(activePresetId);
@@ -579,6 +586,7 @@ export function WeddingSite({
   const isAikaBookTheme = Boolean(AIKA_BOOK_MAP[activePresetId]);
   const isCustomHeroTemplate =
     isTempleTheme ||
+    isModernVivaahTheme ||
     isOnTheListTheme ||
     isTdyTheme ||
     isWebgencyTheme ||
@@ -749,6 +757,35 @@ export function WeddingSite({
             {...sharedExtensionProps}
           />
         </TirupatiBalajiThemeView>
+      ) : isModernVivaahTheme && modernVivaahTokens ? (
+        <ModernVivaahThemeView
+          presetId={activePresetId}
+          groomName={displayGroom}
+          brideName={displayBride}
+          weddingDate={displayDate}
+          weddingTime={displayTime}
+          venueName={displayVenue}
+          city={displayCity}
+          hashtag={displayHashtag}
+          blessingText={card?.tenant.blessingText}
+          heroSubtitle={card?.tenant.heroSubtitle}
+          storyText={card?.tenant.storyText}
+          events={card?.events}
+          makeGoogleCalendarUrl={makeGoogleCalendarUrl}
+          introSlot={
+            <ThemeFeaturesExtension
+              sectionMode="introOnly"
+              theme={modernVivaahTokens}
+              {...sharedExtensionProps}
+            />
+          }
+        >
+          <ThemeFeaturesExtension
+            sectionMode="endOnly"
+            theme={modernVivaahTokens}
+            {...sharedExtensionProps}
+          />
+        </ModernVivaahThemeView>
       ) : isOnTheListTheme ? (
         <>
           <OnTheListThemeView
