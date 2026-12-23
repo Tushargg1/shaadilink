@@ -74,10 +74,10 @@ main,.hero,.made{position:relative;z-index:1}
 /* ===== появление: только мягкая прозрачность и сдвиг, изображения открываются шторкой ===== */
 .rv{opacity:0;transform:translateY(18px);transition:opacity 1.3s var(--ease),transform 1.5s var(--ease);transition-delay:var(--d,0s)}
 .rv.is-in{opacity:1;transform:none}
-/* фото медленно отъезжают из крупного плана, пока проявляются (как zoomin у Webgency) */
+/* фото медленно отъезжают из крупного плана, пока проявляются (как zoomin у editorial) */
 .win img,.win iframe{transform:scale(1.14);transition:transform 2.6s var(--slow),opacity 1s}
 .win.is-in img,.win.is-in iframe{transform:scale(1)}
-/* крупные заголовки чуть плывут вбок при прокрутке (как сдвиг по скроллу у Webgency) */
+/* крупные заголовки чуть плывут вбок при прокрутке (как сдвиг по скроллу у editorial) */
 .disp--m{transform:translateX(var(--sx,0px));will-change:transform}
 /* пункты списков появляются по очереди */
 .stg>*{opacity:0;transform:translateY(16px);transition:opacity 1.1s var(--ease),transform 1.3s var(--ease)}

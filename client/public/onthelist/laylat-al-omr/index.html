@@ -26,7 +26,7 @@
  function save(v){try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}}
  var q=new URLSearchParams(location.search),u={},has=false;
  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){var v=q.get(k);if(v){u[k]=v.slice(0,80);has=true;}});
- var ref=document.referrer&&!/onthelist\.run|netlify\.app/.test(document.referrer)?document.referrer.slice(0,200):'';
+ var ref=document.referrer&&!/shaadilink.app|netlify\.app/.test(document.referrer)?document.referrer.slice(0,200):'';
  var cur=read();
  // Первое касание за 30 дней не перезаписываем — так видно, что привело человека изначально.
  if((has||ref)&&(!cur||Date.now()-(cur.at||0)>30*864e5)){u.referrer=ref;u.landing=location.pathname.slice(0,200);u.at=Date.now();save(u);cur=u;}
