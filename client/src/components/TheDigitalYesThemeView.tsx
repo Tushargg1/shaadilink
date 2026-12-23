@@ -1,6 +1,10 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Calendar, ChevronDown, Clock, MapPin } from 'lucide-react';
 import { THE_DIGITAL_YES_MAP } from '../lib/theDigitalYesCatalog';
+import { EXTRACTED_TDY_SLUGS } from '../lib/extractedTdySlugs';
+import { extractThemeFromIframeDoc, type ThemeExtensionTokens } from './ThemeFeaturesExtension';
+import { injectHideScrollbarStyle } from '../lib/iframeScrollbar';
+import { injectIntroSectionsIntoIframe, type IframeIntroData } from '../lib/iframeIntroInjector';
 import { MuhuratCountdown } from './MuhuratCountdown';
 import { FallingPetals } from './FallingPetals';
 import { safeHref } from '../lib/api';
@@ -21,6 +25,9 @@ interface TheDigitalYesThemeViewProps {
   events?: any[];
   makeGoogleCalendarUrl?: (evt: any) => string;
   introSlot?: ReactNode;
+  introData?: IframeIntroData;
+  onIntroInjected?: (ok: boolean) => void;
+  onThemeDetected?: (theme: ThemeExtensionTokens) => void;
   children?: ReactNode;
 }
 
@@ -40,11 +47,92 @@ export function TheDigitalYesThemeView({
   events = [],
   makeGoogleCalendarUrl,
   introSlot,
+  introData,
+  onIntroInjected,
+  onThemeDetected,
   children,
 }: TheDigitalYesThemeViewProps) {
   const item = THE_DIGITAL_YES_MAP[presetId];
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const hasExtracted = EXTRACTED_TDY_SLUGS.has(presetId);
+
+  const hydrateIframe = () => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    try {
+      const doc = iframe.contentDocument;
+      if (!doc) return;
+      injectHideScrollbarStyle(doc);
+      if (!doc.body) return;
+      const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+      const nodes: Text[] = [];
+      let n = walker.nextNode();
+      while (n) {
+        const tag = n.parentElement?.tagName;
+        if (tag !== 'SCRIPT' && tag !== 'STYLE' && n.nodeValue) {
+          nodes.push(n as Text);
+        }
+        n = walker.nextNode();
+      }
+      for (const textNode of nodes) {
+        let val = textNode.nodeValue || '';
+        let changed = false;
+        if (/The Digital Yes/i.test(val)) {
+          val = val.replace(/Made with love by\s+The Digital Yes/gi, `With love, ${groomName} & ${brideName}`);
+          val = val.replace(/The Digital Yes/gi, `${groomName} & ${brideName}`);
+          changed = true;
+        }
+        if (/\bClara\b/.test(val)) {
+          val = val.replace(/\bClara\b/g, brideName);
+          changed = true;
+        }
+        if (/\bNour\b/.test(val)) {
+          val = val.replace(/\bNour\b/g, groomName);
+          changed = true;
+        }
+        if (changed) textNode.nodeValue = val;
+      }
+      doc.title = `${groomName} & ${brideName}`;
+      const detected = extractThemeFromIframeDoc(doc);
+      if (detected) onThemeDetected?.(detected);
+      if (introData) {
+        const injected = injectIntroSectionsIntoIframe(doc, introData);
+        onIntroInjected?.(injected);
+      }
+    } catch {
+      // ignore cross-origin or pending load
+    }
+  };
+
+  useEffect(() => {
+    if (!hasExtracted) return;
+    const t = setTimeout(hydrateIframe, 1200);
+    const t2 = setTimeout(hydrateIframe, 3000);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(t2);
+    };
+  }, [presetId, hasExtracted, groomName, brideName, venueName, city, introData]);
 
   if (!item) return null;
+
+  if (hasExtracted) {
+    return (
+      <div className="relative w-full">
+        <iframe
+          ref={iframeRef}
+          src={`/tdy/${presetId}/index.html`}
+          title={`${groomName} & ${brideName} — ${item.name}`}
+          onLoad={hydrateIframe}
+          className="h-screen w-full border-0"
+          style={{ display: 'block', minHeight: '100vh' }}
+          allow="autoplay; fullscreen"
+        />
+        {introSlot}
+        {children}
+      </div>
+    );
+  }
 
   const isDark = item.category.startsWith('tdy-3d-');
   const palette = isDark
