@@ -742,7 +742,7 @@ export function TemplateShowcase() {
       {/* Section Header */}
       <div className="text-center space-y-3">
         <h2 className="font-editorial text-4xl md:text-5xl font-semibold tracking-[-0.02em] text-[#1E1614]">
-          Explore {TEMPLATES_DATA.length} Invitation Templates
+          Explore {activeTemplates.length} Invitation Templates
         </h2>
         <p className="mx-auto max-w-2xl text-[#5C4E49] text-sm md:text-base leading-relaxed">
           Browse by occasion or style. Open any design for a full-screen interactive preview with

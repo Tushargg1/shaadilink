@@ -79,7 +79,7 @@ export function PlatformLanding() {
                 href="#templates"
                 className="inline-flex items-center gap-2 rounded-xl bg-[#6E162B] px-6 py-3.5 text-sm font-semibold text-[#FBF8F3] shadow-[0_10px_25px_-8px_rgba(110,22,43,0.45)] hover:bg-[#581022] transition-all"
               >
-                <span>Explore 236 Templates</span>
+                <span>Explore Templates</span>
                 <ArrowRight className="h-4 w-4" />
               </a>
               <Link
