@@ -150,9 +150,14 @@ export function createApp(options: CreateAppOptions = {}): Express {
 
   app.get('/api/health', (_req, res) => {
     db.prepare('SELECT 1 AS ok').get();
+    const tenantRow = db
+      .prepare('SELECT COUNT(*) AS count FROM tenants')
+      .get() as { count: number };
     res.json({
       ok: true,
       db: 'ok',
+      tenants: tenantRow.count,
+      uptimeSeconds: Math.floor(process.uptime()),
       timestamp: new Date().toISOString(),
     });
   });
@@ -251,7 +256,38 @@ if (isMain) {
     );
   });
 
+  const keepAliveTarget =
+    process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || '';
+  const keepAliveEnabled =
+    process.env.KEEP_ALIVE_ENABLED === 'true' || Boolean(keepAliveTarget);
+  const keepAliveMs = Math.max(
+    60_000,
+    Number(process.env.KEEP_ALIVE_INTERVAL_MS || 9 * 60 * 1000),
+  );
+
+  let keepAliveTimer: NodeJS.Timeout | null = null;
+  if (keepAliveEnabled) {
+    const pingUrl = keepAliveTarget
+      ? `${keepAliveTarget.replace(/\/+$/, '')}/api/health`
+      : `http://127.0.0.1:${cfg.PORT}/api/health`;
+    keepAliveTimer = setInterval(async () => {
+      try {
+        db.prepare('SELECT 1 AS ok').get();
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 30_000);
+        await fetch(pingUrl, { signal: ctrl.signal }).finally(() =>
+          clearTimeout(t),
+        );
+      } catch (err) {
+        console.warn('[keep-alive] heartbeat ping failed:', err);
+      }
+    }, keepAliveMs);
+    keepAliveTimer.unref();
+    console.log(`[keep-alive] DB & backend heartbeat active every ${Math.round(keepAliveMs / 1000)}s -> ${pingUrl}`);
+  }
+
   const shutdown = () => {
+    if (keepAliveTimer) clearInterval(keepAliveTimer);
     server.close(() => {
       closeDb();
       process.exit(0);

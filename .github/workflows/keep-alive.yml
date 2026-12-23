@@ -1,0 +1,35 @@
+name: Render & Database Keep-Alive Bot
+
+on:
+  schedule:
+    # Ping every 10 minutes so Render free instances (15-min idle timeout) & DB stay awake
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: keep-alive-bot
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Ping Render backend & database health endpoints
+        env:
+          RENDER_BACKEND_URL: ${{ secrets.RENDER_BACKEND_URL || vars.RENDER_BACKEND_URL }}
+          DB_HEALTH_URL: ${{ secrets.DB_HEALTH_URL || vars.DB_HEALTH_URL }}
+          KEEP_ALIVE_URLS: ${{ secrets.KEEP_ALIVE_URLS || vars.KEEP_ALIVE_URLS }}
+        run: |
+          if [ -z "$RENDER_BACKEND_URL" ] && [ -z "$KEEP_ALIVE_URLS" ]; then
+            echo "Tip: Add RENDER_BACKEND_URL (e.g. https://shaadilink.onrender.com) in GitHub Repository Variables or Secrets."
+          fi
+          node scripts/keep-alive-bot.mjs --once

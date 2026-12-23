@@ -9,7 +9,8 @@
     "start": "node --no-warnings dist/server/src/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",
     "test": "vitest run",
-    "test:e2e": "playwright test --config e2e/playwright.config.ts"
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "bot:keepalive": "node scripts/keep-alive-bot.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

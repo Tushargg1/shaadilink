@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: shaadilink-backend
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: 'true'
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: KEEP_ALIVE_ENABLED
+        value: 'true'
+      - key: KEEP_ALIVE_INTERVAL_MS
+        value: '540000'
+      - key: SESSION_SECRET
+        generateValue: true

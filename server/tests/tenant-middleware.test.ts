@@ -171,7 +171,10 @@ describe('tenant resolution middleware', () => {
       headers: { Host: 'nobody.localhost:3000' },
     });
     expect(rHealth.status).toBe(200);
-    expect(rHealth.json<{ ok: boolean }>().ok).toBe(true);
+    const healthJson = rHealth.json<{ ok: boolean; db: string; tenants: number }>();
+    expect(healthJson.ok).toBe(true);
+    expect(healthJson.db).toBe('ok');
+    expect(typeof healthJson.tenants).toBe('number');
   });
 
   it('normalizes trailing dots before and after :port on Host, X-Forwarded-Host, and IPv6 bracketed hosts', async () => {
