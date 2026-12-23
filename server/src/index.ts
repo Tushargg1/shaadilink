@@ -6,6 +6,14 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import type { DatabaseSync } from 'node:sqlite';
 import { getConfig } from './config.js';
 import { closeDb, getDb } from './db/client.js';
+import {
+  closeNeonPool,
+  getNeonMediaBlob,
+  isNeonSyncEnabled,
+  pingNeon,
+  pullDbFromNeonIfNewer,
+  pushDbToNeon,
+} from './db/neonSync.js';
 import { seedDatabase } from './db/seed.js';
 import { attachAuth } from './middleware/auth.js';
 import { resolveTenant, type TenantContext } from './middleware/tenant.js';
@@ -156,6 +164,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
     res.json({
       ok: true,
       db: 'ok',
+      persistence: isNeonSyncEnabled() ? 'neon-postgres' : 'local-sqlite',
       tenants: tenantRow.count,
       uptimeSeconds: Math.floor(process.uptime()),
       timestamp: new Date().toISOString(),
@@ -186,6 +195,75 @@ export function createApp(options: CreateAppOptions = {}): Express {
   };
   app.use('/uploads', tenantUploadGuard, express.static(cfg.UPLOAD_DIR, uploadStaticOpts));
   app.use('/api/uploads', tenantUploadGuard, express.static(cfg.UPLOAD_DIR, uploadStaticOpts));
+
+  // Persistent media served from Neon Postgres (for PLATFORM_DEFAULT uploads)
+  app.get('/api/media/*', async (req, res) => {
+    if (!isNeonSyncEnabled()) {
+      res.status(404).json({ error: 'MEDIA_NOT_FOUND' });
+      return;
+    }
+    const rawKey = ((req.params as Record<string, string>)[0] || '').replace(/^\/+/, '');
+    const match = rawKey.match(/^tenants\/([^/]+)\/([^/]+)$/);
+    if (!match) {
+      res.status(400).json({ error: 'INVALID_MEDIA_KEY' });
+      return;
+    }
+    const [, keyTenantId] = match;
+    if (req.tenantCtx && keyTenantId !== req.tenantCtx.tenant.id) {
+      res.status(403).json({ error: 'CROSS_TENANT_MEDIA_FORBIDDEN' });
+      return;
+    }
+    try {
+      const blob = await getNeonMediaBlob(rawKey);
+      if (!blob) {
+        res.status(404).json({ error: 'MEDIA_NOT_FOUND' });
+        return;
+      }
+      if (req.headers['if-none-match'] === `"${blob.etag}"`) {
+        res.status(304).end();
+        return;
+      }
+      res.setHeader('Content-Type', blob.contentType);
+      res.setHeader('ETag', `"${blob.etag}"`);
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; sandbox");
+      res.send(blob.data);
+    } catch (err) {
+      console.error('[media] neon fetch failed:', err);
+      res.status(500).json({ error: 'MEDIA_FETCH_FAILED' });
+    }
+  });
+
+  // Write-through snapshot sync to Neon Postgres on mutating API calls
+  const STATELESS_AUTH_RE = /^\/(?:t\/[^/]+\/)?auth\/(?:platform|couple|guest)\/login$/;
+  if (isNeonSyncEnabled()) {
+    app.use('/api', (req, res, next) => {
+      const method = req.method.toUpperCase();
+      const isMutation =
+        method === 'POST' ||
+        method === 'PUT' ||
+        method === 'PATCH' ||
+        method === 'DELETE';
+      if (!isMutation || STATELESS_AUTH_RE.test(req.path)) {
+        next();
+        return;
+      }
+      const origEnd = res.end.bind(res);
+      let pushed = false;
+      res.end = function wrappedEnd(...args: unknown[]) {
+        if (!pushed && res.statusCode < 400) {
+          pushed = true;
+          pushDbToNeon(db)
+            .catch((err) => console.error('[neonSync] write-through failed:', err))
+            .finally(() => origEnd(...(args as Parameters<typeof origEnd>)));
+          return res;
+        }
+        return origEnd(...(args as Parameters<typeof origEnd>));
+      } as typeof res.end;
+      next();
+    });
+  }
 
   app.use(attachAuth(db));
 
@@ -245,55 +323,79 @@ const isMain =
   entryPath !== '' && pathToFileURL(entryPath).href === import.meta.url;
 
 if (isMain) {
-  const cfg = getConfig();
-  const db = getDb();
-  seedDatabase(db);
-  const app = createApp({ db });
+  (async () => {
+    const cfg = getConfig();
+    if (isNeonSyncEnabled()) {
+      const restored = await pullDbFromNeonIfNewer();
+      console.log(
+        restored
+          ? '[neonSync] Restored latest database snapshot from Neon Postgres.'
+          : '[neonSync] Connected to Neon Postgres (no remote snapshot yet; will seed and persist).',
+      );
+    }
 
-  const server = app.listen(cfg.PORT, () => {
-    console.log(
-      `ShaadiLink server listening on http://127.0.0.1:${cfg.PORT} (domain: ${cfg.APP_BASE_DOMAIN})`,
-    );
-  });
+    const db = getDb();
+    seedDatabase(db);
+    if (isNeonSyncEnabled()) {
+      await pushDbToNeon(db);
+    }
+    const app = createApp({ db });
 
-  const keepAliveTarget =
-    process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || '';
-  const keepAliveEnabled =
-    process.env.KEEP_ALIVE_ENABLED === 'true' || Boolean(keepAliveTarget);
-  const keepAliveMs = Math.max(
-    60_000,
-    Number(process.env.KEEP_ALIVE_INTERVAL_MS || 9 * 60 * 1000),
-  );
-
-  let keepAliveTimer: NodeJS.Timeout | null = null;
-  if (keepAliveEnabled) {
-    const pingUrl = keepAliveTarget
-      ? `${keepAliveTarget.replace(/\/+$/, '')}/api/health`
-      : `http://127.0.0.1:${cfg.PORT}/api/health`;
-    keepAliveTimer = setInterval(async () => {
-      try {
-        db.prepare('SELECT 1 AS ok').get();
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 30_000);
-        await fetch(pingUrl, { signal: ctrl.signal }).finally(() =>
-          clearTimeout(t),
-        );
-      } catch (err) {
-        console.warn('[keep-alive] heartbeat ping failed:', err);
-      }
-    }, keepAliveMs);
-    keepAliveTimer.unref();
-    console.log(`[keep-alive] DB & backend heartbeat active every ${Math.round(keepAliveMs / 1000)}s -> ${pingUrl}`);
-  }
-
-  const shutdown = () => {
-    if (keepAliveTimer) clearInterval(keepAliveTimer);
-    server.close(() => {
-      closeDb();
-      process.exit(0);
+    const server = app.listen(cfg.PORT, () => {
+      console.log(
+        `ShaadiLink server listening on http://127.0.0.1:${cfg.PORT} (domain: ${cfg.APP_BASE_DOMAIN}, persistence: ${isNeonSyncEnabled() ? 'neon-postgres' : 'local-sqlite'})`,
+      );
     });
-  };
 
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
+    const keepAliveTarget =
+      process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || '';
+    const keepAliveEnabled =
+      process.env.KEEP_ALIVE_ENABLED === 'true' || Boolean(keepAliveTarget);
+    const keepAliveMs = Math.max(
+      60_000,
+      Number(process.env.KEEP_ALIVE_INTERVAL_MS || 9 * 60 * 1000),
+    );
+
+    let keepAliveTimer: NodeJS.Timeout | null = null;
+    if (keepAliveEnabled) {
+      const pingUrl = keepAliveTarget
+        ? `${keepAliveTarget.replace(/\/+$/, '')}/api/health`
+        : `http://127.0.0.1:${cfg.PORT}/api/health`;
+      keepAliveTimer = setInterval(async () => {
+        try {
+          db.prepare('SELECT 1 AS ok').get();
+          if (isNeonSyncEnabled()) {
+            await pingNeon();
+          }
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 30_000);
+          await fetch(pingUrl, { signal: ctrl.signal }).finally(() =>
+            clearTimeout(t),
+          );
+        } catch (err) {
+          console.warn('[keep-alive] heartbeat ping failed:', err);
+        }
+      }, keepAliveMs);
+      keepAliveTimer.unref();
+      console.log(`[keep-alive] DB & backend heartbeat active every ${Math.round(keepAliveMs / 1000)}s -> ${pingUrl}`);
+    }
+
+    const shutdown = () => {
+      if (keepAliveTimer) clearInterval(keepAliveTimer);
+      server.close(async () => {
+        if (isNeonSyncEnabled()) {
+          await pushDbToNeon(db);
+          await closeNeonPool();
+        }
+        closeDb();
+        process.exit(0);
+      });
+    };
+
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
+  })().catch((err) => {
+    console.error('[server] fatal startup error:', err);
+    process.exit(1);
+  });
 }

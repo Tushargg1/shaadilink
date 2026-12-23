@@ -3,6 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { del, put } from '@vercel/blob';
+import {
+  deleteNeonMediaBlob,
+  isNeonSyncEnabled,
+  putNeonMediaBlob,
+} from '../db/neonSync.js';
 import { getSessionSigningKey } from '../middleware/auth.js';
 import { getSafeImageExtension, getSafeUploadDir } from './upload.js';
 
@@ -261,7 +266,7 @@ export async function uploadTenantMedia(opts: {
     return { storageKey, storageUrl };
   }
 
-  // PLATFORM_DEFAULT: use Vercel Blob if configured globally, otherwise tenant-isolated local disk
+  // PLATFORM_DEFAULT: use Vercel Blob if configured globally, else Neon Postgres, else local disk
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const res = await put(storageKey, file.buffer, {
       access: 'public',
@@ -270,6 +275,16 @@ export async function uploadTenantMedia(opts: {
       addRandomSuffix: false,
     });
     return { storageKey, storageUrl: res.url };
+  }
+
+  if (isNeonSyncEnabled()) {
+    const storageUrl = await putNeonMediaBlob({
+      storageKey,
+      tenantId,
+      contentType: file.mimetype || 'application/octet-stream',
+      buffer: file.buffer,
+    });
+    return { storageKey, storageUrl };
   }
 
   const uploadRoot = getSafeUploadDir();
@@ -305,6 +320,24 @@ export async function deleteTenantMedia(opts: {
       } catch {
         // Ignore remote deletion errors if already removed
       }
+    }
+    return;
+  }
+
+  if (storageUrl && storageUrl.startsWith('/api/media/') && isNeonSyncEnabled()) {
+    try {
+      await deleteNeonMediaBlob(storageKey);
+    } catch {
+      // Ignore remote deletion errors if already removed
+    }
+    return;
+  }
+
+  if (storageUrl && storageUrl.startsWith('/api/media/') && isNeonSyncEnabled()) {
+    try {
+      await deleteNeonMediaBlob(storageKey);
+    } catch {
+      // Ignore remote deletion errors if already removed
     }
     return;
   }

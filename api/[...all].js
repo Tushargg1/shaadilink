@@ -6,6 +6,11 @@ import {
   pullDbFromBlobIfNewer,
   pushDbToBlob,
 } from '../dist/server/src/db/blobSync.js';
+import {
+  isNeonSyncEnabled,
+  pullDbFromNeonIfNewer,
+  pushDbToNeon,
+} from '../dist/server/src/db/neonSync.js';
 
 let appInstance = null;
 let dbInstance = null;
@@ -18,7 +23,9 @@ function buildApp() {
 }
 
 async function getSyncedApp() {
-  const replaced = await pullDbFromBlobIfNewer();
+  const replaced = isNeonSyncEnabled()
+    ? await pullDbFromNeonIfNewer()
+    : await pullDbFromBlobIfNewer();
   if (replaced || !appInstance || !dbInstance) {
     return buildApp();
   }
@@ -37,7 +44,8 @@ export default async function handler(req, res) {
     method === 'DELETE';
 
   const reqPath = (req.url || '').split('?')[0];
-  if (isBlobSyncEnabled() && isMutation && !STATELESS_AUTH_RE.test(reqPath)) {
+  const needsBlobPush = !isNeonSyncEnabled() && isBlobSyncEnabled();
+  if (needsBlobPush && isMutation && !STATELESS_AUTH_RE.test(reqPath)) {
     const origEnd = res.end.bind(res);
     let pushed = false;
     res.end = function wrappedEnd(...args) {

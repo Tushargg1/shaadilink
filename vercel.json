@@ -5,15 +5,15 @@
   "rewrites": [
     {
       "source": "/api",
-      "destination": "/api/index.js"
+      "destination": "https://shaadilink-backend.onrender.com/api"
     },
     {
       "source": "/api/(.*)",
-      "destination": "/api/[...all].js"
+      "destination": "https://shaadilink-backend.onrender.com/api/$1"
     },
     {
       "source": "/uploads/(.*)",
-      "destination": "/api/[...all].js"
+      "destination": "https://shaadilink-backend.onrender.com/uploads/$1"
     },
     {
       "source": "/((?!api|uploads).*)",
